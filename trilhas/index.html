@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelim · Uma trilha para cada idade</title>
+<meta name="description" content="Curso online de programação, robótica e computação para crianças e jovens de 6 a 15+ anos. Quatro trilhas por idade, aulas gravadas e o Pixelim crescendo junto.">
+<meta property="og:title" content="Pixelim · Uma trilha para cada idade">
+<meta property="og:image" content="../img/evolucao/5-capa.webp">
+<link rel="icon" href="../img/avatar/0-inicio.webp">
+<link href="../fontes/fontes.css" rel="stylesheet">
+<style>
+:root{
+  --papel:#fafdff; --grade:#dcf0f7; --tinta:#1f2340; --suave:#565b80;
+  --ciano:#18b8d9; --ciano-esc:#0e7c96; --antena:#ff4fb8; --antena-esc:#d12f8f; --sol:#ffc83d; --sol-esc:#d39a12;
+  --roxo:#7b4fe0; --roxo-esc:#5634b0; --verde:#3ecf7a; --verde-esc:#1f9a55; --noite:#232859; --linha:#d5e3ee;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--tinta);font-size:18px;line-height:1.6;overflow-x:hidden;background:var(--papel)}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.03;margin:0;letter-spacing:-.01em}
+p{margin:0 0 1em}
+a{color:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--antena);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;width:100%}
+.quadriculado{background-color:var(--papel);background-image:linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:28px 28px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Baloo 2';font-weight:800;font-size:19px;line-height:1;text-decoration:none;border:0;cursor:pointer;
+  padding:16px 24px;border-radius:16px;background:var(--antena);color:#fff;box-shadow:0 6px 0 var(--antena-esc);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--antena-esc)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--antena-esc)}
+.btn.sol{background:var(--sol);color:var(--tinta);box-shadow:0 6px 0 var(--sol-esc)}
+.btn.contorno{background:#fff;color:var(--tinta);box-shadow:0 6px 0 var(--linha);outline:2px solid var(--linha);outline-offset:-2px}
+.btn.pequeno{font-size:16px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 var(--antena-esc)}
+
+/* nav */
+nav.topo{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .3s,border-color .3s;border-bottom:2px solid transparent}
+nav.topo.cheio{background:rgba(250,253,255,.92);backdrop-filter:blur(8px);border-color:var(--linha)}
+nav.topo .wrap{display:flex;align-items:center;gap:26px;height:70px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Baloo 2';font-weight:800;font-size:27px;color:var(--tinta)}
+.logo img{width:42px;height:42px;object-fit:contain}
+nav.topo .links{margin-left:auto;display:flex;align-items:center;gap:22px;font-weight:700;font-size:16px}
+nav.topo .links a:not(.btn){text-decoration:none;color:var(--suave)}
+nav.topo .links a:not(.btn):hover{color:var(--tinta)}
+@media(max-width:860px){nav.topo .links a:not(.btn){display:none}}
+
+/* ---------- abertura + seletor ---------- */
+.hero{position:relative;overflow:hidden;padding:130px 0 90px;min-height:92vh;display:flex;align-items:center}
+.hero .grade-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+.selo-topo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;background:#fff;border:3px solid var(--tinta);border-radius:12px;padding:4px 12px;box-shadow:4px 4px 0 var(--tinta);margin-bottom:22px}
+.selo-topo i{display:inline-grid;grid-template-columns:repeat(2,7px);gap:2px}
+.selo-topo i b{width:7px;height:7px;border-radius:1px;background:var(--ciano)}
+.selo-topo i b:nth-child(2){background:var(--antena)}.selo-topo i b:nth-child(3){background:var(--sol)}.selo-topo i b:nth-child(4){background:transparent}
+.hero h1{font-size:clamp(42px,5.8vw,80px);font-weight:800}
+.hero h1 .destaque{color:var(--roxo);position:relative}
+.hero .sub{font-size:21px;color:var(--suave);margin:22px 0 0;max-width:30em}
+.palavra{display:inline-block}
+
+.seletor{background:#fff;border:3px solid var(--tinta);border-radius:28px;padding:26px 26px 24px;box-shadow:10px 10px 0 var(--tinta);position:relative}
+.seletor h2{font-size:30px;margin-bottom:4px}
+.seletor .dica{color:var(--suave);font-size:16px;margin:0 0 18px}
+.idade{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:12px}
+.idade button{width:58px;height:58px;border-radius:16px;border:3px solid var(--tinta);background:var(--sol);font-family:'Baloo 2';font-weight:800;font-size:32px;line-height:1;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;color:var(--tinta)}
+.idade button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tinta)}
+.idade output{min-width:150px;text-align:center;font-family:'Baloo 2';font-weight:800;line-height:.9}
+.idade output b{display:block;font-size:92px;font-variant-numeric:tabular-nums}
+.idade output span{font-size:18px;color:var(--suave)}
+.regua{width:100%;accent-color:var(--roxo);margin:6px 0 2px;height:28px;cursor:pointer}
+.marcas{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--suave);padding:0 4px}
+.resultado{margin-top:18px;border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:center;background:var(--cor-claro,#e3f7fc);border:3px solid var(--cor,var(--ciano));transition:background .3s,border-color .3s}
+.resultado .px{flex:none;width:64px;height:64px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;border:3px solid var(--tinta)}
+.resultado .px img,.resultado .px svg{width:52px;height:52px;object-fit:contain}
+.resultado b{display:block;font-family:'Baloo 2';font-size:23px;line-height:1.1}
+.resultado span{display:block;font-size:15px;color:var(--suave);line-height:1.35}
+.seletor .ir{width:100%;margin-top:18px}
+
+/* pixels soltos do fundo (CSS puro, leves) */
+.soltos{position:absolute;inset:0;pointer-events:none}
+.soltos i{position:absolute;width:var(--t,18px);height:var(--t,18px);border-radius:4px;background:var(--c);box-shadow:inset -4px -4px 0 rgba(0,0,0,.14);animation:flutua var(--d,7s) ease-in-out infinite;opacity:.85}
+@keyframes flutua{50%{transform:translateY(-22px) rotate(18deg)}}
+
+/* ---------- as quatro trilhas: escada ---------- */
+#trilhas{padding:110px 0 120px;position:relative;background:#fff;border-top:3px solid var(--tinta)}
+.cabeca{max-width:720px;margin-bottom:44px}
+.cabeca h2{font-size:clamp(38px,5vw,60px)}
+.cabeca p{color:var(--suave);font-size:20px;margin:16px 0 0}
+.escada{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:end}
+.trilha{--cor:var(--ciano);--cor-esc:var(--ciano-esc);--cor-claro:#e3f7fc;display:flex;flex-direction:column;position:relative}
+.trilha .cartao{background:#fff;border:3px solid var(--tinta);border-radius:24px;box-shadow:7px 7px 0 var(--tinta);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s;flex:1}
+.trilha.escolhida .cartao{transform:translateY(-8px);box-shadow:7px 15px 0 var(--cor-esc)}
+.trilha .topo-c{background:var(--cor);color:#fff;padding:16px 18px 14px;position:relative}
+.trilha .faixa-idade{font-family:'Baloo 2';font-weight:800;font-size:44px;line-height:.9;display:block}
+.trilha .faixa-idade small{font-size:20px;font-weight:600}
+.trilha h3{font-size:28px;margin-top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 0}
+.trilha .status{display:inline-block;vertical-align:middle;margin-left:8px;font-weight:800;font-size:12px;border-radius:8px;padding:2px 8px;background:#fff;color:var(--cor-esc);border:2px solid var(--tinta)}
+.trilha .vitrine{height:150px;background:var(--cor-claro);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:12px;border-bottom:3px solid var(--tinta);position:relative;overflow:hidden}
+.trilha .vitrine img{height:120px;width:auto;object-fit:contain;transition:transform .3s}
+.trilha .vitrine svg{height:118px;width:auto}
+.trilha:hover .vitrine img,.trilha:hover .vitrine svg{transform:translateY(-6px) rotate(-3deg)}
+.vitrine .mini{height:56px!important;opacity:.85}
+.trilha .corpo-c{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.trilha .rot{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cor-esc);margin-bottom:2px}
+.trilha ul{margin:0;padding-left:18px;font-size:15.5px;line-height:1.45}
+.trilha ul li{margin-bottom:3px}
+.trilha .forma{font-size:15px;line-height:1.4;color:var(--suave)}
+.trilha .forma b{color:var(--tinta)}
+.numeros-t{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.numeros-t span{font-size:14px;font-weight:700;background:var(--cor-claro);border-radius:10px;padding:4px 10px;border:2px solid var(--cor)}
+.numeros-t b{font-family:'Baloo 2';font-size:18px}
+.trilha .acao{margin-top:6px}
+.trilha .acao .btn{width:100%;font-size:17px;background:var(--cor);box-shadow:0 5px 0 var(--cor-esc)}
+.trilha .acao .btn:hover{box-shadow:0 8px 0 var(--cor-esc)}
+.trilha .acao .breve{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-family:'Baloo 2';font-weight:800;font-size:17px;padding:14px;border-radius:16px;border:3px dashed var(--cor);color:var(--cor-esc);background:var(--cor-claro)}
+.degrau{height:var(--h);margin-top:74px;border:3px solid var(--tinta);border-radius:14px 14px 0 0;border-bottom:0;background:var(--cor);position:relative;
+  background-image:linear-gradient(rgba(255,255,255,.18) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.18) 2px,transparent 2px);background-size:20px 20px}
+.degrau .quem{position:absolute;left:50%;bottom:100%;width:66px;margin-left:-33px;opacity:0;transform:translateY(20px) scale(.4);transition:opacity .2s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.trilha.escolhida .degrau .quem{opacity:1;transform:none}
+.chao{height:14px;background:var(--tinta);border-radius:0 0 8px 8px}
+.t-explorador{--cor:var(--ciano);--cor-esc:var(--ciano-esc);--cor-claro:#e3f7fc}
+.t-inventor{--cor:#22b866;--cor-esc:#14804a;--cor-claro:#e2f8ea}
+.t-maker{--cor:var(--roxo);--cor-esc:var(--roxo-esc);--cor-claro:#efe9ff}
+.t-dev{--cor:#2f3570;--cor-esc:#161a3d;--cor-claro:#e9ebf7}
+@media(max-width:1060px){.escada{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:34px}.degrau{display:none}.chao{display:none}.trilha .cartao{flex:none}}
+@media(max-width:640px){.escada{grid-template-columns:1fr}}
+
+/* ---------- em toda trilha ---------- */
+#comum{padding:110px 0;background:var(--sol);border-top:3px solid var(--tinta);border-bottom:3px solid var(--tinta);position:relative;overflow:hidden}
+#comum .cabeca p{color:#5a4a12}
+.comum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.comum div{background:#fff;border:3px solid var(--tinta);border-radius:22px;padding:22px;box-shadow:6px 6px 0 var(--tinta)}
+.comum .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;border:3px solid var(--tinta)}
+.comum .ic i{display:grid;grid-template-columns:repeat(3,8px);gap:2px}
+.comum .ic i b{width:8px;height:8px;border-radius:2px;background:var(--tinta)}
+.comum .ic i b.o{background:transparent}
+.comum h3{font-size:24px;margin-bottom:6px}
+.comum p{margin:0;color:var(--suave);font-size:16px}
+@media(max-width:960px){.comum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.comum{grid-template-columns:1fr}}
+
+/* ---------- chamada ---------- */
+#chamada{padding:110px 0;position:relative;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 75% 50%,#5a3fc0 0%,#2a1d5e 65%,#170f3a 100%)}
+#chamada::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffe27a 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:120px 120px,70px 70px;background-position:0 0,35px 50px;opacity:.5}
+.chamada{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:40px;align-items:center}
+.chamada h2{font-size:clamp(38px,5vw,62px)}
+.chamada p{color:#d9d3ff;font-size:20px;margin:16px 0 26px;max-width:32em}
+.chamada .acoes{display:flex;gap:16px;flex-wrap:wrap}
+.chamada img{width:100%;border-radius:28px;border:4px solid #fff;box-shadow:10px 10px 0 rgba(0,0,0,.25)}
+@media(max-width:760px){.chamada{grid-template-columns:1fr}.chamada img{width:180px;order:-1}}
+
+footer{background:var(--tinta);color:#c4c8ee;padding:70px 0 50px}
+footer .grande{font-family:'Baloo 2';font-weight:800;font-size:clamp(40px,7vw,96px);line-height:1;color:#fff;margin-bottom:40px}
+footer .grande span{color:var(--sol)}
+footer .linha{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:15px}
+footer .logo{color:#fff}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+footer nav a{color:#fff;font-weight:700;text-decoration:none}
+footer nav a:hover{text-decoration:underline}
+
+@media(max-width:900px){
+  .hero{padding:104px 0 70px;min-height:0}
+  .hero .grade-hero{grid-template-columns:minmax(0,1fr);gap:40px}
+  .hero .sub{font-size:18px}
+  .seletor{padding:20px 18px;box-shadow:7px 7px 0 var(--tinta)}
+  .idade output b{font-size:76px}
+}
+/* ---------- vendas por trilha (site/vendas.js marca cada cartão com data-vendas) ---------- */
+.trilha:not([data-vendas="fechadas"]) [data-se-fechado],.trilha[data-vendas="fechadas"] [data-se-aberto]{display:none!important}
+[data-oferta]{white-space:nowrap}
+.trilha .status.gratis{background:var(--sol);color:var(--tinta)}
+.preco-t{margin:0;font-size:15px;line-height:1.4;color:var(--suave);border-top:2px dashed var(--linha);padding-top:12px}
+.preco-t span{display:block}
+.preco-t b{font-family:'Baloo 2';font-size:20px;line-height:1.2;color:var(--tinta)}
+.trilha .acao .ver{display:block;text-align:center;margin-top:12px;font-weight:800;font-size:15px;color:var(--cor-esc)}
+.seletor .ver{display:block;text-align:center;margin-top:12px;font-weight:800;font-size:15px;color:var(--suave)}
+.seletor .ver[hidden]{display:none}
+.seletor .nota-sel{margin:10px 0 0;font-size:14px;color:var(--suave);text-align:center}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-trilha="nenhuma" data-origem="portal-trilhas">
+
+<nav class="topo" id="nav" aria-label="Principal"><div class="wrap">
+  <a class="logo" href="#"><img src="../img/avatar/1-perninhas.webp" alt="">Pixelim</a>
+  <div class="links">
+    <a href="#trilhas">As trilhas</a><a href="#comum">Como funciona</a><a href="../3d/index.html">Explorador</a><a href="../inventor/index.html">Inventor</a><a href="../maker/index.html">Maker</a><a href="../dev/index.html">Dev</a>
+    <a class="btn pequeno" href="../3d/index.html#espera">Kit grátis</a>
+  </div>
+</div></nav>
+
+<main>
+  <header class="hero quadriculado">
+    <div class="soltos" aria-hidden="true">
+      <i style="left:6%;top:18%;--c:#18b8d9;--t:20px;--d:7s"></i>
+      <i style="left:44%;top:12%;--c:#ff4fb8;--t:14px;--d:6s;animation-delay:-2s"></i>
+      <i style="left:3%;top:78%;--c:#ffc83d;--t:24px;--d:8s;animation-delay:-1s"></i>
+      <i style="left:50%;top:86%;--c:#7b4fe0;--t:16px;--d:7.5s;animation-delay:-3s"></i>
+      <i style="left:94%;top:16%;--c:#3ecf7a;--t:18px;--d:6.5s;animation-delay:-4s"></i>
+      <i style="left:91%;top:82%;--c:#18b8d9;--t:14px;--d:9s;animation-delay:-2s"></i>
+    </div>
+    <div class="wrap grade-hero">
+      <div>
+        <span class="selo-topo"><i><b></b><b></b><b></b><b></b></i>Pixelim · cursos de 6 a 15+ anos</span>
+        <h1 id="titulo">Uma trilha para cada idade. <span class="destaque">O Pixelim cresce junto.</span></h1>
+        <p class="sub entra">Programação, robótica e computação em aulas gravadas. Começa com um cubinho curioso aos 6 anos e termina com um portfólio de desenvolvedor depois dos 15. Cada idade tem o seu jeito de aprender, e o Pixelim muda de forma junto com a criança.</p>
+      </div>
+
+      <div class="seletor entra" id="seletor">
+        <h2>Quantos anos tem a criança?</h2>
+        <p class="dica">Arraste ou use os botões. A gente mostra a trilha certa.</p>
+        <div class="idade">
+          <button type="button" id="menos" aria-label="Diminuir idade">−</button>
+          <output id="idadeTxt" for="regua" aria-live="polite"><b id="idadeNum">7</b><span id="idadeUn">anos</span></output>
+          <button type="button" id="mais" aria-label="Aumentar idade">+</button>
+        </div>
+        <input class="regua" id="regua" type="range" min="4" max="18" step="1" value="7" aria-label="Idade da criança">
+        <div class="marcas" aria-hidden="true"><span>4</span><span>6</span><span>9</span><span>12</span><span>15</span><span>18+</span></div>
+        <div class="resultado" id="resultado">
+          <div class="px" id="resPx"></div>
+          <div><b id="resNome">Trilha Explorador</b><span id="resTxt">6 a 8 anos</span></div>
+        </div>
+        <a class="btn ir" id="resIr" href="../3d/index.html">Começar a Trilha Explorador · aula 1 grátis</a>
+        <a class="ver" id="resVer" href="../3d/index.html">ou conheça a Trilha Explorador primeiro</a>
+        <p class="nota-sel" id="resNota">Sem cartão: a aula 1 de cada módulo é grátis.</p>
+      </div>
+    </div>
+  </header>
+
+  <section id="trilhas"><div class="wrap">
+    <div class="cabeca">
+      <h2>Quatro trilhas, uma escada</h2>
+      <p>Cada trilha começa do zero para quem chega naquela idade, e continua de onde a anterior parou para quem já vem estudando.</p>
+    </div>
+
+    <div class="escada" id="escada">
+      <!-- números lidos de curriculo/*/EMENTA.md (módulos × aulas e duração dos vídeos) -->
+      <article class="trilha t-explorador" data-trilha="explorador" data-vendas-trilha="explorador" data-min="6" data-max="8">
+        <div class="cartao">
+          <div class="topo-c"><span class="faixa-idade">6 a 8 <small>anos</small></span><h3>Explorador<span class="status gratis" data-se-aberto>aula 1 grátis</span><span class="status" data-se-fechado>lista de espera</span></h3></div>
+          <div class="vitrine"><img class="mini" src="../img/evolucao/0-inicio.webp" alt=""><img class="mini" src="../img/evolucao/3-rodinhas.webp" alt=""><img src="../img/evolucao/5-capa.webp" alt="Pixelim com a capa de Explorador"></div>
+          <div class="corpo-c">
+            <div><div class="rot">O que a criança faz</div>
+              <ul><li>Usa o computador com autonomia e segurança</li><li>Pensa como robô com papel e brincadeira</li><li>Programa um robô de chão no simulador</li><li>Cria o primeiro joguinho com blocos</li></ul></div>
+            <p class="forma"><b>O Pixelim:</b> nasce cubinho e ganha perninhas, bracinhos, rodinhas, cores e a capa de Explorador.</p>
+            <div class="numeros-t"><span><b>5</b> módulos</span><span><b>40</b> aulas</span><span>vídeos de 8 a 12 min</span></div>
+            <p class="preco-t"><span><b data-oferta="precoTrilha" data-oferta-trilha="explorador">R$ 397</b> a trilha completa</span><span>ou <b data-oferta="precoModulo" data-oferta-trilha="explorador">R$ 97</b> por módulo · preço por aluno</span></p>
+            <div class="acao">
+              <a class="btn" data-funil="explorador" data-se-aberto href="../3d/index.html">Começar · aula 1 grátis</a>
+              <a class="btn" data-se-fechado href="../3d/index.html#espera">Entrar na lista de espera</a>
+              <a class="ver" href="../3d/index.html">Ver a trilha</a>
+            </div>
+          </div>
+        </div>
+        <div class="degrau" style="--h:40px"><img class="quem" src="../img/avatar/1-perninhas.webp" alt=""></div>
+      </article>
+
+      <article class="trilha t-inventor" data-trilha="inventor" data-vendas-trilha="inventor" data-min="9" data-max="11">
+        <div class="cartao">
+          <div class="topo-c"><span class="faixa-idade">9 a 11 <small>anos</small></span><h3>Inventor<span class="status gratis" data-se-aberto>aula 1 grátis</span><span class="status" data-se-fechado>lista de espera</span></h3></div>
+          <div class="vitrine"><svg id="svgInventor" viewBox="0 0 14 16" role="img" aria-label="Pixelim robozinho com módulos de hardware"></svg></div>
+          <div class="corpo-c">
+            <div><div class="rot">O que a criança faz</div>
+              <ul><li>Organiza arquivos, pesquisa e apresenta</li><li>Cria jogos completos no Scratch</li><li>Programa a micro:bit no simulador</li><li>Monta circuitos e Arduino em blocos</li></ul></div>
+            <p class="forma"><b>O Pixelim:</b> já é um robozinho e ganha um módulo de hardware por módulo, até o rosto de LEDs.</p>
+            <div class="numeros-t"><span><b>6</b> módulos</span><span><b>48</b> aulas</span><span>vídeos de 10 a 15 min</span></div>
+            <p class="preco-t"><span><b data-oferta="precoTrilha" data-oferta-trilha="inventor">R$ 397</b> a trilha completa</span><span>ou <b data-oferta="precoModulo" data-oferta-trilha="inventor">R$ 97</b> por módulo · preço por aluno</span></p>
+            <div class="acao">
+              <a class="btn" data-funil="inventor" data-se-aberto href="../inventor/index.html">Começar · aula 1 grátis</a>
+              <a class="btn" data-se-fechado href="../inventor/index.html#espera">Entrar na lista de espera</a>
+              <a class="ver" href="../inventor/index.html">Ver a trilha</a>
+            </div>
+          </div>
+        </div>
+        <div class="degrau" style="--h:90px"><img class="quem" src="../img/avatar/3-rodinhas.webp" alt=""></div>
+      </article>
+
+      <article class="trilha t-maker" data-trilha="maker" data-vendas-trilha="maker" data-min="12" data-max="14">
+        <div class="cartao">
+          <div class="topo-c"><span class="faixa-idade">12 a 14 <small>anos</small></span><h3>Maker<span class="status gratis" data-se-aberto>aula 1 grátis</span><span class="status" data-se-fechado>lista de espera</span></h3></div>
+          <div class="vitrine"><svg id="svgMaker" viewBox="0 0 14 16" role="img" aria-label="Pixelim robô de bancada"></svg></div>
+          <div class="corpo-c">
+            <div><div class="rot">O que o aluno faz</div>
+              <ul><li>Sai dos blocos e escreve código em Python</li><li>Arduino em C++ no simulador</li><li>Publica um site pessoal em HTML e CSS</li><li>Cria um app e entende dados e IA</li></ul></div>
+            <p class="forma"><b>O Pixelim:</b> vira robô de bancada, com peças aparentes e um upgrade instalado a cada módulo.</p>
+            <div class="numeros-t"><span><b>7</b> módulos</span><span><b>56</b> aulas</span><span>vídeos de 15 a 20 min</span></div>
+            <p class="preco-t"><span><b data-oferta="precoTrilha" data-oferta-trilha="maker">R$ 397</b> a trilha completa</span><span>ou <b data-oferta="precoModulo" data-oferta-trilha="maker">R$ 97</b> por módulo · preço por aluno</span></p>
+            <div class="acao">
+              <a class="btn" data-funil="maker" data-se-aberto href="../maker/index.html">Começar · aula 1 grátis</a>
+              <a class="btn" data-se-fechado href="../maker/index.html#espera">Entrar na lista de espera</a>
+              <a class="ver" href="../maker/index.html">Ver a trilha</a>
+            </div>
+          </div>
+        </div>
+        <div class="degrau" style="--h:140px"><img class="quem" src="../img/avatar/4-cores.webp" alt=""></div>
+      </article>
+
+      <article class="trilha t-dev" data-trilha="dev" data-vendas-trilha="dev" data-min="15" data-max="99">
+        <div class="cartao">
+          <div class="topo-c"><span class="faixa-idade">15+ <small>anos</small></span><h3>Dev<span class="status gratis" data-se-aberto>aula 1 grátis</span><span class="status" data-se-fechado>lista de espera</span></h3></div>
+          <div class="vitrine"><svg id="svgDev" viewBox="0 0 16 16" role="img" aria-label="Pixelim ícone pixel-art 16 por 16"></svg></div>
+          <div class="corpo-c">
+            <div><div class="rot">O que o jovem faz</div>
+              <ul><li>Python organizado com Git e GitHub</li><li>Web, banco de dados e API própria</li><li>ESP32 e internet das coisas no simulador</li><li>Machine learning e portfólio público</li></ul></div>
+            <p class="forma"><b>O Pixelim:</b> vira um ícone pixel-art 16×16 que ganha uma versão por módulo, da v0.1.0 à v1.0.0.</p>
+            <div class="numeros-t"><span><b>7</b> módulos</span><span><b>56</b> aulas</span><span>vídeos de 15 a 20 min</span></div>
+            <p class="preco-t"><span><b data-oferta="precoTrilha" data-oferta-trilha="dev">R$ 397</b> a trilha completa</span><span>ou <b data-oferta="precoModulo" data-oferta-trilha="dev">R$ 97</b> por módulo · preço por aluno</span></p>
+            <div class="acao">
+              <a class="btn" data-funil="dev" data-se-aberto href="../dev/index.html">Começar · aula 1 grátis</a>
+              <a class="btn" data-se-fechado href="../dev/index.html#espera">Entrar na lista de espera</a>
+              <a class="ver" href="../dev/index.html">Ver a trilha</a>
+            </div>
+          </div>
+        </div>
+        <div class="degrau" style="--h:190px"><img class="quem" src="../img/avatar/5-capa.webp" alt=""></div>
+      </article>
+    </div>
+    <div class="chao" aria-hidden="true"></div>
+  </div></section>
+
+  <section id="comum"><div class="wrap">
+    <div class="cabeca"><h2>O que toda trilha tem</h2><p>Muda a idade, muda a linguagem. O jeito de estudar continua o mesmo.</p></div>
+    <div class="comum">
+      <div><span class="ic" style="background:#e3f7fc"><i><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b></i></span><h3>Aulas gravadas e curtas</h3><p>Assiste quando quiser e revê quantas vezes precisar. Uma ideia por aula, com prática logo depois.</p></div>
+      <div><span class="ic" style="background:#ffeaf6"><i><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b class="o"></b></i></span><h3>Atividade e guia do adulto</h3><p>Cada aula traz uma folha para a criança e uma página para o responsável acompanhar sem jargão.</p></div>
+      <div><span class="ic" style="background:#e2f8ea"><i><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b></i></span><h3>Nenhum kit para comprar</h3><p>Robôs, placas e circuitos funcionam em simuladores no navegador. Peça física é sempre opcional.</p></div>
+      <div><span class="ic" style="background:#efe9ff"><i><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b></b><b></b><b></b></i></span><h3>A conta é do adulto</h3><p>A criança usa apelido, sem e-mail. Coletamos o mínimo e seguimos a LGPD e o ECA Digital.</p></div>
+    </div>
+  </div></section>
+
+  <section id="chamada"><div class="wrap chamada">
+    <div>
+      <h2>Ainda em dúvida? Comece pelo kit grátis</h2>
+      <p>Cinco atividades de papel para fazer em família. E, na plataforma, a aula 1 de cada módulo de qualquer trilha também é grátis.</p>
+      <div class="acoes"><a class="btn sol" href="../3d/index.html#espera">Quero o kit grátis</a><a class="btn contorno" href="#seletor">Achar a trilha pela idade</a></div>
+    </div>
+    <img src="../img/expressoes/festa.webp" alt="Pixelim comemorando" loading="lazy">
+  </div></section>
+
+  <footer><div class="wrap">
+    <div class="grande">Pixel por pixel,<br><span>a gente chega lá.</span></div>
+    <div class="linha">
+      <a class="logo" href="#"><img src="../img/avatar/1-perninhas.webp" alt="">Pixelim</a>
+      <nav aria-label="Trilhas"><a href="../3d/index.html">Explorador</a><a href="../inventor/index.html">Inventor</a><a href="../maker/index.html">Maker</a><a href="../dev/index.html">Dev</a></nav>
+      <span>Programação, robótica e computação para crianças · © 2026</span>
+    </div>
+      <p data-fornecedor hidden style="flex-basis:100%;margin:22px 0 0;font-size:13px;line-height:1.5;opacity:.85;overflow-wrap:anywhere"></p><!-- identificação do fornecedor: site/config.js -->
+  </div></footer>
+</main>
+
+<script src="../config.js"></script>
+<script src="../vendas.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const REDUZIR = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- pixel-art das formas do Pixelim (sem imagens extras) ---------- */
+function pixelArt(svg, mapa, cores) {
+  let r = '';
+  mapa.forEach((linha, y) => [...linha].forEach((c, x) => {
+    if (cores[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${cores[c]}"/>`;
+  }));
+  svg.innerHTML = r;
+}
+// Inventor: robozinho com mochila, chip no peito, rosto de LEDs e LED na antena
+const MAPA_INVENTOR = [
+  '......y.......',
+  '......a.......',
+  '...cccccccc...',
+  '...cddddddc..b',
+  '...cdldldlc..b',
+  '...cddlddddc.b',
+  '...cdldldlc..b',
+  '...cddddddc...',
+  '.s.cccccccc.c.',
+  '.sscgggggcccc.',
+  '.s.cgkkkgc..c.',
+  '...cccccccc...',
+  '....cc..cc....',
+  '...oooo.oooo..',
+  '...owwo.owwo..',
+  '....oo...oo...'];
+const MAPA_MAKER = [
+  '......aa......',
+  '......aa......',
+  '.......b......',
+  '..gggggggggg..',
+  '..gddddddddg..',
+  '..gdccddccdg..',
+  '..gddddddddg..',
+  '..gddmmmmddg..',
+  '..gggggggggg..',
+  'pp.goooooog.pp',
+  'pp.gosoosog.pp',
+  '...goooooog...',
+  '...gggggggg...',
+  '...gg....gg...',
+  '..kkkk..kkkk..',
+  '..kkkk..kkkk..'];
+const MAPA_DEV = [
+  '................',
+  '.##############.',
+  '.##############.',
+  '.##..........##.',
+  '.##.#........##.',
+  '.##..#.......##.',
+  '.##...#......##.',
+  '.##..#.......##.',
+  '.##.#...####.##.',
+  '.##..........##.',
+  '.##..........##.',
+  '.##############.',
+  '.##############.',
+  '......####......',
+  '....########....',
+  '................'];
+pixelArt(document.getElementById('svgInventor'), MAPA_INVENTOR, { y:'#ffe14d', a:'#18b8d9', c:'#21c2e4', d:'#15172b', l:'#ff4b6e', s:'#7b4fe0', b:'#ffc83d', g:'#1f9a55', k:'#ffe14d', o:'#1b1d33', w:'#4fe3ff' });
+pixelArt(document.getElementById('svgMaker'), MAPA_MAKER, { a:'#ff4fb8', b:'#8a90b8', g:'#5b6191', d:'#1f2340', c:'#4fe3ff', m:'#4fe3ff', o:'#e0913a', s:'#ffe14d', p:'#8a90b8', k:'#1f2340' });
+pixelArt(document.getElementById('svgDev'), MAPA_DEV, { '#':'#2f3570' });
+
+/* ---------- seletor de idade ---------- */
+const TRILHAS = {
+  explorador: { nome:'Trilha Explorador', faixa:'6 a 8 anos · 5 módulos, 40 aulas', href:'../3d/index.html', botao:'Começar a Trilha Explorador · aula 1 grátis', cor:'#18b8d9', claro:'#e3f7fc', img:'../img/evolucao/5-capa.webp' },
+  inventor:   { nome:'Trilha Inventor', faixa:'9 a 11 anos · 6 módulos, 48 aulas', href:'../inventor/index.html', botao:'Começar a Trilha Inventor · aula 1 grátis', cor:'#22b866', claro:'#e2f8ea', svg:'svgInventor' },
+  maker:      { nome:'Trilha Maker', faixa:'12 a 14 anos · 7 módulos, 56 aulas', href:'../maker/index.html', botao:'Começar a Trilha Maker · aula 1 grátis', cor:'#7b4fe0', claro:'#efe9ff', svg:'svgMaker' },
+  dev:        { nome:'Trilha Dev', faixa:'15 anos ou mais · 7 módulos, 56 aulas', href:'../dev/index.html', botao:'Começar a Trilha Dev · aula 1 grátis', cor:'#2f3570', claro:'#e9ebf7', svg:'svgDev' },
+  pequeno:    { nome:'Ainda é cedo, mas dá para brincar', faixa:'As trilhas começam aos 6 anos. O kit grátis de atividades de papel já funciona com os pequenos, junto de um adulto.', href:'../3d/index.html#espera', botao:'Quero o kit grátis →', cor:'#ffc83d', claro:'#fff6d8', img:'../img/evolucao/0-inicio.webp' },
+};
+const qual = i => i < 6 ? 'pequeno' : i <= 8 ? 'explorador' : i <= 11 ? 'inventor' : i <= 14 ? 'maker' : 'dev';
+const regua = document.getElementById('regua'), num = document.getElementById('idadeNum'), un = document.getElementById('idadeUn');
+const res = document.getElementById('resultado'), resPx = document.getElementById('resPx'), ir = document.getElementById('resIr');
+const cartoes = [...document.querySelectorAll('.trilha')];
+const ver = document.getElementById('resVer'), nota = document.getElementById('resNota');
+const VENDAS = {}; // id → vendasAbertas (GET /api/publico/ofertas, via site/vendas.js)
+addEventListener('pixelim-ofertas', e => { (e.detail.trilhas || []).forEach(t => { VENDAS[t.id] = t.vendasAbertas; }); definir(+regua.value, false); });
+let ultima = null;
+function definir(idade, animar = true) {
+  idade = Math.max(4, Math.min(18, idade));
+  regua.value = idade;
+  num.textContent = idade >= 18 ? '18+' : idade;
+  un.textContent = idade === 1 ? 'ano' : 'anos';
+  const k = qual(idade), t = TRILHAS[k];
+  document.getElementById('resNome').textContent = t.nome;
+  document.getElementById('resTxt').textContent = t.faixa;
+  // trilha com vendas abertas (padrão, também com a API fora do ar): leva ao funil; fechada: à lista de espera da landing
+  const fechada = k !== 'pequeno' && VENDAS[k] === false;
+  ir.href = k === 'pequeno' ? t.href : fechada ? t.href + '#espera' : (window.PIXELIM && PIXELIM.funil ? PIXELIM.funil(k, 'portal-trilhas') : t.href);
+  ir.textContent = k === 'pequeno' ? t.botao : fechada ? `Entrar na lista da ${t.nome}` : t.botao;
+  ver.hidden = k === 'pequeno'; ver.href = t.href; ver.textContent = `ou conheça a ${t.nome} primeiro`;
+  nota.hidden = k === 'pequeno' || fechada;
+  res.style.setProperty('--cor', t.cor); res.style.setProperty('--cor-claro', t.claro);
+  cartoes.forEach(c => c.classList.toggle('escolhida', c.dataset.trilha === k));
+  if (k !== ultima) {
+    resPx.innerHTML = t.img ? `<img src="${t.img}" alt="">` : document.getElementById(t.svg).outerHTML.replace(/ id="[^"]+"/, '');
+    if (animar && !REDUZIR && window.gsap) gsap.fromTo(resPx, { scale: .4, rotate: -20 }, { scale: 1, rotate: 0, duration: .5, ease: 'back.out(3)' });
+    ultima = k;
+  }
+  if (animar && !REDUZIR && window.gsap) gsap.fromTo(num, { y: -10, scale: 1.15 }, { y: 0, scale: 1, duration: .3, ease: 'back.out(3)' });
+}
+regua.addEventListener('input', () => definir(+regua.value));
+document.getElementById('menos').addEventListener('click', () => definir(+regua.value - 1));
+document.getElementById('mais').addEventListener('click', () => definir(+regua.value + 1));
+definir(7, false);
+
+/* ---------- animações leves ---------- */
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('cheio', scrollY > 60), { passive: true });
+
+if (!REDUZIR && window.gsap) {
+  gsap.registerPlugin(ScrollTrigger);
+  const h1 = document.getElementById('titulo');
+  [...h1.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const s = document.createElement('span'); s.innerHTML = n.textContent.trim().split(' ').map(w => `<span class="palavra">${w}</span>`).join(' ') + ' '; h1.replaceChild(s, n); }
+    else n.innerHTML = n.textContent.split(' ').map(w => `<span class="palavra">${w}</span>`).join(' ');
+  });
+  gsap.from('#titulo .palavra', { y: 70, rotate: 6, opacity: 0, duration: .8, stagger: .06, ease: 'back.out(1.8)', delay: .1 });
+  gsap.from('.hero .entra', { y: 40, opacity: 0, duration: .8, stagger: .15, delay: .5, ease: 'power3.out' });
+  gsap.from('.trilha', { y: 90, opacity: 0, rotate: i => [-3, 2, -2, 3][i], stagger: .12, duration: .8, ease: 'back.out(1.5)', scrollTrigger: { trigger: '#escada', start: 'top 80%' } });
+  gsap.from('.degrau', { scaleY: 0, transformOrigin: 'bottom', stagger: .12, duration: .6, delay: .5, ease: 'back.out(2)', scrollTrigger: { trigger: '#escada', start: 'top 80%' } });
+  gsap.from('.comum > div', { y: 60, opacity: 0, rotate: i => [-3, 2, -2, 3][i], stagger: .1, duration: .7, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.comum', start: 'top 85%' } });
+  gsap.from('.chamada > *', { y: 50, opacity: 0, stagger: .15, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '#chamada', start: 'top 70%' } });
+  gsap.from('footer .grande', { y: 70, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: 'footer', start: 'top 85%' } });
+}
+</script>
+</body>
+</html>

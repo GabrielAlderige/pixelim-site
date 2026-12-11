@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelim Inventor · Seu filho inventa. O Pixelim ganha peças.</title>
+<meta name="description" content="Trilha Inventor do Pixelim, para crianças de 9 a 11 anos: Scratch de verdade, micro:bit e circuitos no simulador, internet com segurança. Seis módulos, 48 aulas gravadas e nenhum kit para comprar.">
+<meta property="og:title" content="Pixelim Inventor · 9 a 11 anos">
+<meta property="og:image" content="../img/evolucao/5-capa.webp">
+<link rel="icon" href="../img/avatar/5-capa.webp">
+<link href="../fontes/fontes.css" rel="stylesheet">
+<style>
+:root{
+  --papel:#fafdff; --grade:#dcf0f7; --tinta:#1f2340; --suave:#565b80;
+  --ciano:#18b8d9; --ciano-esc:#0e7c96; --antena:#ff4fb8; --antena-esc:#d12f8f; --sol:#ffc83d; --sol-esc:#d39a12;
+  --roxo:#7b4fe0; --roxo-noite:#2a1d5e; --verde:#3ecf7a; --noite:#232859; --linha:#d5e3ee;
+  --placa:#1f9a55; --placa-esc:#14713d; --placa-claro:#e2f8ea; --cobre:#e0913a; --cobre-esc:#b06a1f;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--tinta);font-size:18px;line-height:1.6;overflow-x:hidden;background:var(--papel)}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.03;margin:0;letter-spacing:-.01em}
+p{margin:0 0 1em}
+a{color:inherit}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--antena);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;width:100%}
+.quadriculado{background-color:var(--papel);background-image:linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:28px 28px}
+.palavra-solta{display:inline-block}
+main{overflow-x:clip}
+
+/* a cena 3D fica por cima, sem pegar cliques; segue as "âncoras" da página */
+#cena{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Baloo 2';font-weight:800;font-size:20px;line-height:1;text-decoration:none;border:0;cursor:pointer;
+  padding:17px 28px;border-radius:16px;background:var(--antena);color:#fff;box-shadow:0 6px 0 var(--antena-esc);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--antena-esc)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--antena-esc)}
+.btn.sol{background:var(--sol);color:var(--tinta);box-shadow:0 6px 0 var(--sol-esc)}
+.btn.sol:hover{box-shadow:0 9px 0 var(--sol-esc)}
+.btn.placa{background:var(--placa);box-shadow:0 6px 0 var(--placa-esc)}
+.btn.placa:hover{box-shadow:0 9px 0 var(--placa-esc)}
+.btn.contorno{background:#fff;color:var(--tinta);box-shadow:0 6px 0 var(--linha);outline:2px solid var(--linha);outline-offset:-2px}
+.btn.pequeno{font-size:16px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 var(--placa-esc);background:var(--placa)}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+/* nav */
+nav.topo{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .3s,border-color .3s,transform .4s;border-bottom:2px solid transparent}
+nav.topo.cheio{background:rgba(250,253,255,.97);border-color:var(--linha)}
+nav.topo.escondido{transform:translateY(-100%)}
+nav.topo .wrap{display:flex;align-items:center;gap:22px;height:70px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Baloo 2';font-weight:800;font-size:27px;color:var(--tinta)}
+.logo img{width:42px;height:42px;object-fit:contain}
+.logo small{font-size:13px;font-weight:800;background:var(--placa);color:#fff;border-radius:8px;padding:1px 8px;margin-left:2px;align-self:center}
+nav.topo .links{margin-left:auto;display:flex;align-items:center;gap:20px;font-weight:700;font-size:16px}
+nav.topo .links a:not(.btn){text-decoration:none;color:var(--suave)}
+nav.topo .links a:not(.btn):hover{color:var(--tinta)}
+nav.topo .links a.portal{color:var(--placa-esc)}
+nav.topo .links a{white-space:nowrap}
+nav.topo .curto{display:none}
+@media(max-width:960px){nav.topo .links a:not(.btn):not(.portal){display:none}}
+@media(max-width:420px){nav.topo .longo{display:none}nav.topo .curto{display:inline}nav.topo .links{gap:12px;font-size:14px}nav.topo .links .btn.pequeno{font-size:14px;padding:9px 12px}.logo{font-size:23px}.logo small{display:none}}
+
+/* âncoras: espaço reservado onde o Pixelim 3D aparece */
+.ancora{position:relative;min-height:1px}
+
+/* ---------- 1. abertura ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 0 60px;position:relative;overflow:hidden}
+.hero .grade{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:center;width:100%}
+.hero .ancora{height:min(78vh,700px)}
+.trilha-selo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;background:var(--placa);color:#fff;border:3px solid var(--tinta);border-radius:12px;padding:4px 12px 4px 8px;box-shadow:4px 4px 0 var(--tinta);margin-bottom:22px}
+.trilha-selo i{width:14px;height:14px;border-radius:50%;background:#ffe14d;box-shadow:0 0 0 3px rgba(255,225,77,.35),0 0 12px #ffe14d;animation:pisca-led 1.4s infinite}
+@keyframes pisca-led{50%{opacity:.35}}
+.hero h1{font-size:clamp(46px,6.6vw,92px);font-weight:800}
+.hero h1 .verde{color:var(--placa)}
+.hero .sub{font-size:21px;color:var(--suave);margin:22px 0 30px;max-width:30em}
+.hero .acoes{display:flex;flex-wrap:wrap;gap:16px}
+.hero .ficha{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.hero .ficha span{font-weight:800;font-size:15px;background:#fff;border:2px solid var(--tinta);border-radius:10px;padding:4px 12px}
+.hero .ficha b{font-family:'Baloo 2';font-size:19px;color:var(--placa-esc)}
+/* trilhas de cobre de placa de circuito, no fundo */
+.trilhas-cobre{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.trilhas-cobre path{fill:none;stroke:#f2c79a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.trilhas-cobre path.corre{stroke:var(--cobre);stroke-dasharray:14 600;animation:corrente 5s linear infinite}
+.trilhas-cobre circle{fill:#fff;stroke:#f2c79a;stroke-width:4}
+@keyframes corrente{to{stroke-dashoffset:-614}}
+
+/* ---------- faixas ---------- */
+.faixas{position:relative;z-index:5;padding:26px 0;overflow:hidden;background:var(--papel)}
+.faixa{display:flex;white-space:nowrap;font-family:'Baloo 2';font-weight:800;font-size:clamp(26px,3.6vw,44px);line-height:1;padding:15px 0;border-top:3px solid var(--tinta);border-bottom:3px solid var(--tinta)}
+.faixa.a{background:var(--placa);color:#fff;transform:rotate(-1.8deg);margin:0 -40px}
+.faixa.b{background:var(--sol);transform:rotate(1.4deg);margin:-6px -40px 0}
+.faixa .corre{display:flex;gap:34px;padding-right:34px;will-change:transform}
+.faixa .corre span{display:flex;align-items:center;gap:34px}
+.faixa .corre span::after{content:"";width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.8}
+
+/* ---------- 2. módulos ---------- */
+.intro-mod{padding:120px 0 40px}
+.intro-mod .cabeca{max-width:640px}
+.mod{position:relative;min-height:120vh}
+.mod > .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:start}
+.mod .texto{padding:130px 0 120px}
+.mod .ancora{position:sticky;top:0;height:100vh}
+.mod h2{font-size:clamp(40px,5vw,66px);margin:14px 0 16px}
+.mod .desc{font-size:19px;color:var(--suave);max-width:31em}
+.palavras{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 20px}
+.palavras span{font-weight:800;font-size:13px;letter-spacing:.04em;border-radius:8px;padding:3px 10px;background:#fff;border:2px solid var(--tinta)}
+.projeto{font-size:16px;margin:0 0 22px;padding-left:14px;border-left:4px solid var(--sol)}
+.projeto b{font-family:'Baloo 2';font-size:18px}
+.ganho{display:inline-flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--tinta);border-radius:14px;padding:7px 16px;font-family:'Baloo 2';font-weight:800;font-size:19px;box-shadow:5px 5px 0 var(--tinta);color:var(--tinta)}
+.ganho i{width:18px;height:18px;border-radius:4px;background:var(--placa);box-shadow:inset -3px -3px 0 var(--placa-esc)}
+.visual{margin-top:40px}
+
+/* M1: área de trabalho, pastas e teclado */
+.m1{background-color:#eaf4ff;background-image:radial-gradient(#c6dcf5 2px,transparent 2.2px);background-size:22px 22px}
+.etq-pasta{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;background:var(--sol);border:3px solid var(--tinta);border-radius:10px 10px 4px 4px;padding:2px 14px;position:relative}
+.etq-pasta::before{content:"";position:absolute;left:-3px;top:-12px;width:46px;height:12px;background:var(--sol);border:3px solid var(--tinta);border-bottom:0;border-radius:8px 8px 0 0}
+.janela{background:#fff;border:3px solid var(--tinta);border-radius:18px;box-shadow:8px 8px 0 var(--tinta);overflow:hidden;max-width:520px}
+.janela .barra{display:flex;align-items:center;gap:8px;background:#dfe9fb;border-bottom:3px solid var(--tinta);padding:8px 12px;font-weight:800;font-size:14px}
+.janela .barra i{width:12px;height:12px;border-radius:50%;background:#ff6b6b;border:2px solid var(--tinta)}
+.janela .barra i:nth-child(2){background:var(--sol)}.janela .barra i:nth-child(3){background:var(--verde)}
+.janela .barra span{margin-left:8px;color:var(--suave)}
+.pastas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
+.pastas div{text-align:center;font-size:13px;font-weight:700}
+.pastas .p{width:54px;height:40px;margin:0 auto 4px;border-radius:4px 8px 8px 8px;background:var(--sol);border:2px solid var(--tinta);position:relative}
+.pastas .p::before{content:"";position:absolute;left:-2px;top:-9px;width:22px;height:9px;background:var(--sol);border:2px solid var(--tinta);border-bottom:0;border-radius:4px 4px 0 0}
+.pastas .f{width:38px;height:46px;margin:0 auto 4px;border-radius:4px;background:#fff;border:2px solid var(--tinta);display:flex;align-items:flex-end;justify-content:center;font-size:10px;font-weight:800;padding-bottom:3px}
+.pastas .nova .p{animation:entra-pasta 3s ease-in-out infinite}
+@keyframes entra-pasta{0%,20%{transform:scale(0)}35%,100%{transform:scale(1)}}
+.teclado{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+.teclado kbd{font-family:'Baloo 2';font-weight:800;font-size:20px;width:44px;height:44px;display:grid;place-items:center;background:#fff;border:3px solid var(--tinta);border-radius:10px;box-shadow:0 4px 0 var(--tinta);animation:tecla 4s infinite;animation-delay:calc(var(--i) * .25s)}
+.teclado kbd.esp{width:22px;border:0;box-shadow:none;background:transparent;animation:none}
+.teclado kbd.base{text-decoration:underline;text-underline-offset:5px}
+@keyframes tecla{0%,8%{transform:none;background:#fff}4%{transform:translateY(4px);box-shadow:0 0 0 var(--tinta);background:var(--ciano);color:#fff}}
+
+/* M2: palco com coordenadas e blocos */
+.m2{background-color:#fff;background-image:linear-gradient(90deg,transparent calc(50% - 1px),#e4e8f5 calc(50% - 1px),#e4e8f5 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(transparent calc(50% - 1px),#e4e8f5 calc(50% - 1px),#e4e8f5 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(#f1f3fa 1px,transparent 1px),linear-gradient(90deg,#f1f3fa 1px,transparent 1px);background-size:100% 100%,100% 100%,40px 40px,40px 40px}
+.etq-chapeu{display:inline-block;font-weight:800;font-size:15px;color:var(--tinta);background:#ffbf00;border:2px solid #c99700;border-radius:18px 18px 6px 6px;padding:6px 16px 4px}
+.m2-vis{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:start;max-width:560px}
+.blocos{display:flex;flex-direction:column;gap:0;font-weight:800;font-size:15px;color:#fff}
+.bl{padding:9px 14px;border-radius:6px;position:relative;align-self:flex-start;border:2px solid rgba(0,0,0,.15);line-height:1.2}
+.bl b{background:#fff;color:var(--tinta);border-radius:10px;padding:0 8px;font-size:14px}
+.bl.ev{background:#ffbf00;color:var(--tinta);border-radius:22px 22px 6px 6px;padding-top:14px}
+.bl.ct{background:#ffab19;color:var(--tinta);border-radius:6px 6px 0 0}
+.bl.mv{background:#4c97ff}.bl.ap{background:#9966ff}
+.boca{border-left:18px solid #ffab19;padding:2px 0 2px 0;display:flex;flex-direction:column;align-self:flex-start}
+.fim-c{background:#ffab19;height:16px;width:140px;border-radius:0 0 6px 6px}
+.palco-scratch{background:#fff;border:3px solid var(--tinta);border-radius:14px;height:160px;position:relative;overflow:hidden;box-shadow:6px 6px 0 var(--tinta)}
+.palco-scratch .ator{position:absolute;left:12px;bottom:30px;width:46px;animation:anda 4s ease-in-out infinite}
+.palco-scratch .chao-p{position:absolute;left:0;right:0;bottom:0;height:26px;background:#bdf0d0;border-top:3px solid var(--tinta)}
+.palco-scratch .xy{position:absolute;right:8px;top:6px;font-size:12px;font-weight:800;color:var(--suave)}
+.palco-scratch .band{position:absolute;left:8px;top:6px;width:18px;height:14px;background:var(--verde);border:2px solid var(--tinta);border-radius:2px}
+@keyframes anda{0%,100%{transform:translateX(0) scaleX(1)}45%{transform:translateX(130px) scaleX(1)}50%{transform:translateX(130px) scaleX(-1)}95%{transform:translateX(0) scaleX(-1)}}
+
+/* M3: fliperama */
+.m3{background-color:#1b1540;color:#fff;background-image:repeating-linear-gradient(transparent 0 3px,rgba(255,255,255,.035) 3px 4px),radial-gradient(ellipse at 30% 40%,#3a2b86 0%,transparent 60%)}
+.m3 .desc{color:#cfc9f5}
+.m3 .palavras span{background:#2e2466;color:#fff;border-color:#8a7cf0}
+.m3 .projeto{border-color:var(--antena)}
+.etq-arcade{display:inline-block;font-family:'Baloo 2';font-weight:800;font-size:18px;letter-spacing:.12em;color:#ffe14d;border:3px solid #ffe14d;border-radius:8px;padding:2px 12px;text-shadow:0 0 10px rgba(255,225,77,.6);box-shadow:0 0 14px rgba(255,225,77,.35)}
+.fliper{max-width:480px;background:#0d0a26;border:4px solid #8a7cf0;border-radius:22px;padding:14px;box-shadow:0 0 0 4px #0d0a26,0 0 40px rgba(138,124,240,.4)}
+.fliper .hud{display:flex;justify-content:space-between;font-family:'Baloo 2';font-weight:800;font-size:18px;color:#ffe14d;padding:0 4px 8px}
+.fliper .hud .vidas{color:var(--antena);letter-spacing:4px}
+.fliper .tela{height:220px;border-radius:12px;background:#15103a;position:relative;overflow:hidden;background-image:linear-gradient(rgba(138,124,240,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(138,124,240,.12) 1px,transparent 1px);background-size:20px 20px}
+.fliper .clone{position:absolute;top:-24px;width:18px;height:18px;border-radius:4px;animation:cai linear infinite}
+@keyframes cai{to{transform:translateY(270px) rotate(180deg)}}
+.fliper .heroi{position:absolute;bottom:10px;left:40%;width:50px;height:16px;background:var(--ciano);border-radius:6px;box-shadow:0 0 12px var(--ciano);animation:vai 3.2s ease-in-out infinite}
+@keyframes vai{50%{left:62%}}
+.monitores{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.monitores span{font-weight:800;font-size:14px;background:#ff8c1a;color:#fff;border-radius:6px;padding:2px 4px 2px 10px;display:inline-flex;gap:8px;align-items:center}
+.monitores b{background:#fff;color:var(--tinta);border-radius:4px;padding:0 8px;min-width:34px;text-align:center}
+
+/* M4: internet com cabeça */
+.m4{background-color:#fff2f9;background-image:radial-gradient(#ffc2e2 3px,transparent 3.5px),radial-gradient(#d4c6ff 2px,transparent 2.5px);background-size:90px 90px,60px 60px;background-position:0 0,30px 40px}
+.etq-escudo{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;background:var(--roxo);color:#fff;border-radius:10px 10px 18px 18px;padding:3px 14px;border:3px solid var(--tinta)}
+.m4-vis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;max-width:560px}
+.cartao-m4{background:#fff;border:3px solid var(--tinta);border-radius:18px;padding:16px;box-shadow:6px 6px 0 var(--tinta)}
+.cartao-m4 h3{font-size:21px;margin-bottom:8px}
+.cartao-m4 ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.45}
+.cartao-m4 ol li{margin-bottom:4px}
+.isca{position:relative;margin-bottom:40px;background:#fff;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;box-shadow:6px 6px 0 var(--tinta);font-size:14px}
+.isca .notif{display:flex;gap:10px;align-items:center}
+.isca .notif i{flex:none;width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#ffcf3d,#ff6b6b)}
+.isca .notif b{display:block;font-size:14px}
+.isca .carimbo{position:absolute;right:-10px;bottom:-34px;transform:rotate(-8deg);background:#fff;font-family:'Baloo 2';font-weight:800;font-size:15px;color:#e0245e;border:3px solid #e0245e;border-radius:8px;padding:2px 10px;line-height:1.15;text-align:center}
+.senha{margin-top:0;background:#fff;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;box-shadow:6px 6px 0 var(--tinta)}
+.senha code{font-family:'Nunito';font-weight:800;font-size:15px}
+.senha .medidor{height:12px;border-radius:6px;background:#eee;margin-top:8px;overflow:hidden;border:2px solid var(--tinta)}
+.senha .medidor i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6b6b,var(--sol),var(--verde));transform-origin:left;animation:forca 4s ease-in-out infinite}
+@keyframes forca{0%{transform:scaleX(.15)}50%,100%{transform:scaleX(1)}}
+.senha small{display:block;font-size:13px;color:var(--suave);margin-top:4px}
+
+/* M5: placa */
+.m5{background-color:#e4f9ee;background-image:radial-gradient(#b6e9cd 2.5px,transparent 3px),linear-gradient(90deg,transparent 48%,#c9efd9 48%,#c9efd9 52%,transparent 52%);background-size:36px 36px,180px 36px}
+.etq-led{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;background:var(--tinta);color:#fff;border-radius:10px;padding:3px 14px}
+.etq-led i{width:10px;height:10px;border-radius:2px;background:#ff3d7f;box-shadow:0 0 8px #ff3d7f}
+.m5-vis{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.placa-css{width:230px;height:186px;background:#1f2340;border-radius:22px 22px 14px 14px;position:relative;border:3px solid var(--tinta);box-shadow:8px 8px 0 rgba(31,35,64,.25)}
+.placa-css .leds{position:absolute;left:50%;top:26px;margin-left:-55px;display:grid;grid-template-columns:repeat(5,16px);gap:7px}
+.placa-css .leds i{width:16px;height:16px;border-radius:3px;background:#3b1730;transition:background .15s,box-shadow .15s}
+.placa-css .leds i.on{background:#ff3d7f;box-shadow:0 0 10px #ff3d7f}
+.placa-css .bt{position:absolute;top:66px;width:30px;height:30px;border-radius:50%;background:#8a90b8;border:3px solid #0d0f22;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff}
+.placa-css .bt.a{left:14px}.placa-css .bt.b{right:14px}
+.placa-css .pinos{position:absolute;left:10px;right:10px;bottom:0;height:30px;background:repeating-linear-gradient(90deg,#d6a23a 0 6px,transparent 6px 9px);border-radius:0 0 10px 10px}
+.placa-css .pinos::before,.placa-css .pinos::after{content:"";position:absolute;bottom:4px;width:24px;height:24px;border-radius:50%;background:#1f2340;border:4px solid #d6a23a}
+.placa-css .pinos::before{left:14px}.placa-css .pinos::after{right:14px}
+.sensores{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-width:230px;max-width:300px}
+.sensores span{background:#fff;border:3px solid var(--tinta);border-radius:14px;padding:8px 10px;font-weight:800;font-size:14px;line-height:1.25;box-shadow:4px 4px 0 var(--tinta)}
+.sensores small{display:block;font-weight:600;color:var(--suave);font-size:12.5px}
+.link-lab{display:inline-block;margin-top:22px;font-weight:800;color:var(--placa-esc)}
+
+/* M6: planta azul (blueprint) */
+.m6{background-color:#163a7a;color:#fff;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.m6 .desc{color:#cfe0ff}
+.m6 .palavras span{background:transparent;color:#fff;border:2px dashed #9fc0ff}
+.etq-comp{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 12px}
+.etq-comp i{width:34px;height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,#d9b48a 0 6px,#c0392b 6px 9px,#d9b48a 9px 13px,#8e44ad 13px 16px,#d9b48a 16px 20px)}
+.circuito{max-width:500px;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.5);border-radius:18px;padding:14px}
+.circuito svg{width:100%;height:auto;display:block}
+.circuito .fio{fill:none;stroke:#cfe0ff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.circuito .fio.vivo{stroke:#ffe14d;stroke-dasharray:10 12;animation:eletrons .6s linear infinite}
+@keyframes eletrons{to{stroke-dashoffset:-22}}
+.circuito .led-corpo{fill:#5b3a4a;transition:fill .2s}
+.circuito.ligado .led-corpo{fill:#ff4f7b}
+.circuito .brilho{opacity:0;transition:opacity .2s}
+.circuito.ligado .brilho{opacity:1}
+.circuito .rotulo{fill:#fff;font:800 14px 'Nunito',sans-serif}
+.circuito .chave-hit{cursor:pointer}
+.circuito .alavanca{transition:transform .25s cubic-bezier(.3,1.6,.5,1);transform-origin:150px 40px}
+.circuito.ligado .alavanca{transform:rotate(22deg)}
+.circ-acoes{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.btn-chave{font-family:'Baloo 2';font-weight:800;font-size:17px;background:#ffe14d;color:var(--tinta);border:3px solid var(--tinta);border-radius:12px;padding:8px 16px;cursor:pointer;box-shadow:0 4px 0 var(--tinta)}
+.btn-chave:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
+.circ-acoes small{color:#cfe0ff;font-size:14px;flex:1;min-width:170px}
+.semaforo{display:inline-flex;flex-direction:column;gap:6px;background:#0d1e44;border:3px solid #fff;border-radius:14px;padding:8px;margin-left:auto}
+.semaforo i{width:20px;height:20px;border-radius:50%;background:#333;animation:sinal 6s infinite}
+.semaforo i:nth-child(1){--c:#ff4b4b;animation-delay:0s}
+.semaforo i:nth-child(2){--c:#ffc83d;animation-delay:-2s;animation-name:sinal-a}
+.semaforo i:nth-child(3){--c:#3ecf7a;animation-delay:-4s}
+@keyframes sinal{0%,30%{background:var(--c);box-shadow:0 0 12px var(--c)}34%,100%{background:#333;box-shadow:none}}
+@keyframes sinal-a{0%,12%{background:var(--c);box-shadow:0 0 12px var(--c)}16%,100%{background:#333;box-shadow:none}}
+.m6 .projeto{border-color:#ffe14d}
+
+/* placar fixo dos módulos (só no computador) */
+.hud{position:fixed;right:24px;bottom:22px;z-index:20;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:3px solid var(--tinta);border-radius:14px;padding:8px 12px;box-shadow:4px 4px 0 var(--tinta);font-weight:800;font-size:14px;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s;pointer-events:none}
+.hud.ver{opacity:1;transform:none}
+.hud .slot{width:20px;height:20px;border-radius:5px;background:#e6e9f2;border:2px solid #c9cfe0;transition:background .3s,border-color .3s}
+.hud .slot.on{background:var(--placa);border-color:var(--placa-esc);box-shadow:inset -3px -3px 0 var(--placa-esc)}
+.hud b{margin-left:6px;font-family:'Baloo 2';font-size:16px;min-width:150px}
+@media(max-width:900px){.hud{display:none}}
+
+/* ---------- 3. laboratório (demo) ---------- */
+#lab{position:relative;background:var(--noite);color:#fff;overflow:hidden;padding:120px 0}
+#lab::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px}
+#lab > .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);gap:30px;align-items:stretch}
+#lab .ancora{min-height:560px}
+#lab .cabeca p{color:#c4c8ee}
+.bancada{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.microbit{background:#14173a;border:3px solid #4a5199;border-radius:28px 28px 18px 18px;padding:22px 20px 18px;display:grid;grid-template-columns:44px auto 44px;gap:14px;align-items:center;box-shadow:0 22px 50px rgba(0,0,0,.35)}
+.microbit .grade-leds{display:grid;grid-template-columns:repeat(5,40px);gap:10px;touch-action:manipulation}
+.led{width:40px;height:40px;border-radius:8px;border:0;background:#3b1730;cursor:pointer;transition:background .12s,box-shadow .12s,transform .1s;padding:0}
+.led:hover{background:#5a2446}
+.led.on{background:#ff3d7f;box-shadow:0 0 16px #ff3d7f,inset 0 0 0 3px rgba(255,255,255,.35)}
+.led:active{transform:scale(.9)}
+.botao-placa{width:44px;height:44px;border-radius:50%;background:#8a90b8;border:4px solid #0d0f22;font-family:'Baloo 2';font-weight:800;font-size:18px;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0d0f22}
+.botao-placa:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0f22}
+.microbit .rot-bt{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;color:#9aa0d8;font-weight:700;margin-top:-6px}
+.microbit.agita{animation:chacoalha .45s}
+@keyframes chacoalha{20%{transform:rotate(-6deg) translateX(-6px)}40%{transform:rotate(5deg) translateX(6px)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.ferr{display:flex;flex-direction:column;gap:14px}
+.ferr .rotulo{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9aa0d8}
+.icones{display:flex;gap:8px;flex-wrap:wrap}
+.icones button{width:46px;height:46px;border-radius:12px;border:2px solid #4a5199;background:#1c2050;cursor:pointer;display:grid;place-items:center;padding:0}
+.icones button:hover{border-color:#fff}
+.icones .mini{display:grid;grid-template-columns:repeat(5,5px);gap:1.5px}
+.icones .mini i{width:5px;height:5px;border-radius:1px;background:#3b1730}
+.icones .mini i.on{background:#ff3d7f}
+.acoes-lab{display:flex;gap:8px;flex-wrap:wrap}
+.acoes-lab button{font-family:'Baloo 2';font-weight:800;font-size:16px;border-radius:12px;padding:8px 14px;cursor:pointer;border:2px solid #4a5199;background:#1c2050;color:#fff}
+.acoes-lab button.agitar{background:var(--sol);color:var(--tinta);border-color:var(--sol)}
+.acoes-lab button:hover{border-color:#fff}
+.programa{background:#f4f6ff;color:var(--tinta);border-radius:16px;padding:12px;font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.programa .bk{border-radius:8px;padding:7px 10px;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;transition:box-shadow .2s,transform .2s}
+.programa .bk.ativo{box-shadow:0 0 0 3px var(--sol);transform:translateX(4px)}
+.programa .ev{background:#d400d4}.programa .bs{background:#1e90ff}.programa .in{background:#d400d4}
+.programa .mini-g{display:grid;grid-template-columns:repeat(5,7px);gap:2px;background:#fff;padding:3px;border-radius:4px}
+.programa .mini-g i{width:7px;height:7px;border-radius:1px;background:#d8dcef}
+.programa .mini-g i.on{background:#ff3d7f}
+.programa small{color:var(--suave);font-weight:700}
+.dica-lab{font-size:15px;color:#c4c8ee;margin-top:20px}
+@media(max-width:560px){.microbit{grid-template-columns:38px auto 38px;padding:16px 12px;gap:8px}.microbit .grade-leds{grid-template-columns:repeat(5,34px);gap:8px}.led{width:34px;height:34px}.botao-placa{width:38px;height:38px}}
+
+/* ---------- 4. pais ---------- */
+#pais{position:relative;z-index:5;padding:120px 0;background:#fff;border-top:3px solid var(--tinta)}
+.pais-grade{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.pais-grade .lado{position:sticky;top:110px}
+.selo-lgpd{display:inline-flex;gap:14px;align-items:center;margin-top:26px;background:var(--placa-claro);border:3px solid var(--tinta);border-radius:18px;padding:14px 18px;box-shadow:6px 6px 0 var(--tinta)}
+.selo-lgpd img{width:72px}
+.selo-lgpd b{font-family:'Baloo 2';font-size:20px;display:block;line-height:1.1}
+.selo-lgpd span{font-size:14px;color:var(--suave)}
+.fichas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.fichas div{border:3px solid var(--tinta);border-radius:20px;padding:18px 18px 16px;background:#fff;box-shadow:6px 6px 0 var(--tinta);position:relative}
+.fichas div::before{content:"";position:absolute;top:-3px;left:22px;width:40px;height:8px;background:var(--c,var(--placa));border:3px solid var(--tinta);border-top:0;border-radius:0 0 6px 6px}
+.fichas b{display:block;font-family:'Baloo 2';font-size:21px;line-height:1.15;margin:4px 0 6px}
+.fichas span{font-size:15.5px;color:var(--suave);display:block;line-height:1.5}
+@media(max-width:900px){.pais-grade{grid-template-columns:1fr}.pais-grade .lado{position:static}.fichas{grid-template-columns:1fr}}
+
+/* ---------- 5. ferramentas ---------- */
+#ferramentas{position:relative;z-index:5;padding:120px 0;background:var(--placa);color:#fff;border-top:3px solid var(--tinta);border-bottom:3px solid var(--tinta);
+  background-image:radial-gradient(rgba(255,255,255,.16) 3px,transparent 3.5px);background-size:40px 40px}
+#ferramentas .cabeca p{color:#d8f6e4}
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:56px}
+.numero{background:#fff;color:var(--tinta);border:3px solid var(--tinta);border-radius:22px;padding:20px 22px;box-shadow:7px 7px 0 var(--tinta)}
+.numero b{display:block;font-family:'Baloo 2';font-weight:800;font-size:clamp(46px,5.4vw,72px);line-height:1}
+.numero span{color:var(--suave);font-weight:700;font-size:15px}
+.caixas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.caixa{background:#fff;color:var(--tinta);border:3px solid var(--tinta);border-radius:22px;box-shadow:7px 7px 0 var(--tinta);overflow:hidden}
+.caixa h3{font-size:24px;padding:14px 20px;background:var(--sol);border-bottom:3px solid var(--tinta)}
+.caixa ul{list-style:none;margin:0;padding:6px 20px 12px}
+.caixa li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:2px dashed var(--linha);align-items:center}
+.caixa li:last-child{border-bottom:0}
+.caixa li b{font-family:'Baloo 2';font-size:19px;line-height:1.15}
+.caixa li small{grid-column:1;color:var(--suave);font-size:14.5px;line-height:1.4}
+.caixa .tag{grid-row:1/span 2;grid-column:2;font-weight:800;font-size:13px;border-radius:8px;padding:3px 10px;border:2px solid var(--tinta);white-space:nowrap}
+.tag.nao{background:#d8f6e4}.tag.sim{background:#fff1c9}.tag.obr{background:#ffe0ef}.tag.opc{background:#e9ebf7}
+@media(max-width:900px){.numeros{grid-template-columns:repeat(2,minmax(0,1fr))}.caixas{grid-template-columns:1fr}}
+
+/* ---------- 6. perguntas ---------- */
+#faq{position:relative;z-index:5;padding:120px 0}
+.faq-grade{display:grid;grid-template-columns:300px minmax(0,1fr);gap:50px;align-items:start}
+.faq-grade .lado{position:sticky;top:110px}
+.faq-grade .lado img{width:100%;border-radius:26px;border:3px solid var(--tinta);box-shadow:8px 8px 0 var(--tinta);background:#fff}
+.faq-grade .lado .balao{margin-top:22px;background:#fff;border:3px solid var(--tinta);border-radius:18px;padding:14px 18px;font-family:'Baloo 2';font-weight:800;font-size:20px;position:relative}
+.faq-grade .lado .balao::before{content:"";position:absolute;top:-14px;left:40px;width:22px;height:22px;background:#fff;border-left:3px solid var(--tinta);border-top:3px solid var(--tinta);transform:rotate(45deg)}
+details{background:#fff;border:3px solid var(--tinta);border-radius:18px;padding:18px 22px;margin-bottom:14px;box-shadow:5px 5px 0 var(--tinta);transition:transform .15s}
+details:hover{transform:translate(-2px,-2px)}
+details[open]{background:#effbf3}
+summary{font-family:'Baloo 2';font-weight:800;font-size:21px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:9px;background:var(--verde);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:10px 0 0;color:var(--suave);font-size:17px}
+@media(max-width:860px){.faq-grade{grid-template-columns:1fr}.faq-grade .lado{position:static;max-width:220px}}
+
+/* ---------- 7. lista de espera ---------- */
+#espera{position:relative;z-index:3;min-height:100vh;display:flex;align-items:center;padding:120px 0;color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse at 75% 50%,#1f9a55 0%,#11502e 55%,#0a2d1b 100%)}
+#espera::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffe27a 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:120px 120px,70px 70px;background-position:0 0,35px 50px;opacity:.4}
+#espera > .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:center}
+#espera .ancora{height:560px}
+.cta h2{font-size:clamp(40px,5.2vw,64px)}
+.cta > p{color:#d8f6e4;font-size:20px;margin:16px 0 26px}
+.cartao-form{background:#fff;color:var(--tinta);border-radius:24px;padding:24px;border:3px solid #fff;box-shadow:10px 10px 0 rgba(0,0,0,.25)}
+form.espera{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form.espera input,form.espera select{font:inherit;font-size:17px;padding:14px 16px;border-radius:14px;border:2px solid var(--linha);background:var(--papel);min-width:0;color:var(--tinta)}
+form.espera input:focus,form.espera select:focus{outline:3px solid #9fe8bd;border-color:var(--placa)}
+form.espera .btn{justify-content:center}
+.lgpd{font-size:14px;color:var(--suave);margin:14px 0 0!important}
+.ok{display:none}
+.ok h3{font-size:30px;margin-bottom:8px}
+
+footer{position:relative;z-index:5;background:var(--tinta);color:#c4c8ee;padding:70px 0 50px}
+footer .grande{font-family:'Baloo 2';font-weight:800;font-size:clamp(40px,7vw,96px);line-height:1;color:#fff;margin-bottom:40px}
+footer .grande span{color:var(--verde)}
+footer .linha{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:15px}
+footer .logo{color:#fff}
+footer .linha a.volta{color:#fff;font-weight:700}
+
+section .cabeca{max-width:680px;margin-bottom:40px}
+section .cabeca h2{font-size:clamp(38px,5vw,60px)}
+section .cabeca p{color:var(--suave);font-size:20px;margin:16px 0 0}
+
+.carregando{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--papel);transition:opacity .5s}
+.carregando .px4{display:grid;grid-template-columns:repeat(2,18px);gap:6px}
+.carregando .px4 i{width:18px;height:18px;border-radius:4px;background:var(--placa);animation:pisca 1s infinite}
+.carregando .px4 i:nth-child(2){background:var(--antena);animation-delay:.15s}.carregando .px4 i:nth-child(3){background:var(--sol);animation-delay:.3s}.carregando .px4 i:nth-child(4){background:var(--ciano);animation-delay:.45s}
+@keyframes pisca{50%{transform:scale(.6);opacity:.5}}
+
+/* ---------- celular ---------- */
+@media(max-width:900px){
+  .hero{padding:84px 0 50px;min-height:0}
+  .hero .grade,.mod > .wrap,#lab > .wrap,#espera > .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .hero .ancora{height:44vh;max-height:360px;order:-1}
+  .hero .sub{font-size:18px}
+  .mod{min-height:0}
+  .mod .ancora{position:relative;height:44vh;max-height:340px;order:-1;margin-top:70px}
+  .mod .texto{padding:10px 0 80px}
+  #lab .ancora{min-height:0;height:300px;order:2}
+  #espera .ancora{height:280px;order:-1}
+  #espera{padding:70px 0 90px}
+  .m2-vis{grid-template-columns:minmax(0,1fr)}
+  .m4-vis{grid-template-columns:minmax(0,1fr)}
+  .bancada{grid-template-columns:minmax(0,1fr)}
+  .microbit{justify-self:center}
+  form.espera{grid-template-columns:1fr}
+}
+/* ---------- vendas: aberto x fechado (site/vendas.js marca <html data-vendas>) ---------- */
+html:not([data-vendas="fechadas"]) [data-se-fechado],html[data-vendas="fechadas"] [data-se-aberto]{display:none!important}
+[data-oferta]{white-space:nowrap}
+.hero-nota{margin:18px 0 0;font-size:16px;color:var(--suave);font-weight:700}
+.hero-nota b{color:var(--placa-esc);font-family:'Baloo 2';font-size:19px}
+
+/* ---------- 6. planos e preços: placa de circuito ---------- */
+#planos{position:relative;z-index:5;padding:120px 0;background:#fff;border-top:3px solid var(--tinta);overflow:hidden}
+#planos::before{content:"";position:absolute;right:-60px;top:70px;width:420px;height:260px;pointer-events:none;opacity:.55;
+  background:linear-gradient(var(--cobre),var(--cobre)) 0 40px/220px 4px no-repeat,linear-gradient(var(--cobre),var(--cobre)) 216px 40px/4px 120px no-repeat,linear-gradient(var(--cobre),var(--cobre)) 216px 156px/220px 4px no-repeat,
+  radial-gradient(circle,#fff 5px,var(--cobre) 5.5px,var(--cobre) 9px,transparent 9.5px) 0 30px/24px 24px no-repeat}
+.planos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:stretch;position:relative}
+.plano{position:relative;display:flex;flex-direction:column;background:#fff;border:3px solid var(--tinta);border-radius:22px;padding:30px 30px 26px;box-shadow:8px 8px 0 var(--tinta)}
+.plano.trilha{background:var(--placa);color:#fff;background-image:radial-gradient(rgba(255,255,255,.13) 2.5px,transparent 3px);background-size:26px 26px}
+.plano h3{font-size:30px}
+.plano .para{color:var(--suave);font-size:16px;margin:4px 0 18px}
+.plano.trilha .para{color:#d8f6e4}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.chips i{font-style:normal;position:relative;width:52px;height:44px;border-radius:7px;background:#15172b;color:#fff;font-family:'Baloo 2';font-weight:800;font-size:15px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;
+  box-shadow:0 0 0 2px var(--tinta),3px 3px 0 var(--tinta)}
+.chips i::before{content:"";position:absolute;top:7px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#ffe14d;box-shadow:0 0 10px #ffe14d}
+.chips i::after{content:"";position:absolute;left:-6px;right:-6px;top:15px;height:10px;background:repeating-linear-gradient(180deg,#c9ccd8 0 2px,transparent 2px 4px);z-index:-1}
+.chips i.off{background:#e9ebf2;color:var(--suave)}
+.chips i.off::before{background:#c9ccd8;box-shadow:none}
+.plano .preco{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;font-family:'Baloo 2';font-weight:800;line-height:.9}
+.plano .preco b{font-size:clamp(58px,7vw,86px);letter-spacing:-.02em}
+.plano .preco span{font-size:18px;padding-bottom:10px}
+.plano .forma{font-weight:700;font-size:16px;margin:8px 0 18px;color:var(--suave)}
+.plano.trilha .forma{color:#d8f6e4}
+.economia{position:absolute;top:-20px;right:22px;transform:rotate(3deg);background:var(--sol);color:var(--tinta);font-family:'Baloo 2';font-weight:800;font-size:18px;line-height:1.1;padding:9px 14px;border:3px solid var(--tinta);border-radius:12px;box-shadow:4px 4px 0 var(--tinta);max-width:240px;text-align:center}
+.inclui{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:9px}
+.inclui li{position:relative;padding-left:30px;font-size:16.5px;line-height:1.4}
+.inclui li::before{content:"";position:absolute;left:2px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--placa);box-shadow:0 0 0 3px var(--placa-claro)}
+.plano.trilha .inclui li::before{background:#ffe14d;box-shadow:0 0 0 3px rgba(255,225,77,.3),0 0 10px #ffe14d}
+.plano .acao{margin-top:auto}
+.plano .acao .btn{width:100%}
+.plano .acao small{display:block;text-align:center;font-size:14px;color:#d8f6e4;margin-top:12px}
+.fechado-aviso{background:#fff;border:3px dashed var(--tinta);border-radius:16px;padding:12px 16px;font-weight:700;margin:0 0 26px}
+.garantias{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:54px}
+.garantias div{border-top:4px solid var(--placa);padding-top:14px}
+.garantias b{display:block;font-family:'Baloo 2';font-size:21px;line-height:1.15;margin-bottom:6px}
+.garantias div > span{font-size:15.5px;color:var(--suave);display:block;line-height:1.5}
+.garantias a{font-weight:700}
+.dentro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:56px}
+.dentro .lista{background:var(--placa-claro);border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;box-shadow:6px 6px 0 var(--tinta)}
+.dentro h3{font-size:28px;margin-bottom:16px}
+.dentro dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:baseline}
+.dentro dt{font-family:'Baloo 2';font-weight:800;font-size:30px;line-height:1;text-align:right;min-width:52px;color:var(--placa-esc)}
+.dentro dd{margin:0;font-size:16px;color:var(--suave);line-height:1.45}
+.dentro dd b{color:var(--tinta)}
+.gravacao{background:#11502e;color:#fff;border:3px solid var(--tinta);border-radius:22px;padding:26px 28px;box-shadow:6px 6px 0 var(--tinta)}
+.gravacao h3{color:#fff}
+.gravacao p{color:#d8f6e4;font-size:16px}
+.gravacao p b{color:#fff}
+.vpx{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;margin:16px 0 18px;max-width:380px}
+.vpx i{aspect-ratio:1;border-radius:50%;background:#0a2d1b;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.vpx i.on{background:#ffe14d;box-shadow:0 0 0 2px rgba(255,225,77,.35),0 0 10px #ffe14d}
+.gravacao .prof{display:flex;gap:14px;align-items:center;border-top:2px dashed rgba(255,255,255,.2);padding-top:16px}
+.gravacao .prof img{width:64px;height:64px;border-radius:16px;background:#fff;flex:none}
+.gravacao .prof span{font-size:15px;color:#d8f6e4;line-height:1.45}
+@media(max-width:960px){.planos,.dentro{grid-template-columns:1fr}.garantias{grid-template-columns:repeat(2,minmax(0,1fr))}#planos::before{display:none}}
+@media(max-width:560px){#planos{padding:90px 0}.plano{padding:24px 20px 22px}.garantias{grid-template-columns:1fr}.economia{position:static;transform:rotate(-2deg);align-self:flex-start;margin:-6px 0 16px}.chips i{width:44px}.dentro .lista,.gravacao{padding:22px 20px}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-trilha="inventor" data-origem="landing-inventor">
+<div class="carregando" id="carregando" aria-hidden="true"><div class="px4"><i></i><i></i><i></i><i></i></div></div>
+<canvas id="cena" aria-hidden="true"></canvas>
+
+<nav class="topo" id="nav" aria-label="Principal"><div class="wrap">
+  <a class="logo" href="#"><img src="../img/avatar/5-capa.webp" alt="">Pixelim<small>Inventor</small></a>
+  <div class="links">
+    <a href="#modulos">Módulos</a><a href="#lab">Laboratório</a><a href="#pais">Para os pais</a><a href="#planos">Preços</a>
+    <a class="portal" href="../trilhas/index.html"><span class="longo">Outras idades</span><span class="curto">Idades</span></a>
+    <a class="btn pequeno" data-funil data-se-aberto href="#planos">Começar grátis</a><a class="btn pequeno" data-se-fechado href="#espera">Lista de espera</a>
+  </div>
+</div></nav>
+
+<div class="hud" id="hud" aria-hidden="true"><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><b id="hudNome">Robozinho</b></div>
+
+<main>
+  <!-- 1. abertura -->
+  <header class="hero quadriculado">
+    <svg class="trilhas-cobre" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M0 160 H80 L120 200 V330"/><circle cx="120" cy="330" r="8"/>
+      <path class="corre" d="M0 160 H80 L120 200 V330"/>
+      <path d="M0 760 H70 L110 720 V600"/><circle cx="110" cy="600" r="8"/>
+      <path class="corre" d="M0 760 H70 L110 720 V600" style="animation-delay:-2s"/>
+      <path d="M1440 120 H1300 L1250 70 H1120"/><circle cx="1120" cy="70" r="8"/>
+      <path class="corre" d="M1440 120 H1300 L1250 70 H1120" style="animation-delay:-1s"/>
+      <path d="M1440 820 H1260 L1210 860 H1000"/><circle cx="1000" cy="860" r="8"/>
+      <path class="corre" d="M1440 820 H1260 L1210 860 H1000" style="animation-delay:-3s"/>
+    </svg>
+    <div class="wrap grade">
+      <div class="texto-hero">
+        <span class="trilha-selo"><i></i>Trilha Inventor · 9 a 11 anos</span>
+        <h1 id="titulo">Seu filho inventa. <span class="verde">O Pixelim ganha peças.</span></h1>
+        <p class="sub entra">Jogos de verdade no Scratch, a placa micro:bit e circuitos com Arduino, tudo no simulador do navegador. A cada módulo vencido, o Pixelim instala um módulo de hardware novo.</p>
+        <div class="acoes entra">
+          <a class="btn placa" data-funil data-se-aberto href="#planos">Começar agora · aula 1 grátis</a>
+          <a class="btn placa" data-se-fechado href="#espera">Entrar na lista de espera</a>
+          <a class="btn contorno" data-se-aberto href="#espera">Baixar o kit grátis</a>
+          <a class="btn contorno" data-se-fechado href="#lab">Programar a placa agora</a>
+        </div>
+        <p class="hero-nota entra" data-se-aberto>Sem cartão para começar. Trilha completa: <b data-oferta="precoTrilha">R$ 397</b> por aluno.</p>
+        <div class="ficha entra"><span><b>6</b> módulos</span><span><b>48</b> aulas</span><span><b>0</b> kits para comprar</span></div>
+      </div>
+      <div class="ancora" data-pose="hero" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <div class="faixas" aria-hidden="true">
+    <div class="faixa a"><div class="corre"><span>VARIÁVEL</span><span>CLONE</span><span>SENSOR</span><span>RÁDIO</span><span>CIRCUITO</span><span>RESISTOR</span><span>MATRIZ DE LEDS</span><span>EVENTO</span></div></div>
+    <div class="faixa b"><div class="corre"><span>pixel por pixel</span><span>a gente chega lá</span><span>pixel por pixel</span><span>a gente chega lá</span><span>pixel por pixel</span><span>a gente chega lá</span></div></div>
+  </div>
+
+  <!-- 2. módulos -->
+  <section id="modulos" class="intro-mod quadriculado"><div class="wrap"><div class="cabeca" style="margin-bottom:0">
+    <h2 class="divide">Seis módulos, seis peças novas</h2>
+    <p style="color:var(--suave);font-size:20px;margin-top:16px">Aqui o Pixelim já é um robozinho. Role a página e veja cada módulo de hardware ser instalado nele, junto com o que a criança aprende.</p>
+  </div></div></section>
+
+  <section class="mod m1" id="m1" data-i="1" aria-labelledby="t-m1"><div class="wrap">
+    <div class="texto">
+      <span class="etq-pasta">Módulo 1</span>
+      <h2 id="t-m1" class="divide">Computador sem mistério</h2>
+      <p class="desc">Arquivos, pastas, digitação com os dedos no lugar certo, atalhos de mestre e pesquisa de detetive. A base para tudo o que vem depois, e um ótimo nivelamento para quem chega agora.</p>
+      <div class="palavras"><span>HARDWARE</span><span>ARQUIVO</span><span>PASTA</span><span>ATALHO</span><span>PALAVRA-CHAVE</span><span>FONTE</span></div>
+      <p class="projeto"><b>Projeto "Tudo sobre..."</b><br>Pesquisa sobre um tema que a criança ama, pasta organizada e 5 slides com as fontes citadas.</p>
+      <span class="ganho"><i></i>O Pixelim ganha a Mochila-HD</span>
+      <div class="visual">
+        <div class="janela">
+          <div class="barra"><i></i><i></i><i></i><span>Meus arquivos › Pixelim</span></div>
+          <div class="pastas">
+            <div><span class="p"></span>M1</div><div><span class="p"></span>M2</div><div><span class="p"></span>M3</div><div class="nova"><span class="p"></span>M4</div>
+            <div><span class="f">.txt</span>notas</div><div><span class="f">.png</span>tubarão</div><div><span class="f">.sb3</span>jogo</div><div><span class="f">.pdf</span>slides</div>
+          </div>
+        </div>
+        <div class="teclado" aria-label="Linha base do teclado">
+          <kbd style="--i:0">A</kbd><kbd style="--i:1">S</kbd><kbd style="--i:2">D</kbd><kbd class="base" style="--i:3">F</kbd><kbd class="esp"></kbd><kbd class="base" style="--i:4">J</kbd><kbd style="--i:5">K</kbd><kbd style="--i:6">L</kbd><kbd style="--i:7">Ç</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m1" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m2" id="m2" data-i="2" aria-labelledby="t-m2"><div class="wrap">
+    <div class="texto">
+      <span class="etq-chapeu">Módulo 2</span>
+      <h2 id="t-m2" class="divide">Scratch, primeiros passos</h2>
+      <p class="desc">Atores, coordenadas, eventos, laços e mensagens, partindo do zero. Quem não fez a Trilha Explorador começa aqui sem ficar para trás.</p>
+      <div class="palavras"><span>ATOR</span><span>COORDENADA</span><span>EVENTO</span><span>LAÇO</span><span>MENSAGEM</span></div>
+      <p class="projeto"><b>Projeto: história interativa</b><br>Três cenas, dois personagens que conversam e uma escolha de quem assiste.</p>
+      <span class="ganho"><i></i>O Pixelim ganha o Motor turbo</span>
+      <div class="visual m2-vis">
+        <div class="blocos" aria-label="Exemplo de programa em blocos">
+          <span class="bl ev">quando a bandeira verde for clicada</span>
+          <span class="bl ct">repita <b>10</b> vezes</span>
+          <div class="boca">
+            <span class="bl mv">mova <b>10</b> passos</span>
+            <span class="bl ap">próxima fantasia</span>
+            <span class="bl ct" style="border-radius:6px">espere <b>0.2</b> segundos</span>
+          </div>
+          <span class="fim-c"></span>
+        </div>
+        <div class="palco-scratch" aria-hidden="true"><span class="band"></span><span class="xy">x: 0 · y: 0</span><img class="ator" src="../img/avatar/3-rodinhas.webp" alt=""><span class="chao-p"></span></div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m2" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m3" id="m3" data-i="3" aria-labelledby="t-m3"><div class="wrap">
+    <div class="texto">
+      <span class="etq-arcade">MÓDULO 3</span>
+      <h2 id="t-m3" class="divide">Scratch, jogos de verdade</h2>
+      <p class="desc">Condições, variáveis, sorteios e clones. Placar, vidas, cronômetro e fases: o jogo deixa de ser animação e vira desafio.</p>
+      <div class="palavras"><span>CONDIÇÃO</span><span>VARIÁVEL</span><span>ALEATÓRIO</span><span>CLONE</span><span>DEPURAR</span></div>
+      <p class="projeto"><b>Projeto: meu jogo de arcade</b><br>Pegar ou desviar, com placar, vidas, duas fases e uma rodada de testes com outra pessoa.</p>
+      <span class="ganho"><i></i>O Pixelim ganha o Chip de memória</span>
+      <div class="visual">
+        <div class="fliper" aria-hidden="true">
+          <div class="hud"><span>PLACAR <span id="placarFliper">0042</span></span><span class="vidas">♥♥♥</span><span>FASE 2</span></div>
+          <div class="tela" id="telaFliper"><span class="heroi"></span></div>
+        </div>
+        <div class="monitores"><span>placar <b id="monPlacar">42</b></span><span>vidas <b>3</b></span><span>fase <b>2</b></span></div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m3" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m4" id="m4" data-i="4" aria-labelledby="t-m4"><div class="wrap">
+    <div class="texto">
+      <span class="etq-escudo">Módulo 4</span>
+      <h2 id="t-m4" class="divide">Internet com cabeça</h2>
+      <p class="desc">Como a mensagem viaja pela rede, senha forte, privacidade, boatos, golpes e cyberbullying. Sem sermão: com situações reais e um plano do que fazer.</p>
+      <div class="palavras"><span>REDE</span><span>SENHA</span><span>PRIVACIDADE</span><span>FAKE NEWS</span><span>GOLPE</span></div>
+      <p class="projeto"><b>Projeto: quiz "Guardião da internet"</b><br>Oito situações no Scratch e três regras de internet combinadas com a família.</p>
+      <span class="ganho"><i></i>O Pixelim ganha o Escudo de proteção</span>
+      <div class="visual m4-vis">
+        <div class="cartao-m4">
+          <h3>Verdade ou boato?</h3>
+          <ol><li>Quem publicou?</li><li>Quando foi publicado?</li><li>Outras fontes dizem o mesmo?</li><li>Quer me deixar com raiva ou medo?</li></ol>
+        </div>
+        <div>
+          <div class="isca"><div class="notif"><i></i><div><b>GANHE SKINS GRÁTIS!!!</b>Clique aqui agora</div></div><span class="carimbo">não clica,<br>chama um adulto</span></div>
+          <div class="senha"><code>girafa-pula-3-nuvens</code><div class="medidor"><i></i></div><small>frase-senha: longa e fácil de lembrar</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m4" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m5" id="m5" data-i="5" aria-labelledby="t-m5"><div class="wrap">
+    <div class="texto">
+      <span class="etq-led"><i></i>Módulo 5</span>
+      <h2 id="t-m5" class="divide">micro:bit no simulador</h2>
+      <p class="desc">Uma placa de verdade, programada em blocos no navegador: matriz de LEDs, botões, acelerômetro, sensores de luz e temperatura e até rádio entre duas placas.</p>
+      <div class="palavras"><span>PLACA</span><span>MATRIZ DE LEDS</span><span>ENTRADA</span><span>SENSOR</span><span>RÁDIO</span></div>
+      <p class="projeto"><b>Projeto: gadget do dia a dia</b><br>Um aparelho que resolve um probleminha de casa ou da escola, com sensor, variável e condição.</p>
+      <span class="ganho"><i></i>O Pixelim ganha o Rosto de LEDs 5×5</span>
+      <div class="visual">
+        <div class="m5-vis">
+          <div class="placa-css" aria-hidden="true"><div class="leds" id="ledsM5"></div><span class="bt a">A</span><span class="bt b">B</span><span class="pinos"></span></div>
+          <div class="sensores"><span>ao agitar<small>dado eletrônico</small></span><span>nível de luz<small>alarme da geladeira</small></span><span>temperatura<small>aviso de calor</small></span><span>rádio<small>mensageiro secreto</small></span></div>
+        </div>
+        <a class="link-lab" href="#lab">Programe a matriz de LEDs aqui embaixo ↓</a>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m5" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m6" id="m6" data-i="6" aria-labelledby="t-m6"><div class="wrap">
+    <div class="texto">
+      <span class="etq-comp"><i></i>Módulo 6</span>
+      <h2 id="t-m6" class="divide">Inventor de circuitos</h2>
+      <p class="desc">O caminho da energia, LED com resistor, interruptor, série e paralelo. Depois, o Arduino programado em blocos no Tinkercad: semáforo e um poste que acende sozinho quando escurece.</p>
+      <div class="palavras"><span>CIRCUITO</span><span>RESISTOR</span><span>INTERRUPTOR</span><span>MICROCONTROLADOR</span><span>SENSOR DE LUZ</span></div>
+      <p class="projeto"><b>Projeto final: rua inteligente em miniatura</b><br>Semáforo, botão de pedestre e poste automático, apresentados na Feira do Inventor.</p>
+      <span class="ganho"><i></i>O Pixelim ganha bateria, LED na antena e o selo Inventor</span>
+      <div class="visual">
+        <div class="circuito" id="circuito">
+          <svg viewBox="0 0 460 230" role="img" aria-label="Circuito com pilha, interruptor, resistor de 220 ohms e LED">
+            <path class="fio" id="fio" d="M60 40 H130 M170 40 H300 V80 M300 150 V190 H60 V150 M60 95 V40"/>
+            <!-- pilha -->
+            <rect x="35" y="95" width="50" height="55" rx="8" fill="#ffc83d" stroke="#fff" stroke-width="3"/>
+            <rect x="50" y="88" width="20" height="8" rx="2" fill="#fff"/>
+            <text class="rotulo" x="48" y="128">+ −</text>
+            <text class="rotulo" x="92" y="128">pilha</text>
+            <!-- interruptor -->
+            <circle cx="130" cy="40" r="7" fill="#fff"/><circle cx="170" cy="40" r="7" fill="#fff"/>
+            <g class="alavanca"><line x1="130" y1="40" x2="172" y2="18" stroke="#ffe14d" stroke-width="7" stroke-linecap="round" transform="rotate(0)"/></g>
+            <rect class="chave-hit" id="chaveHit" x="110" y="0" width="80" height="60" fill="transparent"/>
+            <text class="rotulo" x="118" y="76">interruptor</text>
+            <!-- resistor -->
+            <rect x="230" y="30" width="50" height="20" rx="8" fill="#d9b48a" stroke="#fff" stroke-width="2"/>
+            <rect x="240" y="30" width="5" height="20" fill="#c0392b"/><rect x="250" y="30" width="5" height="20" fill="#c0392b"/><rect x="262" y="30" width="5" height="20" fill="#8e4a1f"/>
+            <text class="rotulo" x="226" y="22">220 Ω</text>
+            <!-- LED -->
+            <circle class="brilho" cx="300" cy="112" r="46" fill="rgba(255,79,123,.28)"/>
+            <path class="led-corpo" d="M282 125 V105 a18 18 0 0 1 36 0 V125 Z" stroke="#fff" stroke-width="3"/>
+            <rect x="278" y="125" width="44" height="8" rx="2" fill="#fff"/>
+            <line x1="292" y1="133" x2="292" y2="150" stroke="#cfe0ff" stroke-width="4"/><line x1="308" y1="133" x2="308" y2="145" stroke="#cfe0ff" stroke-width="4"/>
+            <text class="rotulo" x="330" y="110">LED</text>
+            <text class="rotulo" x="330" y="128" style="font-weight:600;font-size:12px">perna longa = +</text>
+          </svg>
+          <div class="circ-acoes">
+            <button class="btn-chave" id="btnChave" type="button" aria-pressed="false">Fechar o circuito</button>
+            <small id="circTxt">Circuito aberto: a energia não tem caminho.</small>
+            <span class="semaforo" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m6" aria-hidden="true"></div>
+  </div></section>
+
+  <!-- 3. laboratório -->
+  <section id="lab" aria-labelledby="t-lab"><div class="wrap">
+    <div>
+      <div class="cabeca">
+        <h2 id="t-lab" class="divide" style="color:#fff">Laboratório: desenhe com luz</h2>
+        <p>Uma placa de 5×5 LEDs, como a do Módulo 5. Clique nos quadradinhos para acender, use os botões A e B ou chacoalhe para sortear um dado. O Pixelim mostra o seu desenho no rosto.</p>
+      </div>
+      <div class="bancada">
+        <div class="microbit" id="microbit">
+          <button class="botao-placa" id="btA" type="button" aria-label="Botão A: próximo ícone">A</button>
+          <div class="grade-leds" id="gradeLeds" role="group" aria-label="Matriz de LEDs 5 por 5"></div>
+          <button class="botao-placa" id="btB" type="button" aria-label="Botão B: mostrar o seu desenho">B</button>
+          <div class="rot-bt"><span>próximo ícone</span><span>seu desenho</span></div>
+        </div>
+        <div class="ferr">
+          <div><div class="rotulo">Ícones prontos</div><div class="icones" id="icones"></div></div>
+          <div class="acoes-lab"><button type="button" class="agitar" id="btAgitar">Chacoalhar 🎲</button><button type="button" id="btInverter">Inverter</button><button type="button" id="btLimpar">Apagar tudo</button></div>
+          <div class="programa" aria-live="polite">
+            <div class="bk ev" id="bkA">no botão A pressionado → mostrar ícone</div>
+            <div class="bk ev" id="bkB">no botão B pressionado → mostrar LEDs</div>
+            <div class="bk in" id="bkAg">ao agitar → mostrar número sortear de 1 até 6</div>
+            <div class="bk bs">mostrar LEDs <span class="mini-g" id="miniProg"></span></div>
+            <small id="ultimoEvento">Clique nos LEDs para começar.</small>
+          </div>
+        </div>
+      </div>
+      <p class="dica-lab">No curso, a criança monta esse programa de verdade no MakeCode, o editor gratuito da micro:bit, sem criar conta.</p>
+    </div>
+    <div class="ancora" data-pose="lab" aria-hidden="true"></div>
+  </div></section>
+
+  <!-- 4. pais -->
+  <section id="pais"><div class="wrap pais-grade">
+    <div class="lado">
+      <div class="cabeca" style="margin-bottom:0">
+        <h2 class="divide">Para os pais: segurança vem antes do código</h2>
+        <p>Nesta idade a criança começa a usar ferramentas da internet. A trilha foi desenhada para que nenhuma delas peça os dados dela.</p>
+      </div>
+      <div class="selo-lgpd"><img src="../img/expressoes/feliz.webp" alt="" loading="lazy"><div><b>A conta é sua, não da criança</b><span>LGPD art. 14 e ECA Digital (Lei 15.211/2025)</span></div></div>
+    </div>
+    <div class="fichas">
+      <div style="--c:var(--placa)"><b>Nenhuma conta de terceiros para a criança</b><span>Scratch e MakeCode funcionam sem cadastro. Os projetos ficam salvos no computador da família.</span></div>
+      <div style="--c:var(--sol)"><b>Tinkercad sem e-mail da criança</b><span>No Módulo 6, ela entra por código de turma, só com apelido, ou usa a conta do responsável, com o adulto ao lado.</span></div>
+      <div style="--c:var(--antena)"><b>Apelido, nunca dados pessoais</b><span>Nada de nome completo, escola, cidade ou foto do rosto nos projetos.</span></div>
+      <div style="--c:var(--ciano)"><b>Vídeos mostram a tela, não o rosto</b><span>Envios só com a sua autorização. A plataforma não repassa dados do aluno a nenhum serviço.</span></div>
+      <div style="--c:var(--roxo)"><b>Idade mínima respeitada</b><span>Seguimos a idade mínima de cada serviço e nunca orientamos ninguém a informar idade falsa.</span></div>
+      <div style="--c:var(--verde)"><b>Guia do responsável em toda aula</b><span>Uma página: o que ela aprendeu, como ajudar sem dar a resposta e como levar a ideia para o dia a dia.</span></div>
+    </div>
+  </div></section>
+
+  <!-- 5. ferramentas -->
+  <section id="ferramentas"><div class="wrap">
+    <div class="cabeca"><h2 class="divide" style="color:#fff">O que precisa ter em casa</h2><p>Menos do que parece. Placas e circuitos são simulados no navegador.</p></div>
+    <div class="numeros">
+      <div class="numero"><b data-conta="6">6</b><span>módulos, de computação a circuitos</span></div>
+      <div class="numero"><b data-conta="48">48</b><span>aulas com atividade e guia</span></div>
+      <div class="numero"><b>10 a 15</b><span>minutos de vídeo por aula</span></div>
+      <div class="numero"><b>0</b><span>kits ou placas para comprar</span></div>
+    </div>
+    <div class="caixas">
+      <div class="caixa"><h3>Equipamento</h3><ul>
+        <li><b>Computador</b><small>PC, notebook ou Chromebook com navegador atualizado. Mouse ajuda muito no Tinkercad.</small><span class="tag obr">obrigatório</span></li>
+        <li><b>Tablet</b><small>Serve para assistir às aulas, mas não para o Módulo 1 e o Tinkercad. Não recomendamos fazer só no tablet.</small><span class="tag opc">limitado</span></li>
+        <li><b>Internet</b><small>Banda larga comum. O Scratch também tem versão instalável para usar sem internet.</small><span class="tag obr">obrigatório</span></li>
+        <li><b>Impressora</b><small>As atividades também podem ser feitas na tela ou no caderno.</small><span class="tag opc">opcional</span></li>
+        <li><b>micro:bit ou Arduino físico</b><small>Tudo acontece no simulador. Quem tiver uma placa pode testar nela, se quiser.</small><span class="tag opc">opcional</span></li>
+      </ul></div>
+      <div class="caixa"><h3>Ferramentas gratuitas</h3><ul>
+        <li><b>Scratch 3</b><small>Editor online, projetos salvos no computador. Compartilhar na comunidade é opcional e decisão do responsável.</small><span class="tag nao">sem conta</span></li>
+        <li><b>MakeCode micro:bit</b><small>Projetos ficam no navegador, com download do arquivo ou link.</small><span class="tag nao">sem conta</span></li>
+        <li><b>Tinkercad Circuits</b><small>Circuitos e Arduino em blocos no Módulo 6, por código de turma ou conta do responsável.</small><span class="tag sim">turma ou adulto</span></li>
+        <li><b>Texto e slides</b><small>LibreOffice, gratuito, ou o que a família já tiver.</small><span class="tag nao">sem conta</span></li>
+        <li><b>Pesquisa</b><small>Buscador com SafeSearch ativado. O guia da aula mostra como ligar.</small><span class="tag nao">sem conta</span></li>
+      </ul></div>
+    </div>
+  </div></section>
+
+  <!-- 6. planos e preços -->
+  <section id="planos" aria-labelledby="t-planos"><div class="wrap">
+    <div class="cabeca">
+      <h2 class="divide" id="t-planos">Planos e preços</h2>
+      <p>Preço por aluno, com 12 meses de acesso. A aula 1 de cada módulo abre antes de qualquer pagamento, para o seu inventor testar a placa primeiro.</p>
+    </div>
+    <p class="fechado-aviso" data-se-fechado>As vendas da Trilha Inventor estão pausadas. Os preços abaixo são os da próxima abertura: entre na lista de espera e avisamos por e-mail.</p>
+    <div class="planos">
+      <article class="plano trilha">
+        <span class="economia" data-se-economia><span data-oferta="economia">R$ 185</span> a menos que os <span data-oferta="modulos">6</span> módulos avulsos</span>
+        <h3>Trilha completa</h3>
+        <p class="para">Os seis módulos de hardware do Pixelim, até o rosto de LEDs e o selo Inventor.</p>
+        <div class="chips" aria-hidden="true"><i>M1</i><i>M2</i><i>M3</i><i>M4</i><i>M5</i><i>M6</i></div>
+        <div class="preco"><b data-oferta="precoTrilha">R$ 397</b><span>por aluno</span></div>
+        <p class="forma">Pix ou cartão em até <span data-oferta="maxParcelas">12</span>×</p>
+        <ul class="inclui">
+          <li><span data-oferta="modulos">6</span> módulos e <span data-oferta="aulas">48</span> aulas, com atividade e guia do responsável em PDF</li>
+          <li>Scratch, micro:bit e circuitos em simuladores gratuitos, sem placa para comprar</li>
+          <li><span data-oferta="projetos">6</span> projetos revisados pelo professor e o certificado Inventor</li>
+          <li><span data-oferta="mesesAcesso">12</span> meses de acesso, no ritmo da criança</li>
+        </ul>
+        <div class="acao">
+          <a class="btn sol" data-funil data-se-aberto href="#espera">Começar pela aula 1 grátis</a>
+          <a class="btn sol" data-se-fechado href="#espera">Avise-me quando abrir</a>
+          <small data-se-aberto>Você cria a conta, a criança experimenta e você libera a trilha depois, na plataforma.</small>
+        </div>
+      </article>
+      <article class="plano">
+        <h3>Módulo avulso</h3>
+        <p class="para">Um chip por vez: Scratch, micro:bit ou circuitos, no módulo que fizer sentido agora.</p>
+        <div class="chips" aria-hidden="true"><i>M1</i><i class="off">M2</i><i class="off">M3</i></div>
+        <div class="preco"><b data-oferta="precoModulo">R$ 97</b><span>por aluno</span></div>
+        <p class="forma">Pix ou cartão em até <span data-oferta="maxParcelas">12</span>×</p>
+        <ul class="inclui">
+          <li>As 8 aulas de um módulo, com atividade e guia do responsável</li>
+          <li>O projeto do módulo, revisado pelo professor</li>
+          <li><span data-oferta="mesesAcesso">12</span> meses de acesso</li>
+          <li>Dá para completar a trilha módulo a módulo (somando <span data-oferta="somaModulos">R$ 582</span>)</li>
+        </ul>
+        <div class="acao">
+          <a class="btn contorno" data-funil data-se-aberto href="#espera">Começar pela aula 1 grátis</a>
+          <a class="btn contorno" data-se-fechado href="#espera">Avise-me quando abrir</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="garantias">
+      <div><b><span data-oferta="garantiaDias">7</span> dias para desistir</b><span>Devolvemos 100% do valor, sem precisar explicar o motivo (CDC, art. 49). <a data-plat="/reembolso" href="http://localhost:5241/reembolso">Política de reembolso</a></span></div>
+      <div><b>Compra por aluno</b><span>Cada compra libera um perfil. Irmãos na mesma conta precisam cada um da própria compra.</span></div>
+      <div><b>Certificado com projeto</b><span>Sai quando a criança conclui as aulas e o professor aprova o projeto de cada módulo.</span></div>
+      <div><b>A conta é do adulto</b><span>A criança usa apelido, sem e-mail. Pagamento por Pix, cartão ou boleto, num processador seguro: não guardamos dados do cartão.</span></div>
+    </div>
+
+    <div class="dentro">
+      <div class="lista">
+        <h3>O que já está pronto</h3>
+        <dl>
+          <dt data-oferta="aulas">48</dt><dd><b>aulas com página completa</b>: conceito, passo a passo, quiz, desafio e "para fazer em casa"</dd>
+          <dt>96</dt><dd><b>PDFs</b>: a atividade da criança e o guia do responsável, em toda aula</dd>
+          <dt data-oferta="projetos">6</dt><dd><b>projetos</b>, um por módulo, enviados pela plataforma e revisados pelo professor</dd>
+          <dt>0</dt><dd><b>kits para comprar</b>: micro:bit no MakeCode e Arduino no Tinkercad, no navegador</dd>
+        </dl>
+      </div>
+      <div class="gravacao">
+        <h3>Vídeos em gravação</h3>
+        <p><b><span data-oferta="aulasComVideo">0</span> de <span data-oferta="aulas">48</span> aulas</b> já têm vídeo. Cada LED aceso abaixo é uma aula gravada: as demais são liberadas conforme gravamos, sem custo extra para quem comprou. A página, a atividade e o guia de cada aula já estão disponíveis.</p>
+        <div class="vpx" data-video-px data-total="48" data-on="0" role="img"></div>
+        <div class="prof"><img src="../img/expressoes/feliz.webp" alt="" loading="lazy"><span>As aulas são gravadas pelo professor Gabriel com o Pixelim, e é ele quem revisa os projetos enviados.</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 7. perguntas -->
+  <section id="faq" class="quadriculado"><div class="wrap faq-grade">
+    <div class="lado">
+      <img src="../img/expressoes/curioso.webp" alt="Pixelim curioso" loading="lazy">
+      <div class="balao">Inventor que é inventor pergunta tudo!</div>
+    </div>
+    <div>
+      <div class="cabeca"><h2 class="divide">Perguntas de quem está chegando</h2></div>
+      <details><summary>Precisa ter feito a Trilha Explorador?</summary><p>Não. Os Módulos 1 e 2 partem do zero e funcionam como nivelamento. Quem fez a Explorador revisa rápido e avança; quem chega agora recebe o Pixelim já na forma de robozinho, de boas-vindas.</p></details>
+      <details><summary>Precisa comprar micro:bit, Arduino ou kit?</summary><p>Não. A micro:bit roda no simulador do MakeCode e o Arduino no Tinkercad Circuits, ambos no navegador. Placa física é opcional.</p></details>
+      <details><summary>Dá para fazer só no tablet?</summary><p>Não recomendamos. O tablet serve para assistir e, com limitações, para Scratch e MakeCode, mas o Módulo 1 (pastas e digitação) e o Tinkercad pedem computador, notebook ou Chromebook.</p></details>
+      <details><summary>Quanto tempo leva?</summary><p>São 48 aulas com vídeos de 10 a 15 minutos. Com uma aula por semana, cerca de 12 meses; com duas, cerca de 6 meses.</p></details>
+      <details><summary>Meu filho vai precisar criar conta em algum site?</summary><p>Não. Toda atividade obrigatória funciona sem a criança criar conta em serviço de terceiros. No Tinkercad, ela entra por código de turma, com apelido, ou usa a conta do responsável.</p></details>
+      <details><summary>Como eu compro?</summary><p>Clique em "Começar agora", crie a conta do responsável e o perfil da criança. A aula 1 de cada módulo abre na hora, sem cartão. Para liberar o resto, escolha a trilha completa ou um módulo na loja da plataforma e pague com Pix, boleto ou cartão em até 12×.</p></details>
+      <details><summary>Para qual idade é?</summary><p>Para crianças de 9 a 11 anos que já leem com autonomia. Mais novos começam pela Trilha Explorador; a partir de 12 anos, a Maker. <a href="../trilhas/index.html">Ache a trilha pela idade</a>.</p></details>
+      <details><summary>Posso comprar para dois filhos?</summary><p>Pode, na mesma conta. A compra é por aluno: cada perfil precisa da própria compra, e irmãos não compartilham o acesso. A aula 1 de cada módulo é grátis para todos os perfis.</p></details>
+      <details><summary>E se não gostar?</summary><p>Você tem 7 dias corridos, contados da confirmação do pagamento, para desistir e receber 100% do valor, mesmo que a criança já tenha feito aulas. Basta pedir por e-mail; os detalhes estão na <a data-plat="/reembolso" href="http://localhost:5241/reembolso">política de reembolso</a>.</p></details>
+      <details><summary>As aulas já têm vídeo?</summary><p>Os vídeos estão em gravação e entram na plataforma aos poucos, sem custo extra para quem comprou (o número atualizado está em "Planos e preços"). Cada aula já tem a página com o conceito, o passo a passo, o quiz, o desafio, a atividade e o guia do responsável.</p></details>
+    </div>
+  </div></section>
+
+  <!-- 7. lista de espera -->
+  <section id="espera"><div class="wrap">
+    <div class="cta">
+      <h2 class="divide">Comece pelo kit grátis</h2>
+      <p data-se-aberto>Atividades desplugadas de lógica para fazer em família, direto no seu e-mail. E, na plataforma, a aula 1 de cada módulo também é grátis.</p>
+      <p data-se-fechado>As vendas da Trilha Inventor estão pausadas. Entre na lista e avisamos quando abrirem. De presente, você recebe o kit desplugado grátis para brincar em família desde já.</p>
+      <div class="cartao-form">
+        <div id="formBloco">
+          <form class="espera" id="formEspera">
+            <input name="nome" placeholder="Seu nome" required autocomplete="name" aria-label="Seu nome">
+            <input name="email" type="email" placeholder="Seu e-mail" required autocomplete="email" aria-label="Seu e-mail">
+            <select name="idade" required aria-label="Idade da criança">
+              <option value="">Idade da criança</option><option>até 5 anos</option><option>6–8 anos</option><option selected>9–11 anos</option><option>12–14 anos</option><option>15+</option>
+            </select>
+            <button class="btn sol" type="submit">Receber o kit</button>
+          </form>
+          <p class="lgpd">Usamos seu e-mail só para falar do Pixelim. Dá para sair da lista quando quiser.</p>
+        </div>
+        <div class="ok" id="ok">
+          <h3>Pronto, o kit está liberado!</h3>
+          <p style="color:var(--suave)" data-se-aberto>Mandamos uma cópia para o seu e-mail. Quando quiser, a aula 1 de cada módulo espera vocês na plataforma.</p>
+          <p style="color:var(--suave)" data-se-fechado>Você está na lista da Inventor: avisamos quando as vendas abrirem.</p>
+          <a class="btn sol" id="kitLink" href="#">Baixar o kit grátis</a>
+          <p style="color:var(--suave);margin:16px 0 0;font-size:16px" data-se-aberto><a data-funil href="#planos" style="font-weight:800">Abrir a aula 1 grátis</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="fim" aria-hidden="true"></div>
+  </div></section>
+
+  <footer><div class="wrap">
+    <div class="grande">Pixel por pixel,<br><span>a gente chega lá.</span></div>
+    <div class="linha"><a class="logo" href="#"><img src="../img/avatar/5-capa.webp" alt="">Pixelim</a><a class="volta" href="../trilhas/index.html">← Todas as trilhas e idades</a><span>Trilha Inventor · 9 a 11 anos · © 2026</span></div>
+      <p data-fornecedor hidden style="flex-basis:100%;margin:22px 0 0;font-size:13px;line-height:1.5;opacity:.85;overflow-wrap:anywhere"></p><!-- identificação do fornecedor: site/config.js -->
+  </div></footer>
+</main>
+
+<script src="../config.js"></script>
+<script src="../vendas.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+
+<script>
+/* ---------- formulário da lista de espera (mesmo envio da landing Explorador) ---------- */
+// A rota /api/lista-espera aceita { nome, email, idade, origem }. Não existe campo "trilha":
+// a trilha vai em "origem" (até 30 caracteres), que já aparece no admin e no CSV.
+const API_PIXELIM = window.PIXELIM.api; // endereço em site/config.js
+document.getElementById('formEspera').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch(API_PIXELIM + '/api/lista-espera', { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), origem:'landing-inventor' }) });
+    if (!r.ok) throw new Error(r.status);
+    document.getElementById('formBloco').style.display = 'none';
+    document.getElementById('ok').style.display = 'block';
+    document.getElementById('kitLink').href = API_PIXELIM + '/kit-desplugado-gratis.pdf';
+    window.dispatchEvent(new Event('pixelim-festa'));
+  } catch {
+    btn.disabled = false; btn.textContent = 'Receber o kit';
+    alert('Não foi possível salvar agora. Confira sua conexão e tente de novo.');
+  }
+});
+
+/* ---------- ícones 5×5 (compartilhados pela demo, pelo M5 e pelo rosto 3D) ---------- */
+const ICONES = {
+  coracao:  ['01010','11111','11111','01110','00100'],
+  feliz:    ['00000','01010','00000','10001','01110'],
+  triste:   ['00000','01010','00000','01110','10001'],
+  surpreso: ['01010','00000','00100','01010','00100'],
+  seta:     ['00100','01110','10101','00100','00100'],
+  xadrez:   ['10101','01010','10101','01010','10101'],
+};
+const paraLista = linhas => linhas.join('').split('').map(c => c === '1');
+const DADO = {
+  1:['00000','00000','00100','00000','00000'], 2:['10000','00000','00000','00000','00001'], 3:['10000','00000','00100','00000','00001'],
+  4:['10001','00000','00000','00000','10001'], 5:['10001','00000','00100','00000','10001'], 6:['10001','00000','10001','00000','10001'] };
+window.PIXELIM_ICONES = ICONES;
+
+/* ---------- laboratório: matriz de LEDs ---------- */
+(() => {
+  const grade = document.getElementById('gradeLeds'), mini = document.getElementById('miniProg');
+  const estado = paraLista(ICONES.feliz);
+  let desenho = estado.slice(), iconeAtual = 0;
+  const nomes = Object.keys(ICONES);
+  const leds = [];
+  for (let i = 0; i < 25; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'led';
+    b.setAttribute('aria-label', `LED linha ${Math.floor(i / 5) + 1}, coluna ${i % 5 + 1}`);
+    b.addEventListener('click', () => { estado[i] = !estado[i]; desenho = estado.slice(); pintar('Você acendeu os LEDs na mão.'); });
+    grade.appendChild(b); leds.push(b);
+  }
+  mini.innerHTML = '<i></i>'.repeat(25);
+  const miniI = [...mini.children];
+  function destacar(id) {
+    document.querySelectorAll('.programa .bk').forEach(b => b.classList.remove('ativo'));
+    if (id) { const el = document.getElementById(id); el.classList.add('ativo'); clearTimeout(destacar.t); destacar.t = setTimeout(() => el.classList.remove('ativo'), 900); }
+  }
+  function pintar(msg, avisar = true) {
+    leds.forEach((l, i) => { l.classList.toggle('on', estado[i]); l.setAttribute('aria-pressed', estado[i]); });
+    miniI.forEach((l, i) => l.classList.toggle('on', estado[i]));
+    if (msg) document.getElementById('ultimoEvento').textContent = msg;
+    if (avisar) window.dispatchEvent(new CustomEvent('pixelim-leds', { detail: estado.slice() }));
+  }
+  function mostrar(lista) { lista.forEach((v, i) => estado[i] = v); }
+  const icones = document.getElementById('icones');
+  nomes.forEach(n => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Mostrar ícone ' + n);
+    b.innerHTML = '<span class="mini">' + paraLista(ICONES[n]).map(v => `<i class="${v ? 'on' : ''}"></i>`).join('') + '</span>';
+    b.addEventListener('click', () => { mostrar(paraLista(ICONES[n])); desenho = estado.slice(); pintar('mostrar ícone: ' + n); });
+    icones.appendChild(b);
+  });
+  document.getElementById('btA').addEventListener('click', () => { iconeAtual = (iconeAtual + 1) % nomes.length; mostrar(paraLista(ICONES[nomes[iconeAtual]])); destacar('bkA'); pintar('Evento: botão A pressionado'); });
+  document.getElementById('btB').addEventListener('click', () => { mostrar(desenho); destacar('bkB'); pintar('Evento: botão B pressionado'); });
+  document.getElementById('btAgitar').addEventListener('click', () => {
+    const n = 1 + Math.floor(Math.random() * 6), mb = document.getElementById('microbit');
+    mb.classList.remove('agita'); void mb.offsetWidth; mb.classList.add('agita');
+    mostrar(paraLista(DADO[n])); destacar('bkAg'); pintar(`Evento: agitou! Sorteou ${n}.`);
+  });
+  document.getElementById('btInverter').addEventListener('click', () => { for (let i = 0; i < 25; i++) estado[i] = !estado[i]; desenho = estado.slice(); pintar('Todos os LEDs trocaram.'); });
+  document.getElementById('btLimpar').addEventListener('click', () => { estado.fill(false); desenho = estado.slice(); pintar('Tela apagada.'); });
+  pintar(null, false);
+})();
+
+/* ---------- M5: a plaquinha ilustrativa troca de ícone sozinha ---------- */
+(() => {
+  const el = document.getElementById('ledsM5'); el.innerHTML = '<i></i>'.repeat(25);
+  const is = [...el.children], seq = ['coracao', 'feliz', 'surpreso', 'seta'];
+  let k = 0;
+  const troca = () => { const l = paraLista(ICONES[seq[k++ % seq.length]]); is.forEach((x, i) => x.classList.toggle('on', l[i])); };
+  troca(); setInterval(troca, 1400);
+})();
+
+/* ---------- M6: fechar o circuito acende o LED ---------- */
+(() => {
+  const c = document.getElementById('circuito'), b = document.getElementById('btnChave'), fio = document.getElementById('fio'), t = document.getElementById('circTxt');
+  const alternar = () => {
+    const lig = !c.classList.contains('ligado');
+    c.classList.toggle('ligado', lig); fio.classList.toggle('vivo', lig);
+    b.textContent = lig ? 'Abrir o circuito' : 'Fechar o circuito'; b.setAttribute('aria-pressed', lig);
+    t.textContent = lig ? 'Caminho fechado: a corrente passa pelo resistor e o LED acende.' : 'Circuito aberto: a energia não tem caminho.';
+    window.dispatchEvent(new CustomEvent('pixelim-circuito', { detail: lig }));
+  };
+  b.addEventListener('click', alternar);
+  document.getElementById('chaveHit').addEventListener('click', alternar);
+})();
+
+/* ---------- M3: clones caindo e placar ---------- */
+(() => {
+  const tela = document.getElementById('telaFliper'), cores = ['#ffc83d', '#ff4fb8', '#3ecf7a', '#18b8d9'];
+  for (let i = 0; i < 9; i++) {
+    const s = document.createElement('i'); s.className = 'clone';
+    s.style.left = (6 + Math.random() * 86) + '%'; s.style.background = cores[i % 4];
+    s.style.animationDuration = (2.2 + Math.random() * 2.4) + 's'; s.style.animationDelay = (-Math.random() * 4) + 's';
+    tela.appendChild(s);
+  }
+  let p = 42;
+  setInterval(() => { p += 1 + Math.floor(Math.random() * 3); if (p > 9999) p = 0;
+    document.getElementById('placarFliper').textContent = String(p).padStart(4, '0'); document.getElementById('monPlacar').textContent = p; }, 900);
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const REDUZIR = matchMedia('(prefers-reduced-motion: reduce)').matches;
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- rolagem suave ---------- */
+let lenis = null;
+if (!REDUZIR && window.Lenis) {
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const alvo = a.getAttribute('href'); if (alvo.length < 2) return;
+    e.preventDefault(); lenis.scrollTo(alvo, { offset: 0 });
+  }));
+}
+
+/* ================= O PIXELIM ROBOZINHO EM VOXELS ================= */
+const canvas = document.getElementById('cena');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+let PR_MAX = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(PR_MAX);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const cena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
+const CAM_Z = 46;
+camera.position.set(0, 2, CAM_Z);
+camera.lookAt(0, 0, 0);
+cena.add(new THREE.HemisphereLight(0xffffff, 0xbfe8f5, 1.35));
+const sol = new THREE.DirectionalLight(0xffffff, 2.3); sol.position.set(10, 16, 18); cena.add(sol);
+const contra = new THREE.DirectionalLight(0x9affc8, 0.8); contra.position.set(-14, 4, -8); cena.add(contra);
+const tras = new THREE.DirectionalLight(0xffffff, 1.1); tras.position.set(0, 8, -20); cena.add(tras);
+
+const raiz = new THREE.Group(); cena.add(raiz);
+const corpo = new THREE.Group(); raiz.add(corpo);
+
+// parte 0 = robozinho base (forma final da Explorador); partes 1..6 = módulos de hardware
+const PARTES = 7;
+const progresso = new Float32Array(PARTES);
+const voxels = [], objetos = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function origemVoo(alvo, longe = 1) {
+  const d = new THREE.Vector3(rnd(-1, 1), rnd(-.6, 1), rnd(-.4, 1)).normalize();
+  return alvo.clone().add(d.multiplyScalar(rnd(12, 26) * longe));
+}
+function voxel(x, y, z, cor, parte, tam = 1) {
+  const alvo = new THREE.Vector3(x, y, z);
+  voxels.push({ alvo, de: origemVoo(alvo), atraso: Math.random(), parte, cor: new THREE.Color(cor), tam, giro: rnd(-3, 3) });
+}
+function objeto(malha, parte, longe = 1) {
+  const alvo = malha.position.clone();
+  objetos.push({ malha, alvo, de: origemVoo(alvo, longe), atraso: Math.random() * .6, parte, escala: malha.scale.clone(), giro: rnd(-3, 3) });
+  corpo.add(malha);
+  return malha;
+}
+const CIANO = ['#21c2e4', '#1db6d9', '#2ccbea', '#17a9cc'];
+const BRILHOS = ['#ffd84d', '#ff7ad1', '#6ff0a0', '#ffe27a', '#b79bff'];
+const ciano = () => CIANO[(Math.random() * CIANO.length) | 0];
+const RB = (x, y, z, s = 2, r = .1) => new RoundedBoxGeometry(x, y, z, s, r);
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .45, ...extra });
+
+// corpo 8×8×8 oco, com pixels coloridos (forma "cores" da Explorador)
+const N = 8, M = (N - 1) / 2;
+for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+  if (x > 0 && x < N - 1 && y > 0 && y < N - 1 && z > 0 && z < N - 1) continue;
+  const px = x - M, py = y - M, pz = z - M;
+  const frente = pz > 3 && Math.abs(px) < 3.2 && py > -3.6 && py < 3.2;
+  const cor = y === 0 ? '#159fc1' : (!frente && Math.random() < .16) ? BRILHOS[(Math.random() * BRILHOS.length) | 0] : ciano();
+  voxel(px, py, pz, cor, 0);
+}
+for (const y of [4.5, 5.4, 6.3, 7.2]) voxel(0, y, 0, '#1db6d9', 0, .8);                       // haste da antena
+for (const sx of [-1, 1]) for (const dx of [-.5, .5]) for (const dz of [-.5, .5]) for (const y of [-4.5, -5.5, -6.5])
+  voxel(sx * 2 + dx, y, dz, '#169fc2', 0);                                                     // perninhas
+for (const sx of [-1, 1]) {                                                                    // bracinhos
+  for (const [dx, y] of [[0, -.6], [.25, -1.6], [.5, -2.6]]) for (const dz of [-.5, .5]) voxel(sx * (4.75 + dx), y, dz, '#4fd8f2', 0, .9);
+  voxel(sx * 5.35, -3.55, 0, '#4fd8f2', 0, 1.05);
+}
+for (let i = 0; i < 10; i++) for (let j = 0; j < 11; j++) {                                    // capa de Explorador
+  const x0 = i - 4.5, y = 3.5 - j, k = j / 10;
+  const x = x0 * (1 + k * .16), z = -4.75 - k * k * 1.6 - (x0 * x0) * .035;
+  voxel(x, y, z, j === 10 ? '#f4b740' : (i + j) % 3 === 0 ? '#8a5cf0' : '#7b4fe0', 0, .98);
+}
+const inst = new THREE.InstancedMesh(new RoundedBoxGeometry(.94, .94, .94, 2, .13), new THREE.MeshStandardMaterial({ roughness: .42, metalness: .02 }), voxels.length);
+inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+voxels.forEach((v, i) => inst.setColorAt(i, v.cor));
+corpo.add(inst);
+
+// rosto
+const preto = mat('#15172b', { roughness: .25 });
+const branco = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .2, emissive: '#ffffff', emissiveIntensity: .25 });
+const rosa = mat('#ff8fc4', { roughness: .5 });
+const rosto = [];
+const olhos = [];
+for (const sx of [-1, 1]) {
+  const g = new THREE.Group(); g.position.set(sx * 1.65, .45, 4.12);
+  g.add(new THREE.Mesh(RB(1.95, 2.35, .45, 2, .3), preto));
+  const b1 = new THREE.Mesh(RB(.72, .72, .2, 2, .1), branco); b1.position.set(-.38, .48, .25); g.add(b1);
+  const b2 = new THREE.Mesh(RB(.36, .36, .2, 2, .05), branco); b2.position.set(.42, -.5, .25); g.add(b2);
+  olhos.push(g); rosto.push(objeto(g, 0, .6));
+  const sob = new THREE.Mesh(RB(1.5, .38, .3, 2, .12), preto); sob.position.set(sx * 1.75, 2.35, 4.08); sob.rotation.z = sx * -.12; rosto.push(objeto(sob, 0, .6));
+  const bo = new THREE.Mesh(RB(1.15, .62, .2, 2, .08), rosa); bo.position.set(sx * 2.85, -1.05, 4.06); objeto(bo, 0, .6);
+  const canto = new THREE.Mesh(RB(.34, .34, .26, 1, .06), preto); canto.position.set(sx * .78, -1.25, 4.08); rosto.push(objeto(canto, 0, .6));
+}
+const boca = new THREE.Mesh(RB(1.25, .34, .26, 1, .06), preto); boca.position.set(0, -1.55, 4.08); rosto.push(objeto(boca, 0, .6));
+const ponta = new THREE.Mesh(RB(1.4, 1.4, 1.4, 3, .22), new THREE.MeshStandardMaterial({ color: '#ff4fb8', emissive: '#ff2fa8', emissiveIntensity: .9, roughness: .3 }));
+ponta.position.set(0, 8.35, 0); objeto(ponta, 0);
+const luzAntena = new THREE.PointLight('#ff4fb8', 16, 14); ponta.add(luzAntena);
+const matRoda = mat('#1b1d33', { roughness: .5 });
+const matAro = new THREE.MeshStandardMaterial({ color: '#4fe3ff', emissive: '#18b8d9', emissiveIntensity: 1.4 });
+const rodas = [];
+for (const sx of [-1, 1]) for (const dz of [-.85, .85]) {
+  const r = new THREE.Group(); r.position.set(sx * 2, -7.65, dz);
+  const pneu = new THREE.Mesh(new THREE.CylinderGeometry(.78, .78, 1.7, 24), matRoda); pneu.rotation.z = Math.PI / 2; r.add(pneu);
+  const aro = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, 1.78, 18), matAro); aro.rotation.z = Math.PI / 2; r.add(aro);
+  rodas.push(r); objeto(r, 0);
+}
+
+/* --- M1: Mochila-HD com gavetinhas (pastas) --- */
+{
+  const g = new THREE.Group(); g.position.set(0, .4, -6.3);
+  g.add(new THREE.Mesh(RB(4.6, 5, 1.6, 2, .3), mat('#5b6191')));
+  const cores = ['#ffc83d', '#ff4fb8', '#3ecf7a'];
+  cores.forEach((c, i) => {
+    const gav = new THREE.Mesh(RB(3.7, 1.15, .4, 2, .12), mat(c)); gav.position.set(0, 1.45 - i * 1.4, -.85); g.add(gav);
+    const pux = new THREE.Mesh(RB(.9, .26, .3, 1, .08), mat('#1f2340')); pux.position.set(0, 1.45 - i * 1.4, -1.1); g.add(pux);
+  });
+  const led = new THREE.Mesh(RB(.4, .4, .3, 1, .1), new THREE.MeshBasicMaterial({ color: '#6ff0a0', toneMapped: false })); led.position.set(1.7, 2.15, -.85); g.add(led);
+  objeto(g, 1);
+  for (const sx of [-1, 1]) { const alca = new THREE.Mesh(RB(.6, .3, 3.2, 1, .1), mat('#5b6191')); alca.position.set(sx * 1.5, 4.1, -2.9); objeto(alca, 1); }
+}
+/* --- M2: Motor turbo nas rodinhas --- */
+const chamas = [];
+{
+  const laranja = new THREE.MeshStandardMaterial({ color: '#e0913a', emissive: '#b3500a', emissiveIntensity: .5, metalness: .5, roughness: .3 });
+  for (const sx of [-1, 1]) for (const dz of [-.85, .85]) {
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .45, 20), laranja); hub.rotation.z = Math.PI / 2; hub.position.set(sx * 3.05, -7.65, dz); objeto(hub, 2);
+  }
+  for (const sx of [-1, 1]) {
+    const cano = new THREE.Mesh(new THREE.CylinderGeometry(.35, .45, 1.4, 14), mat('#8a90b8', { metalness: .6, roughness: .3 }));
+    cano.rotation.x = Math.PI / 2; cano.position.set(sx * 1.1, -6.6, -1.6); objeto(cano, 2);
+    const chama = new THREE.Mesh(new THREE.ConeGeometry(.38, 1.3, 12), new THREE.MeshBasicMaterial({ color: '#ffb02e', toneMapped: false, transparent: true, opacity: .9 }));
+    chama.rotation.x = -Math.PI / 2; chama.position.set(sx * 1.1, -6.6, -2.85); objeto(chama, 2); chamas.push(chama);
+  }
+}
+/* --- M3: Chip de memória com placar digital --- */
+const placarCanvas = document.createElement('canvas'); placarCanvas.width = 256; placarCanvas.height = 96;
+const placarTex = new THREE.CanvasTexture(placarCanvas); placarTex.colorSpace = THREE.SRGBColorSpace;
+const SEG = { 0:'abcdef', 1:'bc', 2:'abged', 3:'abgcd', 4:'fgbc', 5:'afgcd', 6:'afgedc', 7:'abc', 8:'abcdefg', 9:'abcdfg' };
+function desenharPlacar(n) {
+  const g = placarCanvas.getContext('2d');
+  g.fillStyle = '#071a10'; g.fillRect(0, 0, 256, 96);
+  const txt = String(n).padStart(4, '0');
+  [...txt].forEach((d, i) => {
+    const x = 18 + i * 58, y = 12, w = 40, h = 72, t = 8;
+    const segs = { a:[x+t,y,w-2*t,t], b:[x+w-t,y+t,t,h/2-t], c:[x+w-t,y+h/2,t,h/2-t], d:[x+t,y+h-t,w-2*t,t], e:[x,y+h/2,t,h/2-t], f:[x,y+t,t,h/2-t], g:[x+t,y+h/2-t/2,w-2*t,t] };
+    for (const s in segs) { g.fillStyle = SEG[d].includes(s) ? '#6ff0a0' : '#123524'; g.fillRect(...segs[s]); }
+  });
+  placarTex.needsUpdate = true;
+}
+let placar = 0; desenharPlacar(placar);
+{
+  const g = new THREE.Group(); g.position.set(0, -2.85, 4.12);
+  g.add(new THREE.Mesh(RB(3.4, 1.3, .3, 2, .08), mat('#1f7a4a', { roughness: .6 })));
+  const tela = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.0), new THREE.MeshBasicMaterial({ map: placarTex, toneMapped: false })); tela.position.z = .16; g.add(tela);
+  const ouro = mat('#d6a23a', { metalness: .8, roughness: .3 });
+  for (let i = 0; i < 6; i++) for (const sy of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.22, .3, .12), ouro); p.position.set(-1.25 + i * .5, sy * .78, 0); g.add(p); }
+  objeto(g, 3, .7);
+}
+/* --- M4: Escudo de proteção no braço, com cadeado pixelado --- */
+{
+  const g = new THREE.Group(); g.position.set(-6.25, -1.9, .1);
+  g.add(new THREE.Mesh(RB(.4, 3.3, 2.8, 2, .15), mat('#7b4fe0')));
+  const borda = new THREE.Mesh(RB(.3, 3.7, 3.2, 2, .2), mat('#ffc83d')); borda.position.x = .12; g.add(borda);
+  const corpoCad = new THREE.Mesh(RB(.3, 1.05, 1.25, 1, .08), mat('#ffc83d', { metalness: .4 })); corpoCad.position.set(-.3, -.35, 0); g.add(corpoCad);
+  const furo = new THREE.Mesh(new THREE.BoxGeometry(.32, .3, .2), mat('#1f2340')); furo.position.set(-.38, -.35, 0); g.add(furo);
+  const arco = new THREE.Mesh(new THREE.TorusGeometry(.42, .13, 8, 18, Math.PI), mat('#e6e9f2', { metalness: .7, roughness: .25 }));
+  arco.rotation.y = Math.PI / 2; arco.position.set(-.3, .18, 0); g.add(arco);
+  objeto(g, 4, .8);
+}
+/* --- M5: Rosto de LEDs 5×5 --- */
+const visor = new THREE.Mesh(RB(3.9, 3.9, .3, 2, .25), preto); visor.position.set(0, .35, 4.18); objeto(visor, 5, .6);
+const ledsMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+const leds3d = new THREE.InstancedMesh(RB(.52, .52, .16, 1, .08), ledsMat, 25);
+const LED_ON = new THREE.Color('#ff3d7f'), LED_OFF = new THREE.Color('#3b1730');
+{
+  const t = new THREE.Object3D();
+  for (let i = 0; i < 25; i++) { t.position.set(((i % 5) - 2) * .72, .35 - (Math.floor(i / 5) - 2) * .72, 0); t.updateMatrix(); leds3d.setMatrixAt(i, t.matrix); leds3d.setColorAt(i, LED_OFF); }
+  const g = new THREE.Group(); g.position.set(0, 0, 4.42); g.add(leds3d); objeto(g, 5, .6);
+}
+let padraoUsuario = null;
+const SEQ_ROSTO = ['feliz', 'coracao', 'surpreso', 'feliz'];
+const lista = l => l.join('').split('').map(c => c === '1');
+function mostrarRosto(arr) { arr.forEach((v, i) => leds3d.setColorAt(i, v ? LED_ON : LED_OFF)); leds3d.instanceColor.needsUpdate = true; }
+mostrarRosto(lista(window.PIXELIM_ICONES.feliz));
+addEventListener('pixelim-leds', e => { padraoUsuario = e.detail; mostrarRosto(padraoUsuario); });
+/* --- M6: bateria, LED na ponta da antena e selo Inventor --- */
+const bulbo = new THREE.Mesh(new THREE.SphereGeometry(.62, 20, 14), new THREE.MeshBasicMaterial({ color: '#fff27a', toneMapped: false }));
+bulbo.position.set(0, 9.6, 0); objeto(bulbo, 6, .6);
+const luzBulbo = new THREE.PointLight('#fff27a', 0, 16); bulbo.add(luzBulbo);
+{
+  const g = new THREE.Group(); g.position.set(2.35, 4.95, -.4);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 1.8, 20), mat('#1f2340')));
+  const faixa = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, .9, 20), mat('#3ecf7a')); faixa.position.y = -.35; g.add(faixa);
+  const polo = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .25, 14), mat('#d6a23a', { metalness: .8, roughness: .3 })); polo.position.y = 1.02; g.add(polo);
+  objeto(g, 6, .8);
+  const selo = new THREE.Group(); selo.position.set(-2.8, -2.85, 4.3);
+  const ouro = mat('#f4b740', { metalness: .7, roughness: .25, emissive: '#7a4a00', emissiveIntensity: .25 });
+  const disco = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, .26, 24), ouro); disco.rotation.x = Math.PI / 2; selo.add(disco);
+  for (let i = 0; i < 8; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .26), ouro); const a = i / 8 * Math.PI * 2; d.position.set(Math.cos(a) * .7, Math.sin(a) * .7, 0); d.rotation.z = a; selo.add(d); }
+  const miolo = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .3, 16), mat('#3ecf7a')); miolo.rotation.x = Math.PI / 2; miolo.position.z = .04; selo.add(miolo);
+  objeto(selo, 6, .7);
+}
+
+const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(31,35,64,.35)'); gr.addColorStop(1, 'rgba(31,35,64,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const sombra = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+sombra.rotation.x = -Math.PI / 2; raiz.add(sombra);
+
+/* --- pecinhas orbitando (parafusos, chips) --- */
+const NO = 12;
+const orbita = new THREE.InstancedMesh(RB(1, 1, 1, 2, .16), new THREE.MeshStandardMaterial({ roughness: .5 }), NO);
+const pecas = [];
+const CORES_P = ['#18b8d9', '#ff4fb8', '#ffc83d', '#7b4fe0', '#3ecf7a', '#e0913a'];
+for (let i = 0; i < NO; i++) { pecas.push({ a: i / NO * Math.PI * 2, r: rnd(8, 9.5), y: rnd(-6, 7), s: rnd(.35, .7), v: rnd(.15, .35) }); orbita.setColorAt(i, new THREE.Color(CORES_P[i % CORES_P.length])); }
+raiz.add(orbita);
+const tmpO = new THREE.Object3D();
+
+/* --- comemorações --- */
+const faiscas = [], aneis = [];
+const geoFaisca = new THREE.BoxGeometry(.4, .4, .4);
+function explodir(cor, centro, n = 26) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(geoFaisca, new THREE.MeshBasicMaterial({ color: cor, transparent: true }));
+    m.position.copy(centro); corpo.add(m);
+    faiscas.push({ m, v: new THREE.Vector3(rnd(-1, 1), rnd(-.2, 1.2), rnd(-.5, 1)).multiplyScalar(rnd(8, 16)), vida: 1 });
+  }
+}
+function anel(cor, centro) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(1, .14, 8, 48), new THREE.MeshBasicMaterial({ color: cor, transparent: true }));
+  m.position.copy(centro); corpo.add(m); aneis.push({ m, vida: 1 });
+}
+const anima = { salto: 0, giro: 0 };
+const CENTRO_PARTE = [new THREE.Vector3(), new THREE.Vector3(0, .4, -6.3), new THREE.Vector3(0, -7.6, 1), new THREE.Vector3(0, -2.85, 4.4), new THREE.Vector3(-6.3, -1.9, 0), new THREE.Vector3(0, .35, 4.6), new THREE.Vector3(0, 9.6, 0)];
+const COR_PARTE = ['#18b8d9', '#ffc83d', '#e0913a', '#6ff0a0', '#7b4fe0', '#ff3d7f', '#fff27a'];
+function comemorar(p) {
+  if (REDUZIR) return;
+  explodir(COR_PARTE[p], CENTRO_PARTE[p]); anel(COR_PARTE[p], new THREE.Vector3(0, 0, 1));
+  gsap.fromTo(anima, { salto: 0 }, { salto: 1, duration: .32, ease: 'power2.out', yoyo: true, repeat: 1 });
+}
+addEventListener('pixelim-festa', () => { explodir('#ffc83d', new THREE.Vector3(0, 2, 2), 60); explodir('#3ecf7a', new THREE.Vector3(0, 2, 2), 40); gsap.fromTo(anima, { giro: 0 }, { giro: Math.PI * 4, duration: 1.4, ease: 'power3.inOut' }); });
+let circuitoLigado = false;
+addEventListener('pixelim-circuito', e => { circuitoLigado = e.detail; if (e.detail && progresso[6] > .5) explodir('#fff27a', new THREE.Vector3(0, 9.6, 0), 18); });
+
+const easeBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const tmp = new THREE.Object3D();
+function tItem(parte, atraso) {
+  const t = progresso[parte];
+  if (REDUZIR) return t > .5 ? 1 : 0;
+  return clamp01((t - atraso * .45) / .55);
+}
+const completa = new Array(PARTES).fill(false);
+function atualizarPecas() {
+  for (let i = 0; i < voxels.length; i++) {
+    const v = voxels[i], t = tItem(v.parte, v.atraso);
+    const k = easeBack(t), s = t <= 0 ? 0.0001 : Math.min(1, t * 1.6) * v.tam;
+    tmp.position.lerpVectors(v.de, v.alvo, k);
+    tmp.rotation.set((1 - t) * v.giro, (1 - t) * v.giro * .7, 0);
+    tmp.scale.setScalar(s); tmp.updateMatrix(); inst.setMatrixAt(i, tmp.matrix);
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  for (const o of objetos) {
+    const t = tItem(o.parte, o.atraso), k = easeBack(t);
+    o.malha.position.lerpVectors(o.de, o.alvo, k);
+    o.malha.rotation.y = (1 - t) * o.giro;
+    o.malha.scale.copy(o.escala).multiplyScalar(t <= 0 ? .0001 : Math.min(1, t * 1.6));
+  }
+  // o rosto de LEDs substitui olhos e boca
+  const some = 1 - clamp01(progresso[5] * 1.6);
+  rosto.forEach(r => r.scale.multiplyScalar(Math.max(.0001, some)));
+  for (let p = 1; p < PARTES; p++) {
+    const feito = progresso[p] >= .98;
+    if (feito && !completa[p]) comemorar(p);
+    completa[p] = feito;
+  }
+}
+
+/* --- enquadramento --- */
+let altVis = 1, largVis = 1, celular = false;
+function ajustar() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  altVis = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  largVis = altVis * camera.aspect;
+  celular = innerWidth <= 900;
+}
+addEventListener('resize', ajustar); ajustar();
+
+/* --- estado controlado pela rolagem --- */
+const estado = { intro: 0, m: [0, 0, 0, 0, 0, 0, 0] };
+gsap.to(estado, { intro: 1, duration: REDUZIR ? 0 : 2.4, ease: 'power2.out', delay: .35 });
+for (let p = 1; p <= 6; p++) {
+  ScrollTrigger.create({ trigger: '#m' + p, start: 'top 72%', end: 'top 18%', scrub: REDUZIR ? true : .8,
+    onUpdate: s => { estado.m[p] = s.progress; } , onLeave: () => { estado.m[p] = 1; }, onLeaveBack: () => { estado.m[p] = 0; } });
+}
+
+/* --- âncoras: o Pixelim vai para o espaço reservado mais visível --- */
+const ancoras = [...document.querySelectorAll('.ancora')];
+const GIRO = { hero: -.42, m1: 2.55, m2: -1.05, m3: -.12, m4: .95, m5: -.08, m6: -.5, lab: -.22, fim: -.38 };
+const NOMES = ['Robozinho', 'Mochila-HD', 'Motor turbo', 'Chip de memória', 'Escudo', 'Rosto de LEDs', 'Selo Inventor'];
+const hud = document.getElementById('hud'), slots = [...hud.querySelectorAll('.slot')], hudNome = document.getElementById('hudNome');
+let atual = null, mostra = 0, girar = -.42, primeiro = true;
+function escolherAncora() {
+  const H = innerHeight; let melhor = null, mv = 0;
+  for (const a of ancoras) {
+    const r = a.getBoundingClientRect();
+    const v = Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
+    a._r = r; a._v = v; if (v > mv) { mv = v; melhor = a; }
+  }
+  let trocou = false;
+  if (!atual) { atual = melhor; trocou = true; }
+  else if (melhor && melhor !== atual && (atual._v < 1 || melhor._v > atual._v + 60)) { atual = melhor; trocou = true; }
+  return trocou;
+}
+
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+
+let proxPiscada = 2, proxRosto = 1.6, iRosto = 0, proxPlacar = .4;
+const relogio = new THREE.Clock();
+function quadro() {
+  requestAnimationFrame(quadro);
+  const dt = Math.min(relogio.getDelta(), .05), t = relogio.elapsedTime;
+  const trocou = escolherAncora();
+  const H = innerHeight;
+  let alvoMostra = 0, xAlvo = raiz.position.x, yAlvo = raiz.position.y, esc = .8;
+  if (atual && atual._v > 0) {
+    const r = atual._r;
+    const topo = Math.max(r.top, 0), base = Math.min(r.bottom, H);
+    const cx = r.left + r.width / 2, cy = celular ? r.top + r.height / 2 : (topo + base) / 2;
+    const frac = atual._v / Math.max(1, Math.min(r.height, H));
+    alvoMostra = clamp01((frac - .12) / .45);
+    xAlvo = (cx / innerWidth - .5) * largVis;
+    const visH = Math.min(r.height, H) / H * altVis;
+    esc = Math.min(celular ? .6 : .8, visH / 21, (r.width / innerWidth * largVis) / 17);
+    yAlvo = (.5 - cy / H) * altVis - 1.3 * esc;
+  }
+  mostra += (alvoMostra - mostra) * (REDUZIR ? 1 : .18);
+  progresso[0] = estado.intro;
+  for (let p = 1; p <= 6; p++) progresso[p] = estado.m[p];
+  atualizarPecas();
+
+  if (primeiro || (trocou && celular)) { raiz.position.x = xAlvo; raiz.position.y = yAlvo; primeiro = false; }
+  else { const k = celular ? 1 : .12; raiz.position.x += (xAlvo - raiz.position.x) * k; raiz.position.y += (yAlvo - raiz.position.y) * k; }
+  raiz.scale.setScalar(Math.max(.0001, esc * (celular ? 1 : .55 + .45 * mostra)));
+
+  // pose: gira para mostrar a peça do módulo atual
+  const pose = atual ? atual.dataset.pose : 'hero';
+  const alvoGiro = GIRO[pose] ?? -.42;
+  girar += (alvoGiro - girar) * .05;
+  mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06;
+  const danca = progresso[2] * Math.sin(t * 3.2) * .12;
+  corpo.rotation.y = girar + Math.sin(t * .55) * .12 + mouse.sx * .3 + anima.giro;
+  corpo.rotation.z = danca * .5;
+  corpo.rotation.x = .06 + mouse.sy * .1;
+  const pulo = REDUZIR ? 0 : Math.abs(Math.sin(t * 2.1)) * .3 + anima.salto * 3;
+  corpo.position.y = .9 + pulo;
+  rodas.forEach(r => r.rotation.x += dt * (4 + progresso[2] * 10));
+  chamas.forEach((c, i) => { const f = .75 + Math.sin(t * 30 + i * 2) * .25; c.scale.set(c.scale.x, c.scale.y * f, c.scale.z); });
+  sombra.position.y = -8.45;
+  sombra.material.opacity = Math.max(.2, 1 - pulo * .35);
+
+  proxPiscada -= dt;
+  if (proxPiscada < 0) { proxPiscada = rnd(2.5, 5); if (!REDUZIR) olhos.forEach(o => gsap.to(o.scale, { y: .1, duration: .07, yoyo: true, repeat: 1 })); }
+  luzAntena.intensity = 12 + Math.sin(t * 3) * 4;
+  luzBulbo.intensity = progresso[6] * (circuitoLigado ? 30 : 14 + Math.sin(t * 4) * 6);
+  // o rosto de LEDs anima sozinho até a pessoa desenhar no laboratório
+  if (!padraoUsuario && progresso[5] > .5) { proxRosto -= dt; if (proxRosto < 0) { proxRosto = 1.6; mostrarRosto(lista(window.PIXELIM_ICONES[SEQ_ROSTO[iRosto++ % SEQ_ROSTO.length]])); } }
+  if (progresso[3] > .3) { proxPlacar -= dt; if (proxPlacar < 0) { proxPlacar = .45; placar = (placar + 1 + ((Math.random() * 3) | 0)) % 10000; desenharPlacar(placar); } }
+
+  for (let i = 0; i < NO; i++) {
+    const p = pecas[i]; if (!REDUZIR) p.a += p.v * dt;
+    tmpO.position.set(Math.cos(p.a) * p.r, p.y + Math.sin(t + i) * .4, Math.sin(p.a) * p.r * .6 - 2);
+    tmpO.rotation.set(t * .7 + i, t * .5 + i, 0); tmpO.scale.setScalar(p.s * mostra + .0001); tmpO.updateMatrix(); orbita.setMatrixAt(i, tmpO.matrix);
+  }
+  orbita.instanceMatrix.needsUpdate = true;
+
+  for (let i = faiscas.length - 1; i >= 0; i--) {
+    const f = faiscas[i]; f.vida -= dt * 1.3; f.v.y -= dt * 22;
+    f.m.position.addScaledVector(f.v, dt); f.m.material.opacity = Math.max(0, f.vida); f.m.rotation.x += dt * 5;
+    if (f.vida <= 0) { corpo.remove(f.m); f.m.material.dispose(); faiscas.splice(i, 1); }
+  }
+  for (let i = aneis.length - 1; i >= 0; i--) {
+    const a = aneis[i]; a.vida -= dt * 1.4; a.m.scale.setScalar(1 + (1 - a.vida) * 13); a.m.material.opacity = Math.max(0, a.vida);
+    if (a.vida <= 0) { corpo.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); aneis.splice(i, 1); }
+  }
+
+  // placar fixo dos módulos
+  const noModulo = pose && pose[0] === 'm' && atual._v > H * .3;
+  // só mexe no DOM quando algo muda (evita recalcular o layout a cada quadro)
+  if (noModulo !== hudVer) { hudVer = noModulo; hud.classList.toggle('ver', noModulo); }
+  if (noModulo) {
+    let n = 0, mask = 0; for (let p = 1; p <= 6; p++) { if (progresso[p] > .95) { n = p; mask |= 1 << p; } }
+    if (mask !== hudMask) { hudMask = mask; for (let p = 1; p <= 6; p++) slots[p - 1].classList.toggle('on', !!(mask & 1 << p)); hudNome.textContent = n ? `${n}/6 · ${NOMES[n]}` : '0/6 · ' + NOMES[0]; }
+  }
+
+  const op = mostra > .02 ? '1' : '0';
+  if (op !== canvasOp) { canvasOp = op; canvas.style.opacity = op; }
+  if (mostra > .01) renderer.render(cena, camera);
+
+  // qualidade automática: se o computador estiver sofrendo, baixa a resolução do 3D
+  amostras.push(dt); if (amostras.length > 90) amostras.shift();
+  if (amostras.length === 90 && t - ultimaQueda > 3) {
+    const media = amostras.reduce((a, b) => a + b, 0) / 90;
+    if (media > 1 / 40 && PR_MAX > .75) { PR_MAX = Math.max(.75, PR_MAX - .25); renderer.setPixelRatio(PR_MAX); ajustar(); ultimaQueda = t; amostras.length = 0; }
+  }
+}
+let hudVer = null, hudMask = -1, canvasOp = '', amostras = [], ultimaQueda = 0;
+requestAnimationFrame(quadro);
+document.getElementById('carregando').style.opacity = 0;
+setTimeout(() => document.getElementById('carregando').remove(), 600);
+
+/* ================= ANIMAÇÕES DE ROLAGEM ================= */
+const nav = document.getElementById('nav');
+let ultimoY = 0;
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => {
+  const y = s.scroll(); nav.classList.toggle('cheio', y > 80);
+  nav.classList.toggle('escondido', y > 400 && y > ultimoY + 2); if (y < ultimoY - 2 || y < 400) nav.classList.remove('escondido');
+  ultimoY = y;
+} });
+
+if (!REDUZIR) {
+  const h1 = document.getElementById('titulo');
+  [...h1.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const s = document.createElement('span'); s.innerHTML = n.textContent.trim().split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' ') + ' '; h1.replaceChild(s, n); }
+    else n.innerHTML = n.textContent.split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' ');
+  });
+  gsap.from('#titulo .palavra-solta', { y: 90, rotate: 8, opacity: 0, duration: .9, stagger: .08, ease: 'back.out(1.8)', delay: .2 });
+  gsap.from('.hero .entra', { y: 30, opacity: 0, duration: .8, stagger: .12, delay: .75, ease: 'power3.out' });
+  gsap.from('.trilhas-cobre path:not(.corre)', { strokeDasharray: 900, strokeDashoffset: 900, duration: 1.6, ease: 'power2.out', delay: .4 });
+
+  document.querySelectorAll('h2.divide').forEach(h => {
+    h.innerHTML = h.textContent.split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' ');
+    gsap.from(h.querySelectorAll('.palavra-solta'), { y: 60, opacity: 0, rotate: 5, duration: .7, stagger: .05, ease: 'back.out(1.7)', scrollTrigger: { trigger: h, start: 'top 85%' } });
+  });
+
+  const faixas = [...document.querySelectorAll('.faixa .corre')];
+  faixas.forEach(c => c.innerHTML += c.innerHTML);
+  const loops = faixas.map((c, i) => i
+    ? gsap.fromTo(c, { xPercent: -50 }, { xPercent: 0, duration: 30, ease: 'none', repeat: -1 })
+    : gsap.fromTo(c, { xPercent: 0 }, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 }));
+  ScrollTrigger.create({ trigger: '.faixas', start: 'top bottom', end: 'bottom top', onUpdate: s => {
+    const v = Math.min(6, 1 + Math.abs(s.getVelocity()) / 400);
+    loops.forEach(l => gsap.to(l, { timeScale: v, duration: .2, overwrite: true, onComplete: () => gsap.to(l, { timeScale: 1, duration: 1 }) }));
+  } });
+
+  // cada módulo entra de um jeito
+  const entra = (sel, de, gat) => gsap.from(sel, { ...de, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: gat || sel, start: 'top 82%' } });
+  document.querySelectorAll('.mod').forEach(m => {
+    gsap.from(m.querySelectorAll('.etq-pasta,.etq-chapeu,.etq-arcade,.etq-escudo,.etq-led,.etq-comp'), { scale: 0, rotate: -15, duration: .6, ease: 'back.out(3)', scrollTrigger: { trigger: m, start: 'top 65%' } });
+    gsap.from(m.querySelectorAll('.palavras span'), { y: 20, opacity: 0, stagger: .05, duration: .4, scrollTrigger: { trigger: m.querySelector('.palavras'), start: 'top 88%' } });
+    gsap.from(m.querySelector('.ganho'), { scale: 0, rotate: -10, duration: .6, ease: 'back.out(3)', scrollTrigger: { trigger: m.querySelector('.ganho'), start: 'top 88%' } });
+  });
+  entra('.janela', { y: 80, rotate: -4, opacity: 0 });
+  entra('.teclado kbd', { y: -40, opacity: 0, stagger: .05 }, '.teclado');
+  gsap.from('.blocos > *', { x: -80, opacity: 0, stagger: .12, duration: .5, ease: 'back.out(2)', scrollTrigger: { trigger: '.blocos', start: 'top 82%' } });
+  gsap.from('.boca > *', { x: -60, opacity: 0, stagger: .12, duration: .5, delay: .3, ease: 'back.out(2)', scrollTrigger: { trigger: '.blocos', start: 'top 82%' } });
+  entra('.palco-scratch', { scale: .6, opacity: 0 });
+  entra('.fliper', { scale: .7, opacity: 0, rotateX: 40 });
+  entra('.monitores span', { y: 30, opacity: 0, stagger: .1 }, '.monitores');
+  entra('.cartao-m4', { x: -60, rotate: -6, opacity: 0 });
+  entra('.isca', { x: 60, rotate: 8, opacity: 0 });
+  gsap.from('.isca .carimbo', { scale: 3, opacity: 0, duration: .4, ease: 'power4.in', scrollTrigger: { trigger: '.isca', start: 'top 70%' } });
+  gsap.from('.cartao-m4 li', { x: -20, opacity: 0, stagger: .15, duration: .4, scrollTrigger: { trigger: '.cartao-m4', start: 'top 75%' } });
+  entra('.placa-css', { y: 60, rotate: -10, opacity: 0 });
+  entra('.sensores span', { scale: .5, opacity: 0, stagger: .08 }, '.sensores');
+  gsap.from('.circuito .fio', { strokeDasharray: 1200, strokeDashoffset: 1200, duration: 1.6, ease: 'power2.inOut', scrollTrigger: { trigger: '.circuito', start: 'top 80%' }, clearProps: 'strokeDasharray,strokeDashoffset' });
+
+  // laboratório
+  gsap.from('.microbit', { y: 80, rotate: -8, opacity: 0, duration: .9, ease: 'back.out(1.6)', scrollTrigger: { trigger: '#lab .bancada', start: 'top 80%' } });
+  gsap.from('#gradeLeds', { scale: .3, opacity: 0, duration: .6, delay: .3, ease: 'back.out(2)', scrollTrigger: { trigger: '#lab .bancada', start: 'top 75%' } });
+  gsap.from('.ferr > *', { x: 50, opacity: 0, stagger: .1, duration: .6, scrollTrigger: { trigger: '#lab .bancada', start: 'top 75%' } });
+
+  gsap.from('.fichas > div', { y: 60, rotate: i => (i % 2 ? 3 : -3), opacity: 0, stagger: .08, duration: .7, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.fichas', start: 'top 82%' } });
+  gsap.from('.numero', { y: 70, rotate: i => [-4, 3, -3, 4][i], opacity: 0, stagger: .1, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.numeros', start: 'top 85%' } });
+  gsap.from('.caixa li', { x: -30, opacity: 0, stagger: .05, duration: .4, scrollTrigger: { trigger: '.caixas', start: 'top 80%' } });
+  gsap.from('#faq details', { y: 40, opacity: 0, stagger: .08, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: '#faq details', start: 'top 88%' } });
+  gsap.from('.faq-grade .lado', { x: -60, rotate: -6, opacity: 0, duration: .9, ease: 'back.out(1.5)', scrollTrigger: { trigger: '#faq', start: 'top 70%' } });
+  gsap.from('.cartao-form', { y: 60, rotate: -3, opacity: 0, duration: .9, ease: 'back.out(1.6)', scrollTrigger: { trigger: '#espera', start: 'top 60%' } });
+  gsap.from('footer .grande', { y: 80, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: 'footer', start: 'top 85%' } });
+
+  document.querySelectorAll('[data-conta]').forEach(el => {
+    const fim = +el.dataset.conta, obj = { v: 0 };
+    gsap.to(obj, { v: fim, duration: 1.6, ease: 'power2.out', onUpdate: () => el.textContent = Math.round(obj.v), scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+}
+addEventListener('load', () => ScrollTrigger.refresh());
+</script>
+</body>
+</html>

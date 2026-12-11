@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelim · Seu filho programa. O Pixelim cresce.</title>
+<meta name="description" content="Curso online de programação, robótica e computação para crianças a partir de 6 anos. Aulas curtas com o Pixelim, atividades de papel para fazer em família e robótica sem precisar comprar kit.">
+<meta property="og:title" content="Pixelim · Pixel por pixel, a gente chega lá!">
+<meta property="og:image" content="../img/evolucao/5-capa.webp">
+<link rel="icon" href="../img/avatar/0-inicio.webp">
+<link href="../fontes/fontes.css" rel="stylesheet">
+<style>
+:root{
+  --papel:#fafdff; --grade:#dcf0f7; --tinta:#1f2340; --suave:#565b80;
+  --ciano:#18b8d9; --ciano-esc:#0e7c96; --antena:#ff4fb8; --antena-esc:#d12f8f; --sol:#ffc83d; --sol-esc:#d39a12;
+  --roxo:#7b4fe0; --roxo-noite:#2a1d5e; --verde:#3ecf7a; --noite:#232859; --noite-claro:#2f3570; --linha:#d5e3ee;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--tinta);font-size:18px;line-height:1.6;overflow-x:clip;background:var(--papel)} /* clip (e não hidden): corta as faixas no celular sem quebrar o sticky */
+main{overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.03;margin:0;letter-spacing:-.01em}
+p{margin:0 0 1em}
+a{color:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--antena);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;width:100%}
+.quadriculado{background-color:var(--papel);background-image:linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:28px 28px}
+.palavra-solta{display:inline-block}
+
+/* a cena 3D fica por cima de tudo, sem pegar cliques; some e volta pela rolagem */
+#cena{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:'Baloo 2';font-weight:800;font-size:20px;line-height:1;text-decoration:none;border:0;cursor:pointer;
+  padding:17px 28px;border-radius:16px;background:var(--antena);color:#fff;box-shadow:0 6px 0 var(--antena-esc);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--antena-esc)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--antena-esc)}
+.btn.sol{background:var(--sol);color:var(--tinta);box-shadow:0 6px 0 var(--sol-esc)}
+.btn.sol:hover{box-shadow:0 9px 0 var(--sol-esc)}
+.btn.contorno{background:#fff;color:var(--tinta);box-shadow:0 6px 0 var(--linha);outline:2px solid var(--linha);outline-offset:-2px}
+.btn.pequeno{font-size:16px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 var(--antena-esc)}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+/* nav */
+nav.topo{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .3s,border-color .3s,transform .4s;border-bottom:2px solid transparent}
+nav.topo.cheio{background:rgba(250,253,255,.92);backdrop-filter:blur(8px);border-color:var(--linha)}
+nav.topo.escondido{transform:translateY(-100%)}
+nav.topo .wrap{display:flex;align-items:center;gap:26px;height:70px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Baloo 2';font-weight:800;font-size:27px;color:var(--tinta)}
+.logo img{width:42px;height:42px;object-fit:contain}
+nav.topo .links{margin-left:auto;display:flex;align-items:center;gap:22px;font-weight:700;font-size:16px}
+nav.topo .links a:not(.btn){text-decoration:none;color:var(--suave)}
+nav.topo .links a:not(.btn):hover{color:var(--tinta)}
+@media(max-width:860px){nav.topo .links a:not(.btn){display:none}}
+
+/* ---------- 1. abertura ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 60px;position:relative}
+.hero .texto{max-width:600px}
+.hero h1{font-size:clamp(48px,7.4vw,100px);font-weight:800}
+.hero .sub{font-size:21px;color:var(--suave);margin:24px 0 32px;max-width:30em}
+.hero .acoes{display:flex;flex-wrap:wrap;gap:16px}
+.rolar{display:flex;align-items:center;gap:12px;margin-top:46px;font-weight:700;color:var(--suave);font-size:16px}
+.rolar .mouse{width:26px;height:40px;border:3px solid var(--tinta);border-radius:14px;position:relative}
+.rolar .mouse::after{content:"";position:absolute;left:50%;top:7px;width:6px;height:8px;margin-left:-3px;background:var(--antena);border-radius:3px;animation:roda 1.6s ease-in-out infinite}
+@keyframes roda{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
+
+/* ---------- 2. história: um mundo para cada módulo ---------- */
+#historia{height:680vh;position:relative}
+.palco{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden;transition:color .5s}
+.mundo{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
+.mundo.ativo{opacity:1}
+.m0{background-color:var(--papel);background-image:linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:28px 28px}
+.m1{background-color:#e3f7fc;background-image:radial-gradient(#9fdcec 2.2px,transparent 2.4px);background-size:16px 16px}
+.m2{background-color:#fff6d8;background-image:linear-gradient(90deg,transparent 108px,#ff9bc9 108px,#ff9bc9 111px,transparent 111px),repeating-linear-gradient(transparent 0 37px,#b9d7ee 37px 39px)}
+.m3{background-color:#eef0ff;background-image:linear-gradient(#cdd3f5 3px,transparent 3px),linear-gradient(90deg,#cdd3f5 3px,transparent 3px);background-size:96px 96px}
+.m4{background-color:#fff0f8;background-image:
+  linear-gradient(45deg,transparent 46%,rgba(255,79,184,.16) 46%,rgba(255,79,184,.16) 54%,transparent 54%),
+  linear-gradient(-45deg,transparent 46%,rgba(24,184,217,.16) 46%,rgba(24,184,217,.16) 54%,transparent 54%);background-size:64px 64px}
+.m5{background:radial-gradient(ellipse at 70% 45%,#4b34a8 0%,var(--roxo-noite) 60%,#170f3a 100%)}
+.m5::before,.m3::after{content:"";position:absolute;inset:0;pointer-events:none}
+.m5::before{background-image:radial-gradient(#ffe27a 1.5px,transparent 2px),radial-gradient(#ffffff 1px,transparent 1.5px);background-size:120px 120px,70px 70px;background-position:0 0,35px 50px;opacity:.7;animation:estrelas 6s linear infinite}
+@keyframes estrelas{50%{opacity:.35}}
+.m3::after{background:repeating-linear-gradient(90deg,#ff4fb8 0 16px,transparent 16px 30px);height:6px;top:auto;bottom:22%;left:8%;right:52%;opacity:.5}
+.numeral{position:absolute;left:-2vw;bottom:-8vh;font-family:'Baloo 2';font-weight:800;font-size:min(62vh,52vw);line-height:.8;color:transparent;-webkit-text-stroke:3px rgba(31,35,64,.09);pointer-events:none;user-select:none}
+.palco.noite .numeral{-webkit-text-stroke-color:rgba(255,255,255,.12)}
+.palco .wrap{position:relative}
+.paineis{position:relative;width:min(520px,46vw);height:400px}
+.painel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;visibility:hidden}
+.painel.ativo{visibility:visible}
+.painel .modulo{display:inline-flex;align-self:flex-start;font-weight:800;font-size:16px;margin-bottom:12px;background:var(--tinta);color:#fff;border-radius:10px;padding:3px 12px}
+.painel h2{font-size:clamp(40px,5.4vw,70px)}
+.painel p{font-size:20px;color:var(--suave);margin-top:16px;max-width:26em}
+.palco.noite .painel h2{color:#fff}
+.palco.noite .painel p{color:#d9d3ff}
+.palco.noite .painel .modulo{background:var(--sol);color:var(--tinta)}
+.painel .ganho{display:inline-flex;align-items:center;gap:10px;margin-top:6px;background:#fff;border:3px solid var(--tinta);border-radius:14px;padding:7px 16px;font-family:'Baloo 2';font-weight:800;font-size:19px;box-shadow:5px 5px 0 var(--tinta);align-self:flex-start}
+.painel .ganho i{width:16px;height:16px;background:var(--antena);display:inline-block;box-shadow:inset -3px -3px 0 var(--antena-esc)}
+.trilho-px{position:absolute;left:24px;bottom:40px;display:flex;gap:8px;align-items:center;z-index:2}
+.trilho-px span{width:24px;height:24px;border-radius:6px;background:rgba(31,35,64,.1);transition:background .3s,transform .3s}
+.trilho-px span.on{background:var(--ciano);box-shadow:inset -4px -4px 0 var(--ciano-esc)}
+.trilho-px span.agora{transform:scale(1.3);background:var(--antena);box-shadow:inset -4px -4px 0 var(--antena-esc)}
+.trilho-px b{margin-left:12px;font-family:'Baloo 2';font-size:18px}
+.palco.noite .trilho-px b{color:#fff}
+.palco.noite .trilho-px span:not(.on):not(.agora){background:rgba(255,255,255,.15)}
+@media(max-width:860px){
+  .palco{align-items:flex-end;padding-bottom:100px}
+  .paineis{width:100%;height:290px}
+  .painel{background:rgba(255,255,255,.95);border:3px solid var(--tinta);border-radius:22px;padding:18px 20px;box-shadow:6px 6px 0 var(--tinta);justify-content:flex-start;height:auto;top:auto;bottom:0}
+  .palco.noite .painel{background:rgba(42,29,94,.92);border-color:#fff;box-shadow:6px 6px 0 #ffffff55}
+  .painel p{font-size:16px;margin-top:6px}
+  .painel h2{font-size:32px}
+  .numeral{font-size:70vw;bottom:auto;top:8vh}
+}
+
+/* ---------- faixas de palavras ---------- */
+.faixas{position:relative;z-index:5;padding:30px 0;overflow:hidden;background:var(--papel)}
+.faixa{display:flex;white-space:nowrap;font-family:'Baloo 2';font-weight:800;font-size:clamp(28px,4vw,48px);line-height:1;padding:16px 0;border-top:3px solid var(--tinta);border-bottom:3px solid var(--tinta)}
+.faixa.a{background:var(--sol);transform:rotate(-2.2deg);margin:0 -40px}
+.faixa.b{background:var(--ciano);color:#fff;transform:rotate(1.6deg);margin:-6px -40px 0}
+.faixa .corre{display:flex;gap:36px;padding-right:36px;will-change:transform}
+.faixa .corre span{display:flex;align-items:center;gap:36px}
+.faixa .corre span::after{content:"";width:18px;height:18px;background:currentColor;opacity:.85;border-radius:3px}
+
+/* ---------- 3. aula: fita de filme ---------- */
+#aula{position:relative;z-index:5;background:var(--sol);overflow:hidden}
+#aula::before,#aula::after{content:"";position:absolute;left:0;right:0;height:26px;background:var(--tinta);
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 22px,transparent 22px 40px) 0 50%/100% 12px no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude}
+#aula::before{top:0}#aula::after{bottom:0}
+#aula .dentro{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:110px 0 80px}
+#aula .cabeca p{color:#5a4a12}
+.trilho{display:flex;gap:40px;padding:0 24px 0 max(24px,calc((100vw - 1180px)/2 + 24px));will-change:transform}
+.quadro-filme{flex:none;width:min(540px,78vw);background:var(--tinta);border-radius:20px;padding:14px;box-shadow:0 26px 50px rgba(90,60,0,.35)}
+.quadro-filme .tela{aspect-ratio:16/10;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.quadro-filme .tela img{width:100%;height:100%;object-fit:cover}
+.quadro-filme .tempo{position:absolute;left:10px;top:10px;background:rgba(31,35,64,.85);color:#fff;font-weight:800;font-size:14px;padding:3px 10px;border-radius:8px}
+.quadro-filme .rec{position:absolute;right:12px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff4b4b;animation:rec 1.2s infinite}
+@keyframes rec{50%{opacity:.2}}
+.quadro-filme .txt{color:#fff;padding:18px 10px 6px;display:flex;gap:16px}
+.quadro-filme .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--sol);color:var(--tinta);display:flex;align-items:center;justify-content:center;font-family:'Baloo 2';font-weight:800;font-size:24px}
+.quadro-filme h3{font-size:26px;margin-bottom:4px}
+.quadro-filme p{color:#c8cbe6;margin:0;font-size:16px}
+.palavra-gigante{font-family:'Baloo 2';font-weight:800;font-size:clamp(34px,5vw,56px);background:var(--sol);border:4px solid #fff;border-radius:16px;padding:8px 24px;transform:rotate(-5deg)}
+@media(max-width:900px){.trilho{flex-direction:column;padding:0 24px}.quadro-filme{width:100%}}
+
+/* ---------- 4. robô: céu de pixels ---------- */
+#robo{position:relative;z-index:5;background:var(--noite);color:#fff;overflow:hidden;padding:120px 0 130px}
+.ceu{position:absolute;inset:0;pointer-events:none}
+.ceu i{position:absolute;width:6px;height:6px;background:#fff;opacity:.5;animation:brilha 3s infinite}
+@keyframes brilha{50%{opacity:.08}}
+#robo .cabeca p{color:#c4c8ee}
+.perspectiva{perspective:1500px}
+.tablet{background:#14173a;border-radius:36px;padding:18px;box-shadow:0 0 0 3px #3b4185,0 40px 80px rgba(0,0,0,.45);transform-style:preserve-3d}
+.tablet iframe{width:100%;height:740px;border:0;border-radius:22px;background:#fff;display:block}
+.como-jogar{list-style:none;padding:0;margin:0 0 34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.como-jogar li{display:flex;gap:14px;align-items:center;font-size:16px;color:#e3e5fb}
+.como-jogar .bloco{flex:none;width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;box-shadow:inset -5px -5px 0 rgba(0,0,0,.2)}
+@media(max-width:960px){.como-jogar{grid-template-columns:repeat(2,minmax(0,1fr))}.tablet iframe{height:1100px}}
+@media(max-width:560px){.como-jogar{grid-template-columns:1fr}.tablet{padding:8px;border-radius:22px}}
+
+/* ---------- 5. pais: caderno ---------- */
+#pais{position:relative;z-index:5;padding:120px 0;background-color:#fff;
+  background-image:linear-gradient(90deg,transparent 64px,#ffb3d4 64px,#ffb3d4 67px,transparent 67px),repeating-linear-gradient(transparent 0 35px,#d6e6f5 35px 37px)}
+.pais{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px;align-items:center}
+.folhas{position:relative;height:560px}
+.folha{position:absolute;left:19%;top:20px;width:62%}
+.folha img{border-radius:4px;box-shadow:0 18px 40px rgba(31,35,64,.22);border:1px solid #e3e7f0}
+.folha .fita{position:absolute;top:-14px;left:50%;width:120px;height:32px;margin-left:-60px;background:rgba(255,216,77,.7);transform:rotate(-4deg);box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.cabeca .marca-texto{background:linear-gradient(transparent 58%,#ffe27a 58%,#ffe27a 92%,transparent 92%);padding:0 4px}
+.lista-pais{list-style:none;padding:0;margin:28px 0 0}
+.lista-pais li{padding-left:46px;position:relative;margin-bottom:22px}
+.lista-pais li::before{content:"✓";position:absolute;left:0;top:2px;width:30px;height:30px;border:3px solid var(--tinta);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--verde);background:#fff}
+.lista-pais b{display:block;font-family:'Baloo 2';font-size:23px}
+.lista-pais span{color:var(--suave);font-size:16px}
+@media(max-width:900px){.pais{grid-template-columns:1fr}.folhas{height:440px;max-width:480px;width:100%;margin:0 auto}#pais{background-image:repeating-linear-gradient(transparent 0 35px,#d6e6f5 35px 37px)}}
+
+/* ---------- 6. números: grades de pixels ---------- */
+#numeros{position:relative;z-index:5;padding:120px 0;background:var(--ciano);color:#fff;
+  background-image:linear-gradient(rgba(255,255,255,.12) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.12) 2px,transparent 2px);background-size:48px 48px}
+#numeros .cabeca h2{color:#fff}
+#numeros .cabeca p{color:#e2f7fc}
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.numero{background:#fff;color:var(--tinta);border:3px solid var(--tinta);border-radius:24px;padding:24px;box-shadow:8px 8px 0 var(--tinta)}
+.numero b{display:block;font-family:'Baloo 2';font-weight:800;font-size:clamp(50px,6vw,78px);line-height:1}
+.numero span{color:var(--suave);font-weight:700;font-size:16px;display:block;margin-top:6px}
+.px-grade{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:18px}
+.px-grade i{aspect-ratio:1;border-radius:3px;background:#e8edf5}
+.px-grade i.cheio{background:var(--cor)}
+.numero.zero .px-grade i{background:repeating-linear-gradient(45deg,#e8edf5 0 3px,#fff 3px 6px)}
+@media(max-width:900px){.numeros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.proximas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.proximas > *{border:3px dashed rgba(255,255,255,.7);border-radius:18px;padding:18px 20px}
+.proximas a{color:inherit;text-decoration:none;transition:transform .15s}.proximas a:hover{transform:translateY(-3px)}.proximas a em{text-decoration:underline}
+.proximas b{font-family:'Baloo 2';font-size:24px;display:block}
+.proximas span{color:#e2f7fc;font-size:15px;display:block}
+.proximas em{font-style:normal;font-weight:800;font-size:13px;background:#fff;color:var(--ciano-esc);border-radius:8px;padding:2px 8px;display:inline-block;margin-top:8px}
+@media(max-width:760px){.proximas{grid-template-columns:1fr}}
+
+/* ---------- 7. perguntas ---------- */
+#faq{position:relative;z-index:5;padding:120px 0}
+.faq-grade{display:grid;grid-template-columns:300px minmax(0,1fr);gap:50px;align-items:start}
+.faq-grade .lado{position:sticky;top:110px}
+.faq-grade .lado img{width:100%;border-radius:26px;border:3px solid var(--tinta);box-shadow:8px 8px 0 var(--tinta)}
+.faq-grade .lado .balao{margin-top:22px;background:#fff;border:3px solid var(--tinta);border-radius:18px;padding:14px 18px;font-family:'Baloo 2';font-weight:800;font-size:20px;position:relative}
+.faq-grade .lado .balao::before{content:"";position:absolute;top:-14px;left:40px;width:22px;height:22px;background:#fff;border-left:3px solid var(--tinta);border-top:3px solid var(--tinta);transform:rotate(45deg)}
+details{background:#fff;border:3px solid var(--tinta);border-radius:18px;padding:18px 22px;margin-bottom:14px;box-shadow:5px 5px 0 var(--tinta);transition:transform .15s}
+details:hover{transform:translate(-2px,-2px)}
+details[open]{background:#f0fbfe}
+summary{font-family:'Baloo 2';font-weight:800;font-size:21px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:9px;background:var(--sol);display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:10px 0 0;color:var(--suave);font-size:17px}
+@media(max-width:860px){.faq-grade{grid-template-columns:1fr}.faq-grade .lado{position:static;max-width:220px}}
+
+/* ---------- 8. chamada final (o Pixelim 3D volta aqui) ---------- */
+#espera{position:relative;z-index:3;min-height:100vh;display:flex;align-items:center;padding:120px 0;color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse at 75% 50%,#5a3fc0 0%,var(--roxo-noite) 65%,#170f3a 100%)}
+#espera::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffe27a 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:120px 120px,70px 70px;background-position:0 0,35px 50px;opacity:.5}
+#espera .wrap{position:relative}
+.cta{max-width:560px}
+.cta h2{font-size:clamp(40px,5.4vw,66px)}
+.cta > p{color:#d9d3ff;font-size:20px;margin:16px 0 26px}
+.cartao-form{background:#fff;color:var(--tinta);border-radius:24px;padding:24px;border:3px solid #fff;box-shadow:10px 10px 0 rgba(0,0,0,.25)}
+form.espera{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form.espera input,form.espera select{font:inherit;font-size:17px;padding:14px 16px;border-radius:14px;border:2px solid var(--linha);background:var(--papel);min-width:0}
+form.espera input:focus,form.espera select:focus{outline:3px solid #9fdcec;border-color:var(--ciano)}
+form.espera .btn{justify-content:center}
+.lgpd{font-size:14px;color:var(--suave);margin:14px 0 0!important}
+.ok{display:none}
+.ok h3{font-size:30px;margin-bottom:8px}
+.avatar-celular{display:none}
+@media(max-width:860px){form.espera{grid-template-columns:1fr}.avatar-celular{display:block;width:150px;margin:0 auto 20px}}
+
+footer{position:relative;z-index:5;background:var(--tinta);color:#c4c8ee;padding:70px 0 50px}
+footer .grande{font-family:'Baloo 2';font-weight:800;font-size:clamp(40px,7vw,96px);line-height:1;color:#fff;margin-bottom:40px}
+footer .grande span{color:var(--sol)}
+footer .linha{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:15px}
+footer .logo{color:#fff}
+
+section .cabeca{max-width:680px;margin-bottom:46px}
+section .cabeca h2{font-size:clamp(38px,5vw,60px)}
+section .cabeca p{color:var(--suave);font-size:20px;margin:16px 0 0}
+
+.carregando{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--papel);transition:opacity .5s}
+.carregando .px4{display:grid;grid-template-columns:repeat(2,18px);gap:6px}
+.carregando .px4 i{width:18px;height:18px;border-radius:4px;background:var(--ciano);animation:pisca 1s infinite}
+.carregando .px4 i:nth-child(2){background:var(--antena);animation-delay:.15s}.carregando .px4 i:nth-child(3){background:var(--sol);animation-delay:.3s}.carregando .px4 i:nth-child(4){background:var(--roxo);animation-delay:.45s}
+@keyframes pisca{50%{transform:scale(.6);opacity:.5}}
+
+/* ---------- vendas: aberto x fechado (site/vendas.js marca <html data-vendas>) ---------- */
+html:not([data-vendas="fechadas"]) [data-se-fechado],html[data-vendas="fechadas"] [data-se-aberto]{display:none!important}
+[data-oferta]{white-space:nowrap}
+.hero-nota{margin:22px 0 0;font-size:16px;color:var(--suave);font-weight:700}
+.hero-nota b{color:var(--tinta);font-family:'Baloo 2';font-size:19px}
+
+/* ---------- 7. planos e preços: o Pixelim inteiro ou uma parte por vez ---------- */
+#planos{position:relative;z-index:5;padding:120px 0;background-color:#fff5fb;background-image:radial-gradient(#ffc7e6 2px,transparent 2.4px);background-size:24px 24px;border-top:3px solid var(--tinta)}
+.planos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.plano{position:relative;display:flex;flex-direction:column;background:#fff;border:3px solid var(--tinta);border-radius:26px;padding:30px 30px 26px;box-shadow:8px 8px 0 var(--tinta)}
+.plano.trilha{background:var(--sol)}
+.plano h3{font-size:30px}
+.plano .para{color:var(--suave);font-size:16px;margin:4px 0 18px}
+.plano.trilha .para{color:#5a4a12}
+.plano .preco{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;font-family:'Baloo 2';font-weight:800;line-height:.9}
+.plano .preco b{font-size:clamp(58px,7vw,86px);letter-spacing:-.02em}
+.plano .preco span{font-size:18px;padding-bottom:10px}
+.plano .forma{font-weight:700;font-size:16px;margin:8px 0 18px}
+.plano.trilha .forma{color:#5a4a12}
+.evo-mini{display:flex;gap:4px;align-items:flex-end;margin:0 0 18px}
+.evo-mini img{width:58px;height:58px;object-fit:contain;background:#fff;border:2px solid var(--tinta);border-radius:12px;padding:3px}
+.evo-mini img.apagada{opacity:.28;filter:grayscale(1)}
+.evo-mini small{font-weight:800;font-size:14px;margin-left:8px;align-self:center;color:var(--suave)}
+.economia{position:absolute;top:-20px;right:22px;transform:rotate(4deg);background:var(--antena);color:#fff;font-family:'Baloo 2';font-weight:800;font-size:18px;line-height:1.1;padding:9px 14px;border:3px solid var(--tinta);border-radius:14px;box-shadow:4px 4px 0 var(--tinta);max-width:230px;text-align:center}
+.inclui{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:9px}
+.inclui li{position:relative;padding-left:32px;font-size:16.5px;line-height:1.4}
+.inclui li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:5px;background:var(--ciano);box-shadow:inset -4px -4px 0 var(--ciano-esc)}
+.plano.trilha .inclui li::before{background:#fff;box-shadow:inset -4px -4px 0 #e8c25c;border:2px solid var(--tinta);width:18px;height:18px}
+.plano .acao{margin-top:auto}
+.plano .acao .btn{width:100%;justify-content:center}
+.plano .acao small{display:block;text-align:center;font-size:14px;color:var(--suave);margin-top:12px}
+.plano.trilha .acao small{color:#5a4a12}
+.fechado-aviso{background:#fff;border:3px dashed var(--tinta);border-radius:16px;padding:12px 16px;font-weight:700;margin:0 0 26px}
+.garantias{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:54px}
+.garantias div{border-top:4px solid var(--tinta);padding-top:14px}
+.garantias b{display:block;font-family:'Baloo 2';font-size:21px;line-height:1.15;margin-bottom:6px}
+.garantias div > span{font-size:15.5px;color:var(--suave);display:block;line-height:1.5}
+.garantias a{font-weight:700}
+.dentro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:56px}
+.dentro .lista{background:#fff;border:3px solid var(--tinta);border-radius:24px;padding:26px 28px;box-shadow:6px 6px 0 var(--tinta)}
+.dentro h3{font-size:28px;margin-bottom:14px}
+.dentro dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 16px;align-items:baseline}
+.dentro dt{font-family:'Baloo 2';font-weight:800;font-size:30px;line-height:1;text-align:right;min-width:52px;color:var(--ciano-esc)}
+.dentro dd{margin:0;font-size:16px;color:var(--suave);line-height:1.45}
+.dentro dd b{color:var(--tinta)}
+.gravacao{background:var(--noite);color:#fff;border:3px solid var(--tinta);border-radius:24px;padding:26px 28px;box-shadow:6px 6px 0 var(--tinta)}
+.gravacao h3{color:#fff}
+.gravacao p{color:#c4c8ee;font-size:16px}
+.gravacao p b{color:#fff}
+.vpx{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:16px 0 18px;max-width:360px}
+.vpx i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.12)}
+.vpx i.on{background:var(--antena);box-shadow:inset -3px -3px 0 var(--antena-esc)}
+.gravacao .prof{display:flex;gap:14px;align-items:center;border-top:2px dashed rgba(255,255,255,.2);padding-top:16px;margin-top:4px}
+.gravacao .prof img{width:64px;height:64px;border-radius:16px;background:#fff;flex:none}
+.gravacao .prof span{font-size:15px;color:#c4c8ee;line-height:1.45}
+@media(max-width:960px){.planos,.dentro{grid-template-columns:1fr}.garantias{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#planos{padding:90px 0}.plano{padding:24px 20px 22px}.garantias{grid-template-columns:1fr}.economia{position:static;transform:rotate(-2deg);align-self:flex-start;margin:-6px 0 16px}.evo-mini img{width:46px;height:46px}.dentro .lista,.gravacao{padding:22px 20px}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-trilha="explorador" data-origem="landing-explorador">
+<div class="carregando" id="carregando" aria-hidden="true"><div class="px4"><i></i><i></i><i></i><i></i></div></div>
+<canvas id="cena" aria-hidden="true"></canvas>
+
+<nav class="topo" id="nav" aria-label="Principal"><div class="wrap">
+  <a class="logo" href="#"><img src="../img/avatar/1-perninhas.webp" alt="">Pixelim</a>
+  <div class="links">
+    <a href="#historia">A trilha</a><a href="#aula">Como é a aula</a><a href="#robo">Teste o robô</a><a href="#planos">Preços</a><a href="../trilhas/index.html">Outras idades</a>
+    <a class="btn pequeno" data-funil data-se-aberto href="#planos">Começar grátis</a><a class="btn pequeno" data-se-fechado href="#espera">Lista de espera</a>
+  </div>
+</div></nav>
+
+<main>
+  <!-- 1 -->
+  <header class="hero quadriculado"><div class="wrap">
+    <div class="texto">
+      <h1 id="titulo">Seu filho programa. O Pixelim cresce.</h1>
+      <p class="sub entra">Aulas curtas de programação, robótica e computação para crianças a partir de 6 anos. O Pixelim é um pixel curioso que aprende junto: a cada módulo vencido, ele ganha uma parte nova.</p>
+      <div class="acoes entra">
+        <a class="btn" data-funil data-se-aberto href="#planos">Começar agora · aula 1 grátis</a>
+        <a class="btn sol" data-se-fechado href="#espera">Entrar na lista de espera</a>
+        <a class="btn contorno" data-se-aberto href="#espera">Baixar o kit grátis</a>
+        <a class="btn contorno" data-se-fechado href="#robo">Testar o robô agora</a>
+      </div>
+      <p class="hero-nota entra" data-se-aberto>Sem cartão para começar. Trilha completa: <b data-oferta="precoTrilha">R$ 397</b> por aluno.</p>
+      <div class="rolar entra"><span class="mouse"></span>Role a página e veja ele crescer</div>
+    </div>
+  </div></header>
+
+  <!-- 2 -->
+  <section id="historia" aria-label="A evolução do Pixelim na Trilha Explorador">
+    <div class="palco" id="palco">
+      <div class="mundo m0 ativo"></div><div class="mundo m1"></div><div class="mundo m2"></div>
+      <div class="mundo m3"></div><div class="mundo m4"></div><div class="mundo m5"></div>
+      <div class="numeral" id="numeral" aria-hidden="true">0</div>
+      <div class="wrap">
+        <div class="paineis">
+          <div class="painel" data-i="0"><span class="modulo">Primeiro dia</span><h2>Começa como um cubinho</h2><p>O Pixelim acabou de nascer dentro do computador. Ele não sabe nada sobre tecnologia, e vai aprender junto com a criança.</p></div>
+          <div class="painel" data-i="1"><span class="modulo">Módulo 1</span><h2>Meu amigo computador</h2><p>Partes da máquina, mouse, teclado e os combinados de tela. Para andar pelo mundo digital, ele ganha:</p><span class="ganho"><i></i>Perninhas</span></div>
+          <div class="painel" data-i="2"><span class="modulo">Módulo 2</span><h2>Pensar como robô</h2><p>Sequência, algoritmo, padrões e caça aos bugs, tudo sem computador, com papel e brincadeira. Agora ele segura as ideias:</p><span class="ganho"><i></i>Bracinhos</span></div>
+          <div class="painel" data-i="3"><span class="modulo">Módulo 3</span><h2>Robô de chão</h2><p>A criança programa o robô com setas e repetições, no simulador. Nenhum kit para comprar. O Pixelim vira robô:</p><span class="ganho"><i></i>Rodinhas e antena</span></div>
+          <div class="painel" data-i="4"><span class="modulo">Módulo 4</span><h2>Blocos que se mexem</h2><p>Personagens, eventos e a primeira história animada com blocos coloridos. E ele se enche de cor:</p><span class="ganho"><i></i>Pixels coloridos</span></div>
+          <div class="painel" data-i="5"><span class="modulo">Módulo 5</span><h2>Meu primeiro joguinho</h2><p>O projeto final junta tudo: a criança cria e testa o próprio jogo com a família. Formatura!</p><span class="ganho"><i></i>Capa de Explorador</span></div>
+        </div>
+      </div>
+      <div class="trilho-px" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><b id="trilhoNome">Cubinho</b></div>
+    </div>
+  </section>
+
+  <div class="faixas" aria-hidden="true">
+    <div class="faixa a"><div class="corre"><span>COMPUTADOR</span><span>SEQUÊNCIA</span><span>ALGORITMO</span><span>BUG</span><span>REPETIÇÃO</span><span>PADRÃO</span><span>EVENTO</span><span>LAÇO</span><span>CONDIÇÃO</span></div></div>
+    <div class="faixa b"><div class="corre"><span>pixel por pixel</span><span>a gente chega lá</span><span>pixel por pixel</span><span>a gente chega lá</span><span>pixel por pixel</span><span>a gente chega lá</span></div></div>
+  </div>
+
+  <!-- 3 -->
+  <section id="aula">
+    <div class="dentro">
+      <div class="wrap"><div class="cabeca">
+        <h2 class="divide">Dez minutos de vídeo, depois mão na massa</h2>
+        <p>Toda aula segue o mesmo roteiro, para a criança saber o que vem a seguir e o adulto acompanhar sem preparo.</p>
+      </div></div>
+      <div class="trilho" id="trilho">
+        <article class="quadro-filme"><div class="tela" style="background:#eef9fd"><img src="../img/expressoes/curioso.webp" alt="Pixelim curioso" loading="lazy"><span class="tempo">0:00 a 1:30</span><span class="rec"></span></div>
+          <div class="txt"><span class="n">1</span><div><h3>O Pixelim precisa de ajuda</h3><p>Ele quer fazer alguma coisa e não consegue. Quem resolve é a criança.</p></div></div></article>
+        <article class="quadro-filme"><div class="tela" style="background:#2f3570"><span class="palavra-gigante">SEQUÊNCIA</span><span class="tempo">1:30 a 4:00</span></div>
+          <div class="txt"><span class="n">2</span><div><h3>Uma palavra por aula</h3><p>O professor Gabriel explica uma ideia só, com exemplos da casa e da rotina.</p></div></div></article>
+        <article class="quadro-filme"><div class="tela" style="background:#f3f4f8"><img src="../img/pdf-robo.webp" alt="Folha de atividade do robô de chão" loading="lazy" style="object-position:top"><span class="tempo">4:00 a 9:00</span></div>
+          <div class="txt"><span class="n">3</span><div><h3>Papel, tesoura e tela</h3><p>"Pausa o vídeo e tenta!" Primeiro no papel, depois no computador ou tablet.</p></div></div></article>
+        <article class="quadro-filme"><div class="tela" style="background:#ffeaf6"><img src="../img/expressoes/festa.webp" alt="Pixelim comemorando" loading="lazy"><span class="tempo">9:00 a 10:00</span></div>
+          <div class="txt"><span class="n">4</span><div><h3>Comemoração</h3><p>Aula concluída vira estrela no mapa. Módulo concluído vira uma parte nova do Pixelim.</p></div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="robo">
+    <div class="ceu" id="ceu"></div>
+    <div class="wrap" style="position:relative">
+      <div class="cabeca">
+        <h2 class="divide" style="color:#fff">Robótica sem peça nenhuma</h2>
+        <p>O robô de chão do Módulo 3 vive no navegador. Experimente uma fase: monte o caminho com as setas e aperte o botão verde.</p>
+      </div>
+      <ul class="como-jogar">
+        <li><span class="bloco" style="background:#18b8d9">⬆</span><span>anda uma casa para a frente</span></li>
+        <li><span class="bloco" style="background:#7b4fe0">↰</span><span>gira no lugar, sem andar</span></li>
+        <li><span class="bloco" style="background:#ff5fa2">🔁</span><span>repete os blocos de dentro</span></li>
+        <li><span class="bloco" style="background:#3ecf7a">▶</span><span>roda o programa e caça os bugs</span></li>
+      </ul>
+      <div class="perspectiva"><div class="tablet" id="tablet"><iframe src="../simulador/index.html?embed=1&demo=1&fases=fases-demo.json" title="Simulador do robô de chão do Pixelim" loading="lazy"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="pais"><div class="wrap pais">
+    <div class="folhas" id="folhas" aria-hidden="true">
+      <div class="folha"><img src="../img/pdf-robo.webp" alt="" loading="lazy"><span class="fita"></span></div>
+      <div class="folha"><img src="../img/pdf-atividade.webp" alt="" loading="lazy"><span class="fita"></span></div>
+      <div class="folha"><img src="../img/pdf-guia.webp" alt="" loading="lazy"><span class="fita"></span></div>
+    </div>
+    <div>
+      <div class="cabeca" style="margin-bottom:0">
+        <h2 class="divide">Você não precisa entender de tecnologia</h2>
+        <p>Cada aula traz duas folhas: a atividade da criança e um <span class="marca-texto">guia de uma página para o adulto</span>, que se lê em dois minutos.</p>
+      </div>
+      <ul class="lista-pais">
+        <li><b>O que ela aprendeu hoje</b><span>em palavras simples, sem jargão</span></li>
+        <li><b>Como ajudar sem dar a resposta</b><span>as perguntas certas para quando ela travar</span></li>
+        <li><b>Para levar à rotina</b><span>uma situação do dia a dia para usar a ideia da aula</span></li>
+      </ul>
+    </div>
+  </div></section>
+
+  <!-- 6 -->
+  <section id="numeros"><div class="wrap">
+    <div class="cabeca"><h2 class="divide">A Trilha Explorador, pixel por pixel</h2><p>Tudo o que está pronto para a primeira turma.</p></div>
+    <div class="numeros">
+      <div class="numero" style="--cor:#18b8d9"><b data-conta="40">0</b><span>aulas com atividade e guia do adulto</span><div class="px-grade" data-px="40"></div></div>
+      <div class="numero" style="--cor:#ff4fb8"><b data-conta="80">0</b><span>folhas de atividade e guias</span><div class="px-grade" data-px="80"></div></div>
+      <div class="numero" style="--cor:#7b4fe0"><b data-conta="32">0</b><span>fases do robô de chão</span><div class="px-grade" data-px="32"></div></div>
+      <div class="numero zero" style="--cor:#ffc83d"><b>0</b><span>kits de robótica para comprar</span><div class="px-grade" data-px="0" data-vazio="40"></div></div>
+    </div>
+    <div class="proximas">
+      <a href="../inventor/index.html"><b>Inventor</b><span>9 a 11 anos: Scratch, micro:bit e circuitos no simulador</span><em>conhecer a trilha →</em></a>
+      <a href="../maker/index.html"><b>Maker</b><span>12 a 14 anos: Python, Arduino, sites e aplicativos</span><em>conhecer a trilha →</em></a>
+      <a href="../dev/index.html"><b>Dev</b><span>15 anos ou mais: web, IoT, IA e portfólio</span><em>conhecer a trilha →</em></a>
+    </div>
+  </div></section>
+
+  <!-- 7. planos e preços -->
+  <section id="planos" aria-labelledby="t-planos"><div class="wrap">
+    <div class="cabeca">
+      <h2 class="divide" id="t-planos">Planos e preços</h2>
+      <p>O preço é por aluno e vale por 12 meses. Antes de pagar qualquer coisa, a aula 1 de cada módulo já fica aberta para a criança experimentar.</p>
+    </div>
+    <p class="fechado-aviso" data-se-fechado>As vendas da Trilha Explorador estão pausadas. Os preços abaixo são os da próxima abertura: entre na lista de espera e avisamos por e-mail.</p>
+    <div class="planos">
+      <article class="plano trilha">
+        <span class="economia" data-se-economia><span data-oferta="economia">R$ 88</span> a menos que os <span data-oferta="modulos">5</span> módulos avulsos</span>
+        <h3>Trilha completa</h3>
+        <p class="para">O Pixelim inteiro, do cubinho à capa de Explorador.</p>
+        <div class="evo-mini" aria-hidden="true"><img src="../img/evolucao/1-perninhas.webp" alt=""><img src="../img/evolucao/2-bracinhos.webp" alt=""><img src="../img/evolucao/3-rodinhas.webp" alt=""><img src="../img/evolucao/4-cores.webp" alt=""><img src="../img/evolucao/5-capa.webp" alt=""></div>
+        <div class="preco"><b data-oferta="precoTrilha">R$ 397</b><span>por aluno</span></div>
+        <p class="forma">Pix ou cartão em até <span data-oferta="maxParcelas">12</span>×</p>
+        <ul class="inclui">
+          <li><span data-oferta="modulos">5</span> módulos e <span data-oferta="aulas">40</span> aulas, com atividade e guia do adulto em PDF</li>
+          <li>Simulador do robô de chão com 32 fases e os jogos do Módulo 1</li>
+          <li><span data-oferta="projetos">5</span> projetos revisados pelo professor e o certificado de Explorador</li>
+          <li><span data-oferta="mesesAcesso">12</span> meses para fazer e refazer no ritmo da criança</li>
+        </ul>
+        <div class="acao">
+          <a class="btn" data-funil data-se-aberto href="#espera">Começar pela aula 1 grátis</a>
+          <a class="btn" data-se-fechado href="#espera">Avise-me quando abrir</a>
+          <small data-se-aberto>Você cria a conta, a criança experimenta e você libera a trilha depois, na plataforma.</small>
+        </div>
+      </article>
+      <article class="plano">
+        <h3>Módulo avulso</h3>
+        <p class="para">Uma parte por vez, para ir sentindo o ritmo.</p>
+        <div class="evo-mini" aria-hidden="true"><img src="../img/evolucao/1-perninhas.webp" alt=""><img class="apagada" src="../img/evolucao/2-bracinhos.webp" alt=""><img class="apagada" src="../img/evolucao/3-rodinhas.webp" alt=""><small>uma parte</small></div>
+        <div class="preco"><b data-oferta="precoModulo">R$ 97</b><span>por aluno</span></div>
+        <p class="forma">Pix ou cartão em até <span data-oferta="maxParcelas">12</span>×</p>
+        <ul class="inclui">
+          <li>As 8 aulas de um módulo, com atividade e guia do adulto</li>
+          <li>O projeto do módulo, revisado pelo professor</li>
+          <li><span data-oferta="mesesAcesso">12</span> meses de acesso</li>
+          <li>Dá para completar a trilha módulo a módulo (somando <span data-oferta="somaModulos">R$ 485</span>)</li>
+        </ul>
+        <div class="acao">
+          <a class="btn contorno" data-funil data-se-aberto href="#espera">Começar pela aula 1 grátis</a>
+          <a class="btn contorno" data-se-fechado href="#espera">Avise-me quando abrir</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="garantias">
+      <div><b><span data-oferta="garantiaDias">7</span> dias para desistir</b><span>Arrependeu-se? Devolvemos 100% do valor, sem precisar explicar o motivo (CDC, art. 49). <a data-plat="/reembolso" href="http://localhost:5241/reembolso">Política de reembolso</a></span></div>
+      <div><b>Compra por aluno</b><span>Cada compra libera um perfil. Irmãos na mesma conta precisam cada um da própria compra.</span></div>
+      <div><b>Certificado de verdade</b><span>Sai quando a criança termina as aulas e o professor aprova o projeto de cada módulo.</span></div>
+      <div><b>A conta é do adulto</b><span>A criança usa só um apelido, sem e-mail nem senha. O pagamento é por Pix, cartão ou boleto, num processador seguro: não guardamos dados do cartão.</span></div>
+    </div>
+
+    <div class="dentro">
+      <div class="lista">
+        <h3>O que já está pronto</h3>
+        <dl>
+          <dt data-oferta="aulas">40</dt><dd><b>aulas com página completa</b>: história do Pixelim, palavra do dia, passo a passo, quiz e desafio</dd>
+          <dt>80</dt><dd><b>PDFs</b>: a atividade da criança e o guia de uma página para o adulto, em toda aula</dd>
+          <dt>32</dt><dd><b>fases do robô de chão</b> no simulador, sem kit nenhum</dd>
+          <dt data-oferta="projetos">5</dt><dd><b>projetos</b>, um por módulo, com retorno do professor</dd>
+          <dt>2</dt><dd><b>jogos do Módulo 1</b> para treinar mouse e teclado brincando</dd>
+        </dl>
+      </div>
+      <div class="gravacao">
+        <h3>Vídeos em gravação</h3>
+        <p><b><span data-oferta="aulasComVideo">1</span> de <span data-oferta="aulas">40</span> aulas</b> já têm vídeo. As demais são liberadas conforme gravamos, sem custo extra para quem comprou. A página, a atividade e o guia de cada aula já estão disponíveis.</p>
+        <div class="vpx" data-video-px data-total="40" data-on="1" role="img"></div>
+        <div class="prof"><img src="../img/expressoes/feliz.webp" alt="" loading="lazy"><span>As aulas são gravadas pelo professor Gabriel com o Pixelim, e é ele quem revisa os projetos enviados.</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 8 -->
+  <section id="faq" class="quadriculado"><div class="wrap faq-grade">
+    <div class="lado">
+      <img src="../img/expressoes/pensando.webp" alt="Pixelim pensando">
+      <div class="balao">Ficou alguma dúvida? Eu também tinha muitas!</div>
+    </div>
+    <div>
+      <div class="cabeca"><h2 class="divide">Perguntas de quem está chegando</h2></div>
+      <details><summary>Meu filho ainda não sabe ler. Consegue fazer?</summary><p>Sim. Na Trilha Explorador tudo é narrado, os blocos usam ícones e cores, e as atividades usam desenhos. No começo, ajuda ter um adulto por perto.</p></details>
+      <details><summary>Precisa comprar robô ou kit?</summary><p>Não. A robótica acontece no simulador do Pixelim, no navegador. As atividades pedem papel, lápis de cor, tesoura sem ponta e cola.</p></details>
+      <details><summary>Que equipamento eu preciso?</summary><p>Computador, notebook, Chromebook ou tablet com internet. Uma impressora ajuda, mas as atividades funcionam em preto e branco e podem ser copiadas à mão.</p></details>
+      <details><summary>Como eu compro?</summary><p>Clique em "Começar agora", crie a conta do adulto e o perfil da criança. A aula 1 de cada módulo abre na hora, sem cartão. Quando quiser liberar o resto, escolha a trilha completa ou um módulo na loja da plataforma e pague com Pix, boleto ou cartão em até 12×.</p></details>
+      <details><summary>Para qual idade é?</summary><p>A Trilha Explorador é para crianças de 6 a 8 anos. Para outras idades existem as trilhas Inventor (9 a 11), Maker (12 a 14) e Dev (15 ou mais): <a href="../trilhas/index.html">ache a trilha pela idade</a>.</p></details>
+      <details><summary>Posso comprar para dois filhos?</summary><p>Pode, na mesma conta. A compra é por aluno: cada perfil precisa da própria compra, e irmãos não compartilham o acesso. A aula 1 de cada módulo é grátis para todos os perfis.</p></details>
+      <details><summary>E se não gostar?</summary><p>Você tem 7 dias corridos, contados da confirmação do pagamento, para desistir e receber 100% do valor, mesmo que a criança já tenha feito aulas. Basta pedir por e-mail; os detalhes estão na <a data-plat="/reembolso" href="http://localhost:5241/reembolso">política de reembolso</a>.</p></details>
+      <details><summary>As aulas já têm vídeo? São ao vivo?</summary><p>São gravadas: vocês assistem quando quiserem e reveem quantas vezes precisarem. Os vídeos estão em gravação e entram na plataforma aos poucos (o número atualizado está em "Planos e preços"). Cada aula já tem a página com a história, o passo a passo, o quiz, a atividade e o guia do adulto.</p></details>
+      <details><summary>Quanto tempo leva cada aula?</summary><p>O vídeo tem cerca de 10 minutos. Com a atividade de papel, de 20 a 40 minutos. Sugerimos uma ou duas aulas por semana.</p></details>
+      <details><summary>E os dados do meu filho?</summary><p>A conta é do adulto. A criança tem só um perfil com apelido, sem e-mail. Coletamos o mínimo e seguimos a LGPD e as regras de proteção de crianças na internet.</p></details>
+    </div>
+  </div></section>
+
+  <!-- 8 -->
+  <section id="espera"><div class="wrap">
+    <div class="cta">
+      <img class="avatar-celular" src="../img/avatar/5-capa.webp" alt="Pixelim com a capa de Explorador">
+      <h2 class="divide">Comece hoje com o kit grátis</h2>
+      <p data-se-aberto>Cinco atividades de papel para fazer em família, direto no seu e-mail. E, na plataforma, a aula 1 de cada módulo também é grátis.</p>
+      <p data-se-fechado>Cinco atividades de papel para fazer em família, e um aviso por e-mail quando as vendas da Trilha Explorador abrirem.</p>
+      <div class="cartao-form">
+        <div id="formBloco">
+          <form class="espera" id="formEspera">
+            <input name="nome" placeholder="Seu nome" required autocomplete="name" aria-label="Seu nome">
+            <input name="email" type="email" placeholder="Seu e-mail" required autocomplete="email" aria-label="Seu e-mail">
+            <select name="idade" required aria-label="Idade da criança">
+              <option value="">Idade da criança</option><option>até 5 anos</option><option>6–8 anos</option><option>9–11 anos</option><option>12–14 anos</option><option>15+</option>
+            </select>
+            <button class="btn sol" type="submit">Receber o kit</button>
+          </form>
+          <p class="lgpd">Usamos seu e-mail só para falar do Pixelim. Dá para sair da lista quando quiser.</p>
+        </div>
+        <div class="ok" id="ok">
+          <h3>Pronto, você está na lista!</h3>
+          <p style="color:var(--suave)">O kit tem 13 páginas. Imprima a primeira atividade e chame a criança.</p>
+          <a class="btn sol" id="kitLink" href="#">Baixar o kit grátis</a>
+          <p style="color:var(--suave);margin:16px 0 0;font-size:16px" data-se-aberto>Quer ir além do papel? <a data-funil href="#planos" style="font-weight:800">Abra a aula 1 grátis na plataforma</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <footer><div class="wrap">
+    <div class="grande">Pixel por pixel,<br><span>a gente chega lá.</span></div>
+    <div class="linha"><a class="logo" href="#"><img src="../img/avatar/1-perninhas.webp" alt="">Pixelim</a><a href="../trilhas/index.html" style="color:#fff;font-weight:700">Outras idades: conheça todas as trilhas →</a><span>Programação, robótica e computação para crianças · © 2026</span></div>
+      <p data-fornecedor hidden style="flex-basis:100%;margin:22px 0 0;font-size:13px;line-height:1.5;opacity:.85;overflow-wrap:anywhere"></p><!-- identificação do fornecedor: site/config.js -->
+  </div></footer>
+</main>
+
+<script src="../config.js"></script>
+<script src="../vendas.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+
+<script>
+/* ---------- formulário da lista de espera ---------- */
+const API_PIXELIM = window.PIXELIM.api; // endereço em site/config.js
+document.getElementById('formEspera').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch(API_PIXELIM + '/api/lista-espera', { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), origem:'landing-explorador' }) });
+    if (!r.ok) throw new Error(r.status);
+    document.getElementById('formBloco').style.display = 'none';
+    document.getElementById('ok').style.display = 'block';
+    document.getElementById('kitLink').href = API_PIXELIM + '/kit-desplugado-gratis.pdf';
+    window.dispatchEvent(new Event('pixelim-festa'));
+  } catch {
+    btn.disabled = false; btn.textContent = 'Receber o kit';
+    alert('Não foi possível salvar agora. Confira sua conexão e tente de novo.');
+  }
+});
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const REDUZIR = matchMedia('(prefers-reduced-motion: reduce)').matches;
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- rolagem suave ---------- */
+let lenis = null;
+if (!REDUZIR && window.Lenis) {
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const alvo = a.getAttribute('href'); if (alvo.length < 2) return;
+    e.preventDefault(); lenis.scrollTo(alvo, { offset: 0 });
+  }));
+}
+
+// fim da demonstração do robô: leva ao formulário do kit
+addEventListener('message', e => {
+  if (e.origin !== location.origin || e.data?.tipo !== 'pixelim-demo-fim') return;
+  if (lenis) lenis.scrollTo('#espera'); else document.getElementById('espera').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => document.querySelector('#formEspera input')?.focus({ preventScroll: true }), 1400);
+});
+
+/* ================= O PIXELIM EM VOXELS ================= */
+const canvas = document.getElementById('cena');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const cena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
+const CAM_Z = 46;
+camera.position.set(0, 2, CAM_Z);
+camera.lookAt(0, 0, 0);
+
+cena.add(new THREE.HemisphereLight(0xffffff, 0xbfe8f5, 1.35));
+const sol = new THREE.DirectionalLight(0xffffff, 2.3); sol.position.set(10, 16, 18); cena.add(sol);
+const contra = new THREE.DirectionalLight(0xff9ad8, 0.8); contra.position.set(-14, 4, -8); cena.add(contra);
+
+const raiz = new THREE.Group(); cena.add(raiz);
+const corpo = new THREE.Group(); raiz.add(corpo);
+
+const PARTES = 6;
+const progresso = new Float32Array(PARTES);
+const voxels = [], objetos = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function origemVoo(alvo, longe = 1) {
+  const d = new THREE.Vector3(rnd(-1, 1), rnd(-.6, 1), rnd(-.4, 1)).normalize();
+  return alvo.clone().add(d.multiplyScalar(rnd(12, 26) * longe));
+}
+function voxel(x, y, z, cor, parte, tam = 1) {
+  const alvo = new THREE.Vector3(x, y, z);
+  voxels.push({ alvo, de: origemVoo(alvo), atraso: Math.random(), parte, cor: new THREE.Color(cor), cor2: null, tam, giro: rnd(-3, 3) });
+}
+function objeto(malha, parte, longe = 1) {
+  const alvo = malha.position.clone();
+  objetos.push({ malha, alvo, de: origemVoo(alvo, longe), atraso: Math.random() * .6, parte, escala: malha.scale.clone(), giro: rnd(-3, 3) });
+  corpo.add(malha);
+}
+const CIANO = ['#21c2e4', '#1db6d9', '#2ccbea', '#17a9cc'];
+const ciano = () => CIANO[(Math.random() * CIANO.length) | 0];
+
+const N = 8, M = (N - 1) / 2;
+for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+  if (x > 0 && x < N - 1 && y > 0 && y < N - 1 && z > 0 && z < N - 1) continue;
+  voxel(x - M, y - M, z - M, y === 0 ? '#159fc1' : ciano(), 0);
+}
+voxel(0, 4.5, 0, '#1db6d9', 0, .8); voxel(0, 5.4, 0, '#1db6d9', 0, .8);
+for (const sx of [-1, 1]) for (const dx of [-.5, .5]) for (const dz of [-.5, .5]) for (const y of [-4.5, -5.5, -6.5])
+  voxel(sx * 2 + dx, y, dz, '#169fc2', 1);
+for (const sx of [-1, 1]) {
+  for (const [dx, y] of [[0, -.6], [.25, -1.6], [.5, -2.6]]) for (const dz of [-.5, .5]) voxel(sx * (4.75 + dx), y, dz, '#4fd8f2', 2, .9);
+  voxel(sx * 5.35, -3.55, 0, '#4fd8f2', 2, 1.05);
+}
+voxel(0, 6.3, 0, '#1db6d9', 3, .8); voxel(0, 7.2, 0, '#1db6d9', 3, .8);
+for (let i = 0; i < 10; i++) for (let j = 0; j < 11; j++) {
+  const x0 = i - 4.5, y = 3.5 - j, k = j / 10;
+  const x = x0 * (1 + k * .16), z = -4.75 - k * k * 1.6 - (x0 * x0) * .035;
+  voxel(x, y, z, j === 10 ? '#f4b740' : (i + j) % 3 === 0 ? '#8a5cf0' : '#7b4fe0', 5, .98);
+}
+const geoVoxel = new RoundedBoxGeometry(.94, .94, .94, 2, .13);
+const matVoxel = new THREE.MeshStandardMaterial({ roughness: .42, metalness: .02 });
+const inst = new THREE.InstancedMesh(geoVoxel, matVoxel, voxels.length);
+inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+voxels.forEach((v, i) => inst.setColorAt(i, v.cor));
+corpo.add(inst);
+const BRILHOS = ['#ffd84d', '#ff7ad1', '#6ff0a0', '#ffe27a', '#b79bff'];
+voxels.forEach(v => {
+  if (v.parte !== 0 || v.tam !== 1) return;
+  const frente = v.alvo.z > 3 && Math.abs(v.alvo.x) < 3.2 && v.alvo.y > -2.6 && v.alvo.y < 3.2;
+  if (!frente && Math.random() < .18) v.cor2 = new THREE.Color(BRILHOS[(Math.random() * BRILHOS.length) | 0]);
+});
+
+const preto = new THREE.MeshStandardMaterial({ color: '#15172b', roughness: .25 });
+const branco = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .2, emissive: '#ffffff', emissiveIntensity: .25 });
+const rosa = new THREE.MeshStandardMaterial({ color: '#ff8fc4', roughness: .5 });
+const olhos = [];
+for (const sx of [-1, 1]) {
+  const g = new THREE.Group(); g.position.set(sx * 1.65, .45, 4.12);
+  g.add(new THREE.Mesh(new RoundedBoxGeometry(1.95, 2.35, .45, 2, .3), preto));
+  const b1 = new THREE.Mesh(new RoundedBoxGeometry(.72, .72, .2, 2, .1), branco); b1.position.set(-.38, .48, .25); g.add(b1);
+  const b2 = new THREE.Mesh(new RoundedBoxGeometry(.36, .36, .2, 2, .05), branco); b2.position.set(.42, -.5, .25); g.add(b2);
+  olhos.push(g); objeto(g, 0, .6);
+  const sob = new THREE.Mesh(new RoundedBoxGeometry(1.5, .38, .3, 2, .12), preto);
+  sob.position.set(sx * 1.75, 2.35, 4.08); sob.rotation.z = sx * -.12; objeto(sob, 0, .6);
+  const bo = new THREE.Mesh(new RoundedBoxGeometry(1.15, .62, .2, 2, .08), rosa);
+  bo.position.set(sx * 2.85, -1.05, 4.06); objeto(bo, 0, .6);
+  const canto = new THREE.Mesh(new RoundedBoxGeometry(.34, .34, .26, 1, .06), preto);
+  canto.position.set(sx * .78, -1.25, 4.08); objeto(canto, 0, .6);
+}
+const boca = new THREE.Mesh(new RoundedBoxGeometry(1.25, .34, .26, 1, .06), preto);
+boca.position.set(0, -1.55, 4.08); objeto(boca, 0, .6);
+const ponta = new THREE.Mesh(new RoundedBoxGeometry(1.4, 1.4, 1.4, 3, .22),
+  new THREE.MeshStandardMaterial({ color: '#ff4fb8', emissive: '#ff2fa8', emissiveIntensity: .9, roughness: .3 }));
+ponta.position.set(0, 6.6, 0); objeto(ponta, 0);
+const luzAntena = new THREE.PointLight('#ff4fb8', 18, 14); ponta.add(luzAntena);
+const matRoda = new THREE.MeshStandardMaterial({ color: '#1b1d33', roughness: .5 });
+const matAro = new THREE.MeshStandardMaterial({ color: '#4fe3ff', emissive: '#18b8d9', emissiveIntensity: 1.4 });
+const rodas = [];
+for (const sx of [-1, 1]) for (const dz of [-.85, .85]) {
+  const r = new THREE.Group(); r.position.set(sx * 2, -7.65, dz);
+  const pneu = new THREE.Mesh(new THREE.CylinderGeometry(.78, .78, 1.7, 24), matRoda); pneu.rotation.z = Math.PI / 2; r.add(pneu);
+  const aro = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, 1.78, 18), matAro); aro.rotation.z = Math.PI / 2; r.add(aro);
+  rodas.push(r); objeto(r, 3);
+}
+const medalha = new THREE.Group(); medalha.position.set(0, -2.75, 4.35);
+const disco = new THREE.Mesh(new THREE.CylinderGeometry(.85, .85, .28, 28), new THREE.MeshStandardMaterial({ color: '#f4b740', metalness: .7, roughness: .25, emissive: '#7a4a00', emissiveIntensity: .25 }));
+disco.rotation.x = Math.PI / 2; medalha.add(disco);
+const estrela = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .32, 5), new THREE.MeshStandardMaterial({ color: '#fff1b8', metalness: .4, roughness: .3 }));
+estrela.rotation.x = Math.PI / 2; estrela.position.z = .05; medalha.add(estrela);
+objeto(medalha, 5, .7);
+
+const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(31,35,64,.35)'); gr.addColorStop(1, 'rgba(31,35,64,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const sombra = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+sombra.rotation.x = -Math.PI / 2; raiz.add(sombra);
+
+/* --- cubinhos flutuando ao fundo --- */
+const NP = 70;
+const geoP = new RoundedBoxGeometry(1, 1, 1, 2, .16);
+const flut = new THREE.InstancedMesh(geoP, new THREE.MeshStandardMaterial({ roughness: .5, transparent: true, opacity: .9 }), NP);
+const particulas = [];
+const CORES_P = ['#18b8d9', '#ff4fb8', '#ffc83d', '#7b4fe0', '#3ecf7a', '#9fdcec'];
+for (let i = 0; i < NP; i++) {
+  particulas.push({ x: rnd(-48, 48), y: rnd(-30, 30), z: rnd(-45, -6), s: rnd(.5, 1.5), vy: rnd(.3, 1.1), rx: rnd(0, 6), ry: rnd(0, 6), vr: rnd(-.8, .8) });
+  flut.setColorAt(i, new THREE.Color(CORES_P[i % CORES_P.length]));
+}
+cena.add(flut);
+const tmpP = new THREE.Object3D();
+const TAN_MEIO = Math.tan(THREE.MathUtils.degToRad(16));
+
+/* --- efeitos de comemoração --- */
+const faiscas = [];
+const geoFaisca = new THREE.BoxGeometry(.4, .4, .4);
+function explodir(cor, centro, n = 26) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(geoFaisca, new THREE.MeshBasicMaterial({ color: cor, transparent: true }));
+    m.position.copy(centro); corpo.add(m);
+    faiscas.push({ m, v: new THREE.Vector3(rnd(-1, 1), rnd(-.2, 1.2), rnd(-.5, 1)).multiplyScalar(rnd(8, 16)), vida: 1 });
+  }
+}
+const aneis = [];
+function anel(cor, centro) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(1, .14, 8, 48), new THREE.MeshBasicMaterial({ color: cor, transparent: true }));
+  m.position.copy(centro); m.position.z += 1; corpo.add(m); aneis.push({ m, vida: 1 });
+}
+const anima = { salto: 0, giro: 0 };
+function comemorar(p) {
+  if (REDUZIR) return;
+  explodir(COR_PARTE[p], CENTRO_PARTE[p]); anel(COR_PARTE[p], new THREE.Vector3(0, 0, 0));
+  gsap.fromTo(anima, { salto: 0 }, { salto: 1, duration: .32, ease: 'power2.out', yoyo: true, repeat: 1 });
+  gsap.fromTo(anima, { giro: 0 }, { giro: Math.PI * 2, duration: 1, ease: 'power3.inOut' });
+  gsap.fromTo(camera.position, { z: CAM_Z }, { z: CAM_Z - 3.5, duration: .22, ease: 'power2.out', yoyo: true, repeat: 1 });
+}
+const CENTRO_PARTE = [new THREE.Vector3(), new THREE.Vector3(0, -6, 1), new THREE.Vector3(0, -1.5, 1), new THREE.Vector3(0, -7.6, 1), new THREE.Vector3(0, 1, 3), new THREE.Vector3(0, -2, 2)];
+const COR_PARTE = ['#18b8d9', '#18b8d9', '#ff4fb8', '#ffc83d', '#6ff0a0', '#ffe27a'];
+const completa = new Array(PARTES).fill(false);
+addEventListener('pixelim-festa', () => { explodir('#ffc83d', new THREE.Vector3(0, 2, 2), 60); explodir('#ff4fb8', new THREE.Vector3(0, 2, 2), 40); gsap.fromTo(anima, { giro: 0 }, { giro: Math.PI * 4, duration: 1.4, ease: 'power3.inOut' }); });
+
+const easeBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const tmp = new THREE.Object3D(), corTmp = new THREE.Color();
+function tItem(parte, atraso) {
+  const t = progresso[parte];
+  if (REDUZIR) return t > .5 ? 1 : 0;
+  return clamp01((t - atraso * .45) / .55);
+}
+function atualizarPecas() {
+  for (let i = 0; i < voxels.length; i++) {
+    const v = voxels[i], t = tItem(v.parte, v.atraso);
+    const k = easeBack(t), s = t <= 0 ? 0.0001 : Math.min(1, t * 1.6) * v.tam;
+    tmp.position.lerpVectors(v.de, v.alvo, k);
+    tmp.rotation.set((1 - t) * v.giro, (1 - t) * v.giro * .7, 0);
+    tmp.scale.setScalar(s);
+    tmp.updateMatrix(); inst.setMatrixAt(i, tmp.matrix);
+    if (v.cor2) { corTmp.copy(v.cor).lerp(v.cor2, progresso[4]); inst.setColorAt(i, corTmp); }
+  }
+  inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
+  for (const o of objetos) {
+    const t = tItem(o.parte, o.atraso), k = easeBack(t);
+    o.malha.position.lerpVectors(o.de, o.alvo, k);
+    o.malha.rotation.y = (1 - t) * o.giro;
+    o.malha.scale.copy(o.escala).multiplyScalar(t <= 0 ? .0001 : Math.min(1, t * 1.6));
+  }
+  ponta.position.y = 6.6 + 1.75 * easeBack(clamp01(progresso[3]));
+  for (let p = 1; p < PARTES; p++) {
+    const feito = progresso[p] >= .98;
+    if (feito && !completa[p]) comemorar(p);
+    completa[p] = feito;
+  }
+}
+
+/* --- enquadramento --- */
+let altVis = 1, largVis = 1, retrato = false;
+function ajustar() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  altVis = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  largVis = altVis * camera.aspect;
+  retrato = camera.aspect < .9;
+}
+addEventListener('resize', ajustar); ajustar();
+
+/* --- estado controlado pela rolagem --- */
+const estado = { intro: 0, e: 0, saida: 0, volta: 0 };
+gsap.to(estado, { intro: 1, duration: REDUZIR ? 0 : 2.4, ease: 'power2.out', delay: .35 });
+gsap.to(estado, { e: 5.999, ease: 'none', scrollTrigger: { trigger: '#historia', start: 'top top', end: 'bottom bottom', scrub: REDUZIR ? true : 1 } });
+gsap.to(estado, { saida: 1, ease: 'none', scrollTrigger: { trigger: '.faixas', start: 'top 95%', end: 'bottom 40%', scrub: true } });
+gsap.to(estado, { volta: 1, ease: 'none', scrollTrigger: { trigger: '#espera', start: 'top 75%', end: 'top 15%', scrub: true } });
+const espera = document.getElementById('espera');
+
+/* --- painéis da história --- */
+const palco = document.getElementById('palco');
+const paineis = [...document.querySelectorAll('.painel')];
+const mundos = [...document.querySelectorAll('.mundo')];
+const pxs = [...document.querySelectorAll('.trilho-px span')];
+const numeral = document.getElementById('numeral');
+const NOMES = ['Cubinho', 'Com perninhas', 'Com bracinhos', 'Robozinho', 'Colorido', 'Explorador'];
+paineis.forEach(p => { const h = p.querySelector('h2'); h.innerHTML = h.textContent.split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' '); });
+let etapaAtual = -1;
+function mostrarEtapa(i) {
+  if (i === etapaAtual) return;
+  const anterior = etapaAtual; etapaAtual = i;
+  paineis.forEach((p, k) => p.classList.toggle('ativo', k === i));
+  mundos.forEach((m, k) => m.classList.toggle('ativo', k === i));
+  palco.classList.toggle('noite', i === 5);
+  pxs.forEach((p, k) => { p.classList.toggle('on', k < i); p.classList.toggle('agora', k === i); });
+  document.getElementById('trilhoNome').textContent = NOMES[i];
+  numeral.textContent = i;
+  if (REDUZIR) return;
+  const p = paineis[i], dir = i > anterior ? 1 : -1;
+  gsap.fromTo(p.querySelectorAll('.palavra-solta'), { y: 80 * dir, opacity: 0, rotate: 8 * dir }, { y: 0, opacity: 1, rotate: 0, duration: .7, stagger: .06, ease: 'back.out(2)' });
+  gsap.fromTo(p.querySelector('.modulo'), { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: 'power3.out' });
+  gsap.fromTo(p.querySelector('p'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .6, delay: .2, ease: 'power3.out' });
+  const g = p.querySelector('.ganho');
+  if (g) gsap.fromTo(g, { scale: 0, rotate: -12 }, { scale: 1, rotate: 0, duration: .6, delay: .4, ease: 'back.out(3)' });
+  gsap.fromTo(numeral, { scale: .7, opacity: 0, y: 60 }, { scale: 1, opacity: 1, y: 0, duration: .9, ease: 'power3.out' });
+}
+
+/* --- mouse --- */
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+
+let proxPiscada = 2;
+const relogio = new THREE.Clock();
+function quadro() {
+  const dt = Math.min(relogio.getDelta(), .05), t = relogio.elapsedTime;
+  const e = estado.e;
+  progresso[0] = estado.intro;
+  for (let p = 1; p < PARTES; p++) progresso[p] = clamp01((e - (p - .62)) / .5);
+  mostrarEtapa(Math.min(5, Math.floor(e + .45)));
+  atualizarPecas();
+
+  // posição: história (direita) ou chamada final (volta comemorando)
+  const naFinal = estado.volta > .01 && !retrato;
+  let xAlvo, yAlvo, esc;
+  if (naFinal) {
+    const r = espera.getBoundingClientRect();
+    xAlvo = largVis * .24; yAlvo = (.5 - (r.top + r.height * .5) / innerHeight) * altVis - 1; esc = .9;
+  } else {
+    const noHistoria = clamp01(e * 2);
+    xAlvo = retrato ? 0 : largVis * (.29 - .06 * noHistoria);
+    yAlvo = (retrato ? altVis * .17 : -.6) + estado.saida * altVis * .7;
+    esc = (retrato ? .62 : 1) * (1 - .14 * progresso[3]) * (1 - estado.saida * .25);
+  }
+  raiz.position.x += (xAlvo - raiz.position.x) * (naFinal ? .2 : .08);
+  raiz.position.y = naFinal ? raiz.position.y + (yAlvo - raiz.position.y) * .25 : yAlvo;
+  raiz.scale.setScalar(esc);
+
+  mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06;
+  const troca = e - Math.round(e);
+  const capa = clamp01((e - 4.7) * 2) * (Math.sin(t * .7) * .25 + .18);
+  corpo.rotation.y = -.42 + Math.sin(t * .55) * .14 + troca * 1.1 + mouse.sx * .35 + capa + anima.giro + (naFinal ? -.25 : 0);
+  corpo.rotation.x = .06 + mouse.sy * .12;
+  const festa = naFinal ? 1.6 : 1;
+  const pulo = REDUZIR ? 0 : Math.abs(Math.sin(t * 2.1 * festa)) * .35 * festa + anima.salto * 3.2;
+  corpo.position.y = pulo + 1.2 * progresso[1] - .3 * progresso[3];
+  rodas.forEach(r => r.rotation.x += dt * 4);
+  const pe = -4 - 3 * Math.min(1, progresso[1]) - 1.4 * progresso[3];
+  sombra.position.y = pe + corpo.position.y - pulo - .02;
+  sombra.material.opacity = Math.max(.2, 1 - pulo * .35);
+
+  proxPiscada -= dt;
+  if (proxPiscada < 0) { proxPiscada = rnd(2.5, 5); if (!REDUZIR) olhos.forEach(o => gsap.to(o.scale, { y: .1, duration: .07, yoyo: true, repeat: 1 })); }
+  luzAntena.intensity = 14 + Math.sin(t * 3) * 5;
+
+  // cubinhos do fundo: sobem devagar e fogem da rolagem
+  const deslocRolagem = scrollY * .018;
+  for (let i = 0; i < NP; i++) {
+    const p = particulas[i];
+    if (!REDUZIR) { p.y += p.vy * dt; p.rx += p.vr * dt; p.ry += p.vr * dt * .7; }
+    let y = ((p.y + deslocRolagem * (1 + (p.z + 45) / 40) + 30) % 60 + 60) % 60 - 30;
+    const px = p.x + mouse.sx * (p.z + 45) * .04;
+    // não cobre o texto: projeta na tela e encolhe o cubinho se cair na área de leitura
+    const meia = (CAM_Z - p.z) * TAN_MEIO;
+    const nx = px / (meia * camera.aspect), ny = (y - 2) / meia;
+    let livre = 1;
+    if (retrato) livre = clamp01((ny + .05) / .15);
+    else if (nx < .08) livre = clamp01((Math.abs(ny) - .72) / .12);
+    tmpP.position.set(px, y, p.z);
+    tmpP.rotation.set(p.rx, p.ry, 0); tmpP.scale.setScalar(p.s * livre + .0001);
+    tmpP.updateMatrix(); flut.setMatrixAt(i, tmpP.matrix);
+  }
+  flut.instanceMatrix.needsUpdate = true;
+
+  for (let i = faiscas.length - 1; i >= 0; i--) {
+    const f = faiscas[i]; f.vida -= dt * 1.3; f.v.y -= dt * 22;
+    f.m.position.addScaledVector(f.v, dt); f.m.material.opacity = Math.max(0, f.vida); f.m.rotation.x += dt * 5;
+    if (f.vida <= 0) { corpo.remove(f.m); f.m.material.dispose(); faiscas.splice(i, 1); }
+  }
+  for (let i = aneis.length - 1; i >= 0; i--) {
+    const a = aneis[i]; a.vida -= dt * 1.4; const s = 1 + (1 - a.vida) * 13;
+    a.m.scale.setScalar(s); a.m.material.opacity = Math.max(0, a.vida);
+    if (a.vida <= 0) { corpo.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); aneis.splice(i, 1); }
+  }
+
+  canvas.style.opacity = String(Math.max(1 - estado.saida, retrato ? 0 : estado.volta));
+  renderer.render(cena, camera);
+  requestAnimationFrame(quadro);
+}
+requestAnimationFrame(quadro);
+document.getElementById('carregando').style.opacity = 0;
+setTimeout(() => document.getElementById('carregando').remove(), 600);
+
+/* ================= ANIMAÇÕES DE ROLAGEM ================= */
+const nav = document.getElementById('nav');
+let ultimoY = 0;
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => {
+  const y = s.scroll(); nav.classList.toggle('cheio', y > 80);
+  nav.classList.toggle('escondido', y > 400 && y > ultimoY + 2); if (y < ultimoY - 2 || y < 400) nav.classList.remove('escondido');
+  ultimoY = y;
+} });
+
+// céu de pixels do robô
+const ceu = document.getElementById('ceu');
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('i');
+  s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
+  s.style.animationDelay = (Math.random() * 3) + 's';
+  if (Math.random() < .3) { s.style.background = ['#ffc83d', '#ff4fb8', '#18b8d9'][i % 3]; s.style.width = s.style.height = '8px'; }
+  ceu.appendChild(s);
+}
+
+// grades de pixels dos números
+document.querySelectorAll('.px-grade').forEach(g => {
+  const n = +g.dataset.px || +g.dataset.vazio;
+  const cols = n > 40 ? 16 : 10; g.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  g.innerHTML = '<i></i>'.repeat(n);
+});
+
+if (!REDUZIR) {
+  // abertura
+  const h1 = document.getElementById('titulo');
+  h1.innerHTML = h1.textContent.split(' ').map(p => `<span class="palavra-solta">${p}</span>`).join(' ');
+  gsap.from('#titulo .palavra-solta', { y: 90, rotate: 8, opacity: 0, duration: .9, stagger: .08, ease: 'back.out(1.8)', delay: .2 });
+  gsap.from('.hero .entra', { y: 30, opacity: 0, duration: .8, stagger: .12, delay: .75, ease: 'power3.out' });
+  gsap.to('.hero .texto', { y: -140, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 25%', scrub: true } });
+
+  // títulos das seções: palavras sobem
+  document.querySelectorAll('h2.divide').forEach(h => {
+    h.innerHTML = h.textContent.split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' ');
+    gsap.from(h.querySelectorAll('.palavra-solta'), { y: 60, opacity: 0, rotate: 5, duration: .7, stagger: .05, ease: 'back.out(1.7)', scrollTrigger: { trigger: h, start: 'top 85%' } });
+  });
+
+  // faixas de palavras: correm sem parar e aceleram com a rolagem
+  const faixas = [...document.querySelectorAll('.faixa .corre')];
+  faixas.forEach(c => c.innerHTML += c.innerHTML);
+  const loops = faixas.map((c, i) => i
+    ? gsap.fromTo(c, { xPercent: -50 }, { xPercent: 0, duration: 30, ease: 'none', repeat: -1 })
+    : gsap.fromTo(c, { xPercent: 0 }, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 }));
+  ScrollTrigger.create({ trigger: '.faixas', start: 'top bottom', end: 'bottom top', onUpdate: s => {
+    const v = Math.min(6, 1 + Math.abs(s.getVelocity()) / 400);
+    loops.forEach(l => gsap.to(l, { timeScale: v, duration: .2, overwrite: true, onComplete: () => gsap.to(l, { timeScale: 1, duration: 1 }) }));
+  } });
+
+  // aula: fita de filme presa na tela, andando para o lado
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 901px)', () => {
+    const trilho = document.getElementById('trilho');
+    const distancia = () => trilho.scrollWidth - innerWidth + 48;
+    const tl = gsap.to(trilho, { x: () => -distancia(), ease: 'none',
+      scrollTrigger: { trigger: '#aula', start: 'top top', end: () => '+=' + distancia(), scrub: 1, pin: true, invalidateOnRefresh: true } });
+    gsap.utils.toArray('.quadro-filme').forEach((q, i) => {
+      gsap.fromTo(q, { rotate: [-6, 5, -4, 6][i], y: 40 }, { rotate: [-1.5, 1.5, -1, 1.5][i], y: 0, ease: 'none',
+        scrollTrigger: { trigger: q, containerAnimation: tl, start: 'left right', end: 'center center', scrub: true } });
+    });
+  });
+  mm.add('(max-width: 900px)', () => {
+    gsap.utils.toArray('.quadro-filme').forEach(m => gsap.from(m, { y: 70, rotate: 4, opacity: 0, duration: .8, ease: 'back.out(1.5)', scrollTrigger: { trigger: m, start: 'top 85%' } }));
+  });
+
+  // tablet: endireita com a rolagem e inclina com o mouse
+  const tablet = document.getElementById('tablet');
+  gsap.fromTo(tablet, { rotateX: 34, scale: .82, y: 100 }, { rotateX: 0, scale: 1, y: 0, ease: 'none',
+    scrollTrigger: { trigger: tablet, start: 'top 95%', end: 'top 25%', scrub: true } });
+  const roboSec = document.getElementById('robo');
+  roboSec.addEventListener('pointermove', e => {
+    const r = roboSec.getBoundingClientRect();
+    gsap.to(tablet, { rotateY: ((e.clientX - r.left) / r.width - .5) * 8, duration: .6, ease: 'power2.out' });
+  });
+  roboSec.addEventListener('pointerleave', () => gsap.to(tablet, { rotateY: 0, duration: .8 }));
+  gsap.from('.como-jogar li', { x: -40, opacity: 0, stagger: .1, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: '.como-jogar', start: 'top 85%' } });
+
+  // pais: folhas abrem em leque; checklist marca um por um
+  const folhas = gsap.utils.toArray('#folhas .folha');
+  gsap.fromTo(folhas, { rotate: 0, x: 0, y: 60 }, { rotate: i => [-12, 2, 13][i], x: i => [-120, 0, 120][i], y: i => [46, 0, 30][i], ease: 'power2.out',
+    scrollTrigger: { trigger: '#folhas', start: 'top 85%', end: 'top 25%', scrub: true } });
+  gsap.from('.lista-pais li', { x: 40, opacity: 0, stagger: .15, duration: .6, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.lista-pais', start: 'top 80%' } });
+
+  // números: cartões entram e pixels se acendem
+  gsap.from('.numero', { y: 80, rotate: i => [-4, 3, -3, 4][i], opacity: 0, stagger: .1, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.numeros', start: 'top 85%' } });
+  gsap.from('.proximas > *', { y: 40, opacity: 0, stagger: .12, duration: .6, scrollTrigger: { trigger: '.proximas', start: 'top 90%' } });
+
+  // perguntas e chamada final
+  gsap.from('#faq details', { y: 40, opacity: 0, stagger: .08, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: '#faq details', start: 'top 88%' } });
+  gsap.from('.faq-grade .lado', { x: -60, rotate: -6, opacity: 0, duration: .9, ease: 'back.out(1.5)', scrollTrigger: { trigger: '#faq', start: 'top 70%' } });
+  gsap.from('.cartao-form', { y: 60, rotate: -3, opacity: 0, duration: .9, ease: 'back.out(1.6)', scrollTrigger: { trigger: '#espera', start: 'top 60%' } });
+  gsap.from('footer .grande', { y: 80, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: 'footer', start: 'top 85%' } });
+}
+
+// números contando + pixels acendendo (também sem animação, já no valor final)
+document.querySelectorAll('[data-conta]').forEach(el => {
+  const fim = +el.dataset.conta, grade = el.parentElement.querySelector('.px-grade'), quadrados = grade ? [...grade.children] : [];
+  const pinta = v => { el.textContent = Math.round(v); quadrados.forEach((q, i) => q.classList.toggle('cheio', i < Math.round(v))); };
+  if (REDUZIR) { pinta(fim); return; }
+  const obj = { v: 0 };
+  gsap.to(obj, { v: fim, duration: 1.8, ease: 'power2.out', onUpdate: () => pinta(obj.v), scrollTrigger: { trigger: el, start: 'top 88%' } });
+});
+
+addEventListener('load', () => ScrollTrigger.refresh());
+</script>
+</body>
+</html>

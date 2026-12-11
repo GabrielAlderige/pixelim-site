@@ -1,0 +1,2364 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelim Maker · Saiu dos blocos. Agora o código é de verdade.</title>
+<meta name="description" content="Trilha Maker do Pixelim, para jovens de 12 a 14 anos: Python, Arduino em C++ no simulador, site em HTML e CSS, app de celular, segurança digital, dados e inteligência artificial. Sete módulos, 56 aulas gravadas e nenhum kit para comprar.">
+<meta property="og:title" content="Pixelim Maker · 12 a 14 anos">
+<meta property="og:image" content="../img/evolucao/5-capa.webp">
+<link rel="icon" href="../img/avatar/5-capa.webp">
+<link href="../fontes/fontes.css" rel="stylesheet">
+<style>
+:root{
+  --papel:#f3f5fa; --malha:#e3e7f1; --malha-forte:#cfd6e8; --tinta:#1f2340; --suave:#565b80; --linha:#d5dbea;
+  --roxo:#7b4fe0; --roxo-esc:#5634b8; --roxo-claro:#efe9ff; --roxo-noite:#1d1640;
+  --aco:#6b7299; --aco-claro:#8a90b8; --aco-esc:#3d4266;
+  --ciano:#18b8d9; --led:#4fe3ff; --antena:#ff4fb8; --sol:#ffc83d; --sol-esc:#d39a12; --laranja:#ff8a3d; --verde:#3ecf7a; --vermelho:#ff5a5f;
+  --mono:ui-monospace,'Cascadia Code','Cascadia Mono','JetBrains Mono',Consolas,'SF Mono',Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--tinta);font-size:18px;line-height:1.6;overflow-x:hidden;background:var(--papel)}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.03;margin:0;letter-spacing:-.015em}
+p{margin:0 0 1em}
+a{color:inherit}
+img{max-width:100%;display:block}
+button,input,textarea,select{font:inherit;color:inherit}
+code,kbd,pre,.mono{font-family:var(--mono)}
+code,kbd,pre,.mono,textarea{font-variant-ligatures:none}
+:focus-visible{outline:3px solid var(--roxo);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;width:100%}
+/* malha técnica: papel milimetrado de engenharia */
+.malha{background-color:var(--papel);background-image:linear-gradient(var(--malha-forte) 1px,transparent 1px),linear-gradient(90deg,var(--malha-forte) 1px,transparent 1px),linear-gradient(var(--malha) 1px,transparent 1px),linear-gradient(90deg,var(--malha) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:-1px -1px}
+.palavra-solta{display:inline-block}
+main{overflow-x:clip}
+
+#cena{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Baloo 2';font-weight:800;font-size:20px;line-height:1;text-decoration:none;border:0;cursor:pointer;
+  padding:17px 26px;border-radius:10px;background:var(--roxo);color:#fff;box-shadow:0 6px 0 var(--roxo-esc);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--roxo-esc)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--roxo-esc)}
+.btn.sol{background:var(--sol);color:var(--tinta);box-shadow:0 6px 0 var(--sol-esc)}
+.btn.sol:hover{box-shadow:0 9px 0 var(--sol-esc)}
+.btn.contorno{background:#fff;color:var(--tinta);box-shadow:0 6px 0 var(--tinta);outline:2px solid var(--tinta);outline-offset:-2px}
+.btn.contorno .mono{font-size:15px;color:var(--roxo)}
+.btn.pequeno{font-size:16px;padding:10px 16px;border-radius:8px;box-shadow:0 4px 0 var(--roxo-esc)}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+/* nav */
+nav.topo{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .3s,border-color .3s,transform .4s;border-bottom:2px solid transparent}
+nav.topo.cheio{background:rgba(243,245,250,.97);border-color:var(--linha)}
+nav.topo.escondido{transform:translateY(-100%)}
+nav.topo .wrap{display:flex;align-items:center;gap:22px;height:70px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Baloo 2';font-weight:800;font-size:27px;color:var(--tinta)}
+.logo img{width:42px;height:42px;object-fit:contain}
+.logo small{font-family:var(--mono);font-size:12px;font-weight:700;background:var(--tinta);color:#fff;border-radius:5px;padding:2px 8px;margin-left:2px;align-self:center;letter-spacing:.04em}
+nav.topo .links{margin-left:auto;display:flex;align-items:center;gap:20px;font-weight:700;font-size:16px}
+nav.topo .links a:not(.btn){text-decoration:none;color:var(--suave)}
+nav.topo .links a:not(.btn):hover{color:var(--tinta)}
+nav.topo .links a.portal{color:var(--roxo-esc)}
+nav.topo .links a{white-space:nowrap}
+nav.topo .curto{display:none}
+@media(max-width:960px){nav.topo .links a:not(.btn):not(.portal){display:none}}
+@media(max-width:420px){nav.topo .longo{display:none}nav.topo .curto{display:inline}nav.topo .links{gap:12px;font-size:14px}nav.topo .links .btn.pequeno{font-size:14px;padding:9px 12px}.logo{font-size:23px}.logo small{display:none}}
+
+.ancora{position:relative;min-height:1px}
+
+/* ---------- 1. abertura ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 0 60px;position:relative;overflow:hidden}
+.hero .grade{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:center;width:100%}
+.hero .ancora{height:min(78vh,700px)}
+.trilha-selo{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;font-size:14px;background:var(--tinta);color:#fff;border-radius:6px;padding:6px 14px 6px 10px;margin-bottom:22px;letter-spacing:.02em}
+.trilha-selo i{width:12px;height:12px;border-radius:3px;background:var(--led);box-shadow:0 0 0 3px rgba(79,227,255,.25),0 0 10px var(--led);animation:pisca-led 1.4s infinite}
+.trilha-selo b{color:var(--sol);font-weight:700}
+@keyframes pisca-led{50%{opacity:.35}}
+.hero h1{font-size:clamp(44px,5.5vw,80px);font-weight:800}
+.hero h1 .roxo{color:var(--roxo)}
+.hero .sub{font-size:21px;color:var(--suave);margin:22px 0 30px;max-width:31em}
+.hero .acoes{display:flex;flex-wrap:wrap;gap:16px}
+/* carimbo de desenho técnico */
+.carimbo{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;margin-top:36px;border:2px solid var(--tinta);background:#fff;max-width:560px;font-family:var(--mono)}
+.carimbo div{padding:7px 12px;border-right:2px solid var(--tinta);min-width:0}
+.carimbo div:last-child{border-right:0}
+.carimbo small{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--suave);text-transform:uppercase}
+.carimbo b{font-family:'Baloo 2';font-size:24px;line-height:1.1;display:block;white-space:nowrap}
+.cotas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cotas line,.cotas path{stroke:#9aa3c4;stroke-width:1.5;fill:none}
+.cotas .seta{fill:#9aa3c4;stroke:none}
+.cotas text{font:600 12px var(--mono);fill:#7a83a8;letter-spacing:.06em}
+.cotas .mira{stroke:#b7bfd9}
+.registro{position:absolute;font:600 11px var(--mono);color:#8f97b8;letter-spacing:.1em;pointer-events:none}
+
+/* ---------- faixas ---------- */
+.faixas{position:relative;z-index:5;padding:26px 0;overflow:hidden;background:var(--papel)}
+.faixa{display:flex;white-space:nowrap;font-weight:800;line-height:1;padding:15px 0;position:relative}
+.faixa.a{background:var(--tinta);color:var(--sol);font-family:var(--mono);font-size:clamp(20px,2.6vw,32px);letter-spacing:.06em;transform:rotate(-1.6deg);margin:0 -40px}
+.faixa.a::before,.faixa.a::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(-45deg,var(--sol) 0 12px,var(--tinta) 12px 24px)}
+.faixa.a::before{top:-9px}.faixa.a::after{bottom:-9px}
+.faixa.b{background:var(--roxo);color:#fff;font-family:'Baloo 2';font-size:clamp(26px,3.4vw,42px);transform:rotate(1.2deg);margin:8px -40px 0;border-top:3px solid var(--tinta);border-bottom:3px solid var(--tinta)}
+.faixa .corre{display:flex;gap:34px;padding-right:34px;will-change:transform}
+.faixa .corre span{display:flex;align-items:center;gap:34px}
+.faixa.a .corre span::after{content:"//";opacity:.5}
+.faixa.b .corre span::after{content:"";width:14px;height:14px;border-radius:3px;background:currentColor;opacity:.8}
+
+/* ---------- 2. módulos ---------- */
+.intro-mod{padding:120px 0 60px}
+.intro-mod .cabeca{max-width:680px}
+.bom{margin-top:44px;border:2px solid var(--tinta);background:#fff;font-family:var(--mono);font-size:14.5px;max-width:880px}
+.bom .cab,.bom a{display:grid;grid-template-columns:62px minmax(0,1.2fr) minmax(0,1fr) 40px;gap:0;align-items:center}
+.bom .cab{background:var(--tinta);color:#fff;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.bom .cab span,.bom a span{padding:9px 12px;border-right:1px solid var(--linha);min-width:0}
+.bom .cab span{border-color:#3b4068}
+.bom a{text-decoration:none;border-top:1px solid var(--linha);transition:background .15s}
+.bom a:hover{background:var(--roxo-claro)}
+.bom a span:first-child{font-weight:700;color:var(--roxo)}
+.bom a span:nth-child(2){font-family:'Nunito';font-weight:800;font-size:16px}
+.bom a span:last-child,.bom .cab span:last-child{border-right:0;text-align:center}
+.bom .chk{display:inline-block;width:16px;height:16px;border:2px solid var(--tinta);border-radius:3px;vertical-align:middle;transition:background .2s}
+.bom .chk.on{background:var(--verde);box-shadow:inset 0 0 0 2px #fff}
+
+.mod{position:relative;min-height:120vh}
+.mod > .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:start}
+.mod .texto{padding:130px 0 120px;min-width:0}
+.mod .ancora{position:sticky;top:0;height:100vh}
+.mod h2{font-size:clamp(40px,5vw,64px);margin:16px 0 16px}
+.mod .desc{font-size:19px;color:var(--suave);max-width:31em}
+.palavras{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 20px}
+.palavras span{font-family:var(--mono);font-weight:700;font-size:12.5px;letter-spacing:.03em;border-radius:4px;padding:3px 9px;background:#fff;border:1.5px solid var(--tinta)}
+.projeto{font-size:16px;margin:0 0 22px;padding-left:14px;border-left:4px solid var(--roxo)}
+.projeto b{font-family:'Baloo 2';font-size:18px}
+.ganho{display:inline-block;line-height:1.45;background:#fff;border:2px solid var(--tinta);border-radius:8px;padding:7px 14px;font-family:var(--mono);font-weight:700;font-size:14.5px;box-shadow:4px 4px 0 var(--tinta);color:var(--tinta)}
+.ganho i{display:inline-block;vertical-align:-2px;margin-right:9px;width:14px;height:14px;border-radius:3px;background:var(--verde);box-shadow:0 0 8px var(--verde)}
+.ganho b{color:var(--roxo)}
+.visual{margin-top:40px}
+.painel{background:#15172b;color:#e6e8f5;border-radius:10px;border:2px solid var(--tinta);overflow:hidden;font-family:var(--mono);font-size:14px;line-height:1.6}
+.painel .aba{display:flex;align-items:center;gap:8px;background:#232641;padding:7px 12px;font-size:12.5px;color:#aab0d6;border-bottom:1px solid #2f3355}
+.painel .aba i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.painel .aba i+i{background:#febc2e}.painel .aba i+i+i{background:#28c840}
+.painel .aba span{margin-left:6px}
+.painel pre{margin:0;padding:12px 0;overflow-x:auto;font-size:13.5px;line-height:1.65}
+.painel pre .l{display:block;padding:0 14px 0 0;transition:background .15s}
+.painel pre .l::before{content:attr(data-n);display:inline-block;width:34px;padding-right:12px;text-align:right;color:#5a6090}
+.painel pre .l.at{background:rgba(123,79,224,.35)}
+.kw{color:#c792ea}.fn{color:#82aaff}.st{color:#c3e88d}.nu{color:#f78c6c}.co{color:#6b7299;font-style:italic}.ty{color:#ffcb6b}
+
+/* M1: tartaruga */
+.m1{background-color:#fff;background-image:linear-gradient(#eef1f8 1px,transparent 1px),linear-gradient(90deg,#eef1f8 1px,transparent 1px);background-size:24px 24px}
+.etq-arq{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700;font-size:14px;background:#15172b;color:#fff;border-radius:8px 8px 0 0;padding:6px 14px;border-bottom:3px solid var(--sol)}
+.etq-arq i{width:10px;height:12px;border-radius:2px;background:#3776ab;box-shadow:4px 3px 0 #ffd43b}
+.m1-vis{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:16px;align-items:stretch;max-width:600px}
+.m1-vis .painel pre{font-size:12.5px}
+.folha-m1{background:#fbfaf5;border:2px solid var(--tinta);border-radius:6px;position:relative;box-shadow:6px 6px 0 var(--tinta);aspect-ratio:1/1;overflow:hidden}
+.folha-m1 canvas{width:100%;height:100%;display:block}
+.folha-m1 .rot{position:absolute;left:8px;bottom:6px;font:700 11px var(--mono);color:#9a957f}
+
+/* M2: terminal */
+.m2{background-color:#0d0f1d;color:#e9ecff;background-image:repeating-linear-gradient(transparent 0 3px,rgba(255,255,255,.025) 3px 4px),radial-gradient(ellipse at 20% 30%,#1c2147 0%,transparent 60%)}
+.m2 .desc{color:#b9bfe6}
+.m2 .palavras span{background:transparent;color:#7dffa8;border-color:#2f8f56}
+.m2 .projeto{border-color:#7dffa8}
+.m2 .ganho{background:#0d0f1d;color:#e9ecff;border-color:#7dffa8;box-shadow:4px 4px 0 #2f8f56}
+.m2 .ganho b{color:#7dffa8}
+.etq-prompt{display:inline-flex;gap:8px;font-family:var(--mono);font-weight:700;font-size:15px;color:#7dffa8;border:1.5px solid #2f8f56;border-radius:4px;padding:3px 12px}
+.etq-prompt::after{content:"_";animation:pisca-led 1s steps(1) infinite}
+.m2-vis{display:grid;grid-template-columns:minmax(0,1fr);max-width:580px}
+.m2-vis .painel pre{font-size:12.5px;padding-bottom:58px}
+.m2-vis .painel{border-color:#2f3355}
+.term{position:relative;z-index:1;margin:-46px 0 0 70px;background:#05060d;border:2px solid #2f8f56;border-radius:10px;font-family:var(--mono);font-size:13.5px;line-height:1.65;padding:12px 14px;min-height:262px;color:#c9ffd9;box-shadow:0 0 30px rgba(125,255,168,.14),8px 8px 0 #2f8f56}
+.term .ln{display:block;white-space:pre-wrap;word-break:break-word}
+.term .cmd{color:#fff}.term .cmd::before{content:"$ ";color:#7dffa8}
+.term .inp{color:var(--sol)}
+.term .ok{color:#7dffa8;font-weight:700}
+.term .cursor{display:inline-block;width:8px;height:15px;background:#7dffa8;vertical-align:-2px;animation:pisca-led 1s steps(1) infinite}
+
+/* M3: Arduino */
+.m3{background-color:#0c3326;color:#eafff3;background-image:radial-gradient(circle,rgba(214,162,58,.6) 2.5px,#0c3326 3px,transparent 3.5px),linear-gradient(90deg,transparent 49%,rgba(214,162,58,.22) 49%,rgba(214,162,58,.22) 51%,transparent 51%),linear-gradient(transparent 49%,rgba(214,162,58,.14) 49%,rgba(214,162,58,.14) 51%,transparent 51%);background-size:120px 120px,120px 60px,240px 120px;background-position:60px 30px,0 0,0 0}
+.m3 .desc{color:#b8e6cc}
+.m3 .palavras span{background:#0a2a1f;color:#ffe08a;border-color:#d6a23a}
+.m3 .projeto{border-color:#d6a23a}
+.etq-chip{display:inline-flex;align-items:center;font-family:var(--mono);font-weight:700;font-size:14px;color:#fff;background:#15172b;border-radius:3px;padding:5px 16px;position:relative;letter-spacing:.08em}
+.etq-chip::before,.etq-chip::after{content:"";position:absolute;left:8px;right:8px;height:5px;background:repeating-linear-gradient(90deg,#c9ced9 0 4px,transparent 4px 9px)}
+.etq-chip::before{top:-5px}.etq-chip::after{bottom:-5px}
+.m3-vis{max-width:620px}
+.bancada-m3{background:rgba(5,20,14,.55);border:2px solid #2f7a58;border-radius:12px;padding:12px}
+.bancada-m3 svg{width:100%;height:auto;display:block}
+.bancada-m3 .lbl{font:700 11px var(--mono);fill:#bfe9d3}
+.bancada-m3 .lbl.esc{fill:#5c5a4c}
+.led-m3{fill:#5b2030;transition:fill .15s}
+.brilho-m3{opacity:0;transition:opacity .15s}
+.led-l{fill:#5a4a1a}
+.m3-vis.ligado .led-m3{fill:#ff3d5a}
+.m3-vis.ligado .brilho-m3{opacity:1}
+.m3-vis.ligado .led-l{fill:#ffd23d}
+.chifre{transform-box:view-box;transform-origin:435px 214px;transition:transform .55s cubic-bezier(.3,1.5,.5,1);transform:rotate(-70deg)}
+.m3-vis.ligado .chifre{transform:rotate(20deg)}
+.m3-linha{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px;margin-top:12px}
+.m3-linha .painel pre{font-size:12px}
+.serial{background:#05060d;border:2px solid #2f7a58;border-radius:10px;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:#bfe9d3;overflow:hidden;display:flex;flex-direction:column}
+.serial .aba{background:#0f2a20;color:#8fd1b0;font-size:11.5px;padding:6px 10px;letter-spacing:.06em;text-transform:uppercase}
+.serial .linhas{padding:8px 10px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px}
+.serial .linhas span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serial .linhas span:last-child{color:#fff}
+
+/* M4: site pessoal + CSS que pinta o Pixelim */
+.m4{background-color:#f6f7fb;background-image:linear-gradient(90deg,#c9d0e3 1px,transparent 1px),linear-gradient(90deg,#c9d0e3 1px,transparent 1px),linear-gradient(#eef0f6,#eef0f6);background-size:10px 8px,50px 16px,100% 16px;background-repeat:repeat-x;background-position:0 0,0 0,0 0}
+.etq-tag{display:inline-block;font-family:var(--mono);font-weight:700;font-size:15px;color:#1a73e8;background:#e8f0fe;border:1.5px dashed #1a73e8;border-radius:4px;padding:3px 12px}
+.etq-tag b{color:#b0329b;font-weight:700}
+.devtools{background:#fff;border:2px solid var(--tinta);border-radius:10px;overflow:hidden;box-shadow:7px 7px 0 var(--tinta);max-width:620px}
+.devtools .barra{display:flex;align-items:center;gap:0;background:#eef0f6;border-bottom:2px solid var(--tinta);font:700 12.5px var(--mono)}
+.devtools .barra span{padding:8px 14px;color:var(--suave);border-right:1px solid var(--linha)}
+.devtools .barra span.at{background:#fff;color:var(--tinta);box-shadow:inset 0 -3px 0 var(--roxo)}
+.devtools .barra em{margin-left:auto;padding:0 12px;font-style:normal;color:var(--roxo-esc);font-size:11.5px}
+.dv-corpo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.editor-css{position:relative;background:#15172b;min-width:0}
+.editor-css textarea{display:block;width:100%;height:100%;min-height:236px;resize:none;border:0;background:transparent;color:#e6e8f5;font:500 14px/1.7 var(--mono);padding:14px 14px 14px 16px;outline:none;tab-size:2;white-space:pre;overflow:auto}
+.editor-css textarea:focus{box-shadow:inset 0 0 0 2px var(--roxo)}
+.pre-site{--chassi:#6b7299;--visor:#14162b;--led:#4fe3ff;--detalhe:#ff4fb8;background:var(--visor);color:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:background .2s}
+.pre-site .url{font:600 11px var(--mono);color:rgba(255,255,255,.55);background:rgba(255,255,255,.08);border-radius:4px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pre-site .menu{display:flex;gap:6px}
+.pre-site .menu span{font:700 11px var(--mono);background:var(--chassi);color:#fff;border-radius:3px;padding:2px 7px}
+.pre-site .menu span:first-child{background:var(--detalhe)}
+.pre-site h4{margin:0;font-family:'Baloo 2';font-size:22px;line-height:1.05;color:var(--led)}
+.pre-site p{margin:0;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.8)}
+.pre-site .cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pre-site .cards i{height:38px;border-radius:5px;background:var(--chassi);border-bottom:4px solid var(--detalhe)}
+.dv-pe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:2px solid var(--tinta);background:#fafbfe}
+.dv-pe .rot{font:700 11.5px var(--mono);color:var(--suave);letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
+.dv-pe button{font:700 12.5px var(--mono);border:1.5px solid var(--tinta);background:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.dv-pe button:hover{background:var(--roxo-claro)}
+.dv-pe button i{width:12px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.25)}
+.css-status{font:600 13px var(--mono);margin-top:12px;color:var(--suave);min-height:1.6em}
+.css-status.erro{color:#c0353a}
+.css-status.ok b{color:var(--roxo-esc)}
+.caixa-modelo{display:flex;gap:10px;align-items:center;margin-top:18px;font:600 12px var(--mono);color:var(--suave);flex-wrap:wrap}
+.caixa-modelo .bm{background:#f9cc9d;border:1.5px dashed #c77b30;padding:7px;border-radius:2px}
+.caixa-modelo .bm>div{background:#ffeeb3;border:1.5px solid #caa24a;padding:7px}
+.caixa-modelo .bm>div>div{background:#c3d08b;padding:7px}
+.caixa-modelo .bm>div>div>div{background:#8cb6c0;width:66px;height:22px;display:grid;place-items:center;color:#123;font-size:10.5px}
+
+/* M5: app */
+.m5{background-color:#f4f0ff;background-image:radial-gradient(circle at 12px 12px,#e2d8ff 4px,transparent 4.5px);background-size:44px 44px}
+.etq-app{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;background:#fff;border:2px solid var(--tinta);border-radius:22px;padding:3px 14px 3px 4px}
+.etq-app i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#ffb000,#ff7a00);position:relative}
+.etq-app i::after{content:"";position:absolute;inset:7px 9px;border:2px solid #fff;border-radius:2px}
+.m5-vis{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;max-width:600px}
+.fone{width:220px;background:#15172b;border-radius:34px;padding:12px;box-shadow:8px 8px 0 rgba(31,35,64,.25);position:relative}
+.fone::before{content:"";position:absolute;top:18px;left:50%;width:56px;height:7px;margin-left:-28px;background:#000;border-radius:4px;z-index:2}
+.fone .tela{background:#fff;border-radius:24px;overflow:hidden;height:400px;display:flex;flex-direction:column}
+.fone .top{background:var(--roxo);color:#fff;padding:32px 14px 12px;font-family:'Baloo 2';font-weight:800;font-size:19px;line-height:1.1}
+.fone .top small{display:block;font-family:'Nunito';font-weight:700;font-size:11.5px;opacity:.8}
+.fone .saldo{padding:16px 14px 6px;font-family:'Baloo 2';font-weight:800;font-size:38px;line-height:1;color:var(--tinta);font-variant-numeric:tabular-nums}
+.fone .saldo small{display:block;font-family:'Nunito';font-size:11.5px;font-weight:700;color:var(--suave);margin-bottom:3px}
+.fone .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px}
+.fone .bts button{border:0;border-radius:12px;padding:10px 6px;font-weight:800;font-size:13.5px;cursor:pointer;color:#fff;background:var(--verde);box-shadow:0 3px 0 #23955a}
+.fone .bts button+button{background:var(--vermelho);box-shadow:0 3px 0 #c0353a}
+.fone .bts button:active{transform:translateY(2px);box-shadow:none}
+.fone ul{list-style:none;margin:6px 0 0;padding:0 14px;font-size:12.5px;flex:1;overflow:hidden}
+.fone li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eceef5}
+.fone li b.mais{color:#1f9a55}.fone li b.menos{color:#c0353a}
+.fone .db{font:600 10.5px var(--mono);color:var(--suave);padding:8px 14px;background:#f4f5fa;border-top:1px solid #eceef5}
+.blocos-ai{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:700;color:#fff;min-width:0}
+.blocos-ai .b{padding:7px 12px;border-radius:7px;align-self:flex-start;border:1.5px solid rgba(0,0,0,.18);line-height:1.3;max-width:100%}
+.blocos-ai .ev{background:#c88b14;border-radius:14px 7px 7px 7px}
+.blocos-ai .set{background:#d0551f;margin-left:18px}
+.blocos-ai .db{background:#5b6abf;margin-left:18px}
+.blocos-ai .txt{background:#3b8b3e;margin-left:18px}
+.blocos-ai code{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.92);color:var(--tinta);border-radius:4px;padding:0 5px}
+.blocos-ai .dica{color:var(--suave);font-weight:700;font-size:13px;margin-top:6px}
+
+/* M6: internet por dentro */
+.m6{background-color:#0b1230;color:#e8ecff;background-image:radial-gradient(rgba(120,150,255,.22) 1.2px,transparent 1.6px);background-size:22px 22px}
+.m6 .desc{color:#b8c3ee}
+.m6 .palavras span{background:transparent;color:#ffd0a8;border-color:#ff8a3d}
+.m6 .projeto{border-color:var(--laranja)}
+.m6 .ganho{background:#0b1230;color:#fff;border-color:var(--laranja);box-shadow:4px 4px 0 #b4501a}
+.m6 .ganho b{color:#ffb27a}
+.etq-cadeado{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;font-size:14px;color:#fff;background:#b4501a;border-radius:4px;padding:4px 12px}
+.etq-cadeado i{width:12px;height:10px;background:var(--sol);border-radius:2px;position:relative;margin-top:5px}
+.etq-cadeado i::before{content:"";position:absolute;left:2px;top:-7px;width:4px;height:6px;border:2px solid var(--sol);border-bottom:0;border-radius:5px 5px 0 0}
+.rede{background:rgba(255,255,255,.03);border:1.5px solid #2c3a78;border-radius:12px;padding:10px;max-width:620px}
+.rede svg{width:100%;height:auto;display:block}
+.rede .no rect{fill:#141d48;stroke:#5d74d6;stroke-width:2}
+.rede .no text,.rede .tx{font:700 13px var(--mono);fill:#dfe6ff}
+.rede .fio{stroke:#33438a;stroke-width:3;fill:none;stroke-dasharray:2 7;stroke-linecap:round}
+.rede .ruim rect{stroke:#ff5a5f}
+.rede .fw rect{fill:#b4501a;stroke:var(--sol)}
+.cesar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;margin-top:14px;max-width:620px;background:#141d48;border:1.5px solid #2c3a78;border-radius:12px;padding:14px}
+.cesar label{font:700 12px var(--mono);color:#9fb0ee;letter-spacing:.06em;text-transform:uppercase}
+.cesar input[type=text]{width:100%;background:#0b1230;border:1.5px solid #3a4c9c;border-radius:6px;padding:8px 10px;color:#fff;font:600 15px var(--mono);text-transform:uppercase;min-width:0}
+.cesar .chave{display:flex;align-items:center;gap:8px}
+.cesar input[type=range]{width:110px;accent-color:var(--laranja)}
+.cesar output{font:700 16px var(--mono);color:var(--sol);min-width:22px}
+.cesar .saida{grid-column:1/-1;font:700 17px var(--mono);letter-spacing:.06em;color:#7dffa8;background:#05081a;border-radius:6px;padding:8px 12px;word-break:break-all;min-height:1.6em}
+.cesar .saida small{display:block;font-size:11px;letter-spacing:.06em;color:#7f8cc4;font-weight:600}
+
+/* M7: dados e IA */
+.m7{background-color:#fbf8ef;background-image:radial-gradient(#e6dfc7 1.3px,transparent 1.7px);background-size:16px 16px}
+.etq-dado{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700;font-size:14px;background:#fff;border:2px solid var(--tinta);border-radius:4px;padding:3px 12px}
+.etq-dado span{color:var(--roxo)}
+.ia-vis{background:#fff;border:2px solid var(--tinta);border-radius:10px;box-shadow:7px 7px 0 var(--tinta);max-width:600px;overflow:hidden}
+.ia-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:2px solid var(--tinta);background:#fffdf6}
+.ia-topo .rot{font:700 11.5px var(--mono);color:var(--suave);letter-spacing:.06em;text-transform:uppercase}
+.ia-topo button{font:700 13px var(--mono);border:1.5px solid var(--tinta);border-radius:5px;padding:4px 10px;background:#fff;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.ia-topo button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.ia-topo button i{width:11px;height:11px;border-radius:50%}
+.ia-topo .treinar{margin-left:auto;background:var(--sol)}
+.ia-vis canvas{display:block;width:100%;height:auto;aspect-ratio:520/300;cursor:crosshair;touch-action:manipulation}
+.ia-pe{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-top:2px solid var(--tinta);font:600 12.5px var(--mono);color:var(--suave)}
+.ia-pe b{color:var(--tinta)}
+.bits{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px;font:700 14px var(--mono)}
+.bits .letra{font-family:'Baloo 2';font-size:30px;line-height:1;width:40px;height:40px;display:grid;place-items:center;background:var(--tinta);color:#fff;border-radius:6px}
+.bits .byte{display:flex;gap:4px}
+.bits .byte i{width:26px;height:30px;display:grid;place-items:center;border:1.5px solid var(--tinta);border-radius:4px;font-style:normal;background:#fff;transition:background .2s,color .2s}
+.bits .byte i.on{background:var(--roxo);color:#fff}
+.bits small{color:var(--suave);font-weight:600}
+.selo-obj{display:inline-flex;gap:8px;align-items:center;margin-top:14px;font:700 13px var(--mono);background:#fff3c4;border:1.5px solid #c99a12;border-radius:5px;padding:4px 10px}
+
+/* placar fixo dos upgrades (só no computador) */
+.hud{position:fixed;right:24px;bottom:22px;z-index:20;display:flex;align-items:center;gap:6px;background:#15172b;color:#e6e8f5;border:2px solid var(--tinta);border-radius:8px;padding:8px 12px;box-shadow:4px 4px 0 rgba(31,35,64,.35);font-family:var(--mono);font-weight:700;font-size:13px;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s;pointer-events:none}
+.hud.ver{opacity:1;transform:none}
+.hud .rot{color:#8a90b8;margin-right:4px}
+.hud .slot{width:16px;height:16px;border-radius:3px;background:#262a48;border:1.5px solid #3d4266;transition:background .3s,border-color .3s,box-shadow .3s}
+.hud .slot.on{background:var(--led);border-color:var(--led);box-shadow:0 0 8px var(--led)}
+.hud b{margin-left:8px;min-width:200px;color:#fff;font-weight:700}
+@media(max-width:900px){.hud{display:none}}
+
+/* ---------- 3. laboratório ---------- */
+#lab{position:relative;background:#1a1d33;color:#fff;overflow:hidden;padding:110px 0 120px}
+/* placa perfurada de oficina (pegboard) */
+#lab::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#0e1022 3.2px,transparent 3.8px);background-size:34px 34px;opacity:.9}
+#lab > .wrap{position:relative}
+#lab .cabeca{max-width:760px}
+#lab .cabeca p{color:#c4c8ee}
+.lab-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr) minmax(0,.72fr);gap:24px;align-items:start}
+#lab .ancora{height:560px}
+.ide{background:#101226;border:2px solid #3d4266;border-radius:12px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.35);min-width:0}
+.ide .aba{display:flex;align-items:center;gap:10px;background:#1c1f3a;border-bottom:1px solid #2f3355;padding:8px 12px;font:700 12.5px var(--mono);color:#aab0d6}
+.ide .aba .nome{color:#fff;border-bottom:2px solid var(--sol);padding-bottom:2px}
+.ide .aba kbd{margin-left:auto;font-size:11px;color:#7f86b8;border:1px solid #3d4266;border-radius:4px;padding:1px 6px}
+.codigo{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);height:330px;background:#101226}
+.codigo .num{overflow:hidden;font:500 14px/24px var(--mono);color:#525a8a;text-align:right;padding:14px 10px 14px 0;border-right:1px solid #232744;user-select:none}
+.codigo .num div{will-change:transform;white-space:pre}
+.codigo .marca{position:absolute;left:0;right:0;top:0;height:24px;background:rgba(123,79,224,.32);border-left:3px solid var(--sol);pointer-events:none;opacity:0;transition:opacity .2s}
+.codigo .marca.erro{background:rgba(255,90,95,.25);border-left-color:var(--vermelho)}
+.codigo textarea{position:relative;z-index:1;display:block;width:100%;height:100%;resize:none;border:0;outline:none;background:transparent;color:#eef0ff;font:500 14px/24px var(--mono);padding:14px 12px;tab-size:4;white-space:pre;overflow:auto;caret-color:var(--sol)}
+.codigo textarea:focus{box-shadow:inset 0 0 0 2px rgba(123,79,224,.7)}
+.ide .ferramentas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid #2f3355;background:#15182f}
+.bt-rodar{display:inline-flex;align-items:center;gap:8px;font-family:'Baloo 2';font-weight:800;font-size:18px;line-height:1;padding:10px 16px;border-radius:8px;border:0;cursor:pointer;background:var(--verde);color:#0b2a17;box-shadow:0 4px 0 #23955a}
+.bt-rodar:active{transform:translateY(3px);box-shadow:0 1px 0 #23955a}
+.bt-rodar::before{content:"";width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.bt-lab{font:700 13px var(--mono);border:1.5px solid #3d4266;background:#1c1f3a;color:#e6e8f5;border-radius:6px;padding:7px 10px;cursor:pointer}
+.bt-lab:hover{border-color:#fff}
+.bt-lab[aria-pressed=true]{background:var(--sol);color:var(--tinta);border-color:var(--sol)}
+.console{font:500 13px/1.55 var(--mono);background:#0a0b18;border-top:1px solid #2f3355;padding:10px 12px;min-height:66px;color:#aab0d6}
+.console .ok{color:#7dffa8}.console .erro{color:#ff8f92}.console .dica{color:#ffe08a}.console .sai{color:#fff}
+.exemplos{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}
+.exemplos span{font:700 11.5px var(--mono);color:#8a90b8;letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.exemplos button{font:700 13px var(--mono);border:1.5px dashed #5b6191;background:transparent;color:#dfe3ff;border-radius:6px;padding:5px 10px;cursor:pointer}
+.exemplos button:hover{border-style:solid;border-color:var(--sol);color:#fff}
+.bancada-lab{min-width:0}
+.folha{position:relative;background:#fbfaf5;border-radius:4px;aspect-ratio:1/1;box-shadow:0 22px 50px rgba(0,0,0,.4);transform:rotate(1deg)}
+.folha canvas{width:100%;height:100%;display:block;border-radius:4px}
+.folha .fita{position:absolute;width:90px;height:26px;background:rgba(255,214,120,.78);top:-12px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.folha .fita.e{left:-18px;transform:rotate(-32deg)}.folha .fita.d{right:-18px;transform:rotate(32deg)}
+.tartaruga{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;will-change:transform}
+.tartaruga svg{width:100%;height:100%;display:block}
+.cola{margin-top:22px;background:rgba(255,255,255,.04);border:1.5px dashed #3d4266;border-radius:10px;padding:10px 12px}
+.cola .rot{font:700 11.5px var(--mono);color:#8a90b8;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.cola .cmds{display:flex;flex-wrap:wrap;gap:6px}
+.cola button{font:600 12.5px var(--mono);border:0;border-radius:4px;padding:3px 8px;cursor:pointer;background:#262a48;color:#dfe3ff}
+.cola button:hover{background:var(--roxo)}
+.cola p{font-size:13.5px;color:#9aa0d8;margin:8px 0 0}
+.dica-lab{font-size:15px;color:#c4c8ee;margin-top:26px;max-width:760px}
+
+/* ---------- 4. pais ---------- */
+#pais{position:relative;z-index:5;padding:120px 0;background:#fff;border-top:3px solid var(--tinta)}
+.pais-grade{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.pais-grade .lado{position:sticky;top:110px}
+.selo-lgpd{display:inline-flex;gap:14px;align-items:center;margin-top:26px;background:var(--roxo-claro);border:2px solid var(--tinta);border-radius:12px;padding:14px 18px;box-shadow:5px 5px 0 var(--tinta)}
+.selo-lgpd img{width:72px}
+.selo-lgpd b{font-family:'Baloo 2';font-size:20px;display:block;line-height:1.1}
+.selo-lgpd span{font-size:14px;color:var(--suave)}
+.fichas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 18px}
+.fichas div{border:2px solid var(--tinta);border-radius:10px;padding:18px 18px 16px;background:#fff;box-shadow:5px 5px 0 var(--tinta);position:relative}
+.fichas div::before{content:attr(data-n);position:absolute;top:-12px;left:16px;font:700 11.5px var(--mono);background:var(--c,var(--roxo));color:#fff;border-radius:4px;padding:2px 8px;letter-spacing:.06em}
+.fichas b{display:block;font-family:'Baloo 2';font-size:21px;line-height:1.15;margin:4px 0 6px}
+.fichas span{font-size:15.5px;color:var(--suave);display:block;line-height:1.5}
+@media(max-width:900px){.pais-grade{grid-template-columns:1fr}.pais-grade .lado{position:static}.fichas{grid-template-columns:1fr}}
+
+/* ---------- 5. ferramentas ---------- */
+#ferramentas{position:relative;z-index:5;padding:120px 0;background:var(--roxo-noite);color:#fff;border-top:3px solid var(--tinta);border-bottom:3px solid var(--tinta);
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:32px 32px}
+#ferramentas .cabeca p{color:#cfc5f5}
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:56px}
+.numero{background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:10px;padding:20px 22px;box-shadow:6px 6px 0 var(--roxo)}
+.numero small{display:block;font:700 11px var(--mono);letter-spacing:.1em;color:var(--suave);text-transform:uppercase;margin-bottom:4px}
+.numero b{display:block;font-family:'Baloo 2';font-weight:800;font-size:clamp(44px,5.2vw,68px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.numero span{color:var(--suave);font-weight:700;font-size:15px}
+.caixas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.caixa{background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:10px;box-shadow:6px 6px 0 var(--roxo);overflow:hidden}
+.caixa h3{font-size:23px;padding:12px 20px;background:var(--sol);border-bottom:2px solid var(--tinta);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.caixa h3 small{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#6b5410}
+.caixa ul{list-style:none;margin:0;padding:6px 20px 12px}
+.caixa li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1.5px dashed var(--linha);align-items:center}
+.caixa li:last-child{border-bottom:0}
+.caixa li b{font-family:'Baloo 2';font-size:19px;line-height:1.15}
+.caixa li small{grid-column:1;color:var(--suave);font-size:14.5px;line-height:1.4}
+.caixa .tag{grid-row:1/span 2;grid-column:2;font:700 11.5px var(--mono);border-radius:4px;padding:3px 8px;border:1.5px solid var(--tinta);white-space:nowrap;letter-spacing:.02em}
+.tag.nao{background:#d8f6e4}.tag.sim{background:#fff1c9}.tag.obr{background:#ffe0ef}.tag.opc{background:#e9ebf7}.tag.res{background:#ffe7d1}
+@media(max-width:900px){.numeros{grid-template-columns:repeat(2,minmax(0,1fr))}.caixas{grid-template-columns:1fr}}
+
+/* ---------- 6. perguntas ---------- */
+#faq{position:relative;z-index:5;padding:120px 0}
+.faq-grade{display:grid;grid-template-columns:300px minmax(0,1fr);gap:50px;align-items:start}
+.faq-grade .lado{position:sticky;top:110px}
+.faq-grade .lado img{width:100%;border-radius:14px;border:2px solid var(--tinta);box-shadow:7px 7px 0 var(--tinta);background:#fff}
+.faq-grade .lado .balao{margin-top:22px;background:#15172b;color:#e6e8f5;border-radius:10px;padding:14px 18px;font-family:var(--mono);font-weight:700;font-size:15px;line-height:1.5;position:relative}
+.faq-grade .lado .balao::before{content:"";position:absolute;top:-10px;left:40px;width:20px;height:20px;background:#15172b;transform:rotate(45deg)}
+.faq-grade .lado .balao b{color:#7dffa8}
+details{background:#fff;border:2px solid var(--tinta);border-radius:10px;padding:18px 22px;margin-bottom:14px;box-shadow:4px 4px 0 var(--tinta);transition:transform .15s}
+details:hover{transform:translate(-2px,-2px)}
+details[open]{background:#f6f2ff}
+summary{font-family:'Baloo 2';font-weight:800;font-size:21px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:6px;background:var(--roxo);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:20px;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:10px 0 0;color:var(--suave);font-size:17px}
+@media(max-width:860px){.faq-grade{grid-template-columns:1fr}.faq-grade .lado{position:static;max-width:240px}}
+
+/* ---------- 7. lista de espera ---------- */
+#espera{position:relative;z-index:3;min-height:100vh;display:flex;align-items:center;padding:120px 0;color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse at 75% 50%,#5b3cc4 0%,#2b1d6b 55%,#140e36 100%)}
+#espera::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse at 70% 50%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 70% 50%,#000 30%,transparent 75%)}
+#espera > .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:center}
+#espera .ancora{height:560px}
+.cta h2{font-size:clamp(40px,5.2vw,64px)}
+.cta > p{color:#ddd3ff;font-size:20px;margin:16px 0 26px}
+.cartao-form{background:#fff;color:var(--tinta);border-radius:12px;padding:24px;border:2px solid #fff;box-shadow:8px 8px 0 rgba(0,0,0,.3)}
+.cartao-form .rot{font:700 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-bottom:10px}
+form.espera{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form.espera input,form.espera select{font:inherit;font-size:17px;padding:14px 16px;border-radius:8px;border:2px solid var(--linha);background:var(--papel);min-width:0;color:var(--tinta)}
+form.espera input:focus,form.espera select:focus{outline:3px solid #cdbcff;border-color:var(--roxo)}
+form.espera .btn{justify-content:center}
+.lgpd{font-size:14px;color:var(--suave);margin:14px 0 0!important}
+#ok{display:none}
+#ok h3{font-size:30px;margin-bottom:8px}
+
+footer{position:relative;z-index:5;background:var(--tinta);color:#c4c8ee;padding:70px 0 50px}
+footer .grande{font-family:'Baloo 2';font-weight:800;font-size:clamp(40px,7vw,96px);line-height:1;color:#fff;margin-bottom:40px}
+footer .grande span{color:var(--led)}
+footer .linha{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:15px}
+footer .logo{color:#fff}
+footer .linha a.volta{color:#fff;font-weight:700}
+footer .mono{font-size:13px}
+
+section .cabeca{max-width:680px;margin-bottom:40px}
+#faq .cabeca{margin-bottom:26px}
+section .cabeca h2{font-size:clamp(38px,5vw,60px)}
+section .cabeca p{color:var(--suave);font-size:20px;margin:16px 0 0}
+.sobre{font:700 12.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--roxo);display:block;margin-bottom:12px}
+
+.carregando{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--papel);transition:opacity .5s}
+.carregando .px4{display:grid;grid-template-columns:repeat(2,16px);gap:6px}
+.carregando .px4 i{width:16px;height:16px;border-radius:3px;background:var(--roxo);animation:pisca 1s infinite}
+.carregando .px4 i:nth-child(2){background:var(--led);animation-delay:.15s}.carregando .px4 i:nth-child(3){background:var(--sol);animation-delay:.3s}.carregando .px4 i:nth-child(4){background:var(--antena);animation-delay:.45s}
+@keyframes pisca{50%{transform:scale(.6);opacity:.5}}
+
+/* ---------- telas médias ---------- */
+@media(max-width:1180px) and (min-width:901px){
+  .lab-grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #lab .ancora{grid-column:1/-1;height:420px}
+  .m2-vis,.m3-linha{grid-template-columns:minmax(0,1fr)}
+  .m1-vis{grid-template-columns:minmax(0,1fr)}
+  .folha-m1{max-width:360px}
+}
+/* ---------- celular ---------- */
+@media(max-width:900px){
+  body{font-size:17px}
+  .hero{padding:84px 0 50px;min-height:0}
+  .hero .grade,.mod > .wrap,#espera > .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .hero .ancora{height:44vh;max-height:360px;order:-1}
+  .hero .sub{font-size:18px}
+  .carimbo{grid-template-columns:1fr 1fr}
+  .carimbo div:nth-child(2){border-right:0}
+  .carimbo div:nth-child(-n+2){border-bottom:2px solid var(--tinta)}
+  .mod{min-height:0}
+  .mod .ancora{position:relative;height:44vh;max-height:340px;order:-1;margin-top:70px}
+  .mod .texto{padding:10px 0 80px}
+  .lab-grade{grid-template-columns:minmax(0,1fr)}
+  #lab .ancora{height:300px}
+  #lab{padding:80px 0 90px}
+  #espera .ancora{height:280px;order:-1}
+  #espera{padding:70px 0 90px}
+  .m1-vis,.m2-vis,.m3-linha,.dv-corpo{grid-template-columns:minmax(0,1fr)}
+  .folha-m1{max-width:340px;width:100%}
+  .m5-vis{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .blocos-ai{justify-self:stretch}
+  .bom .cab,.bom a{grid-template-columns:46px minmax(0,1fr) 34px}
+  .bom .cab span:nth-child(3){display:none}
+  .bom a span:first-child{grid-row:1/span 2}
+  .bom a span:nth-child(2){padding-bottom:0;border-right:0}
+  .bom a span:nth-child(3){grid-column:2;grid-row:2;padding-top:0;font-size:12.5px;color:var(--suave);border-right:0}
+  .bom a span:last-child{grid-column:3;grid-row:1/span 2;border-left:1px solid var(--linha);align-self:stretch;display:grid;place-items:center}
+  .hero .ancora{margin-bottom:26px}
+  .ide .aba kbd,.ide .aba > span:nth-child(2){display:none}
+  .numero b{font-size:42px}
+  .codigo{height:300px}
+  form.espera{grid-template-columns:1fr}
+  .term{min-height:250px;margin:-30px 0 0 24px}
+}
+@media(max-width:480px){
+  .cesar{grid-template-columns:minmax(0,1fr)}
+  .fone{width:210px}
+  .devtools .barra span:nth-child(3){display:none}
+}
+/* ---------- vendas: aberto x fechado (site/vendas.js marca <html data-vendas>) ---------- */
+html:not([data-vendas="fechadas"]) [data-se-fechado],html[data-vendas="fechadas"] [data-se-aberto]{display:none!important}
+[data-oferta]{white-space:nowrap}
+.hero-nota{margin:18px 0 0;font-size:16px;color:var(--suave);font-weight:700}
+.hero-nota b{color:var(--roxo-esc);font-family:'Baloo 2';font-size:19px}
+
+/* ---------- 6. planos e preços: ordem de serviço com orçamento ---------- */
+#planos{position:relative;z-index:5;padding:120px 0;background:#fff;border-top:3px solid var(--tinta)}
+.planos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.plano{position:relative;display:flex;flex-direction:column;background:#fff;border:2px solid var(--tinta);border-radius:10px;box-shadow:6px 6px 0 var(--aco);overflow:hidden}
+.plano.trilha{box-shadow:8px 8px 0 var(--roxo)}
+.os-cab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 18px;background:var(--papel);border-bottom:2px solid var(--tinta);font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--suave)}
+.plano.trilha .os-cab{background:var(--tinta);color:#fff}
+.plano.trilha .os-cab span:last-child{color:var(--led)}
+.os-corpo{padding:24px 26px 24px;display:flex;flex-direction:column;flex:1}
+.plano h3{font-size:30px}
+.plano .para{color:var(--suave);font-size:16px;margin:4px 0 18px}
+.orc{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:0 0 6px}
+.orc td{padding:9px 0;border-bottom:1.5px dashed var(--linha)}
+.orc td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.orc tr[data-se-economia] td{color:#2f8f56}
+.orc tr.total td{border-bottom:0;border-top:2px solid var(--tinta);padding-top:12px;font-family:'Baloo 2';font-weight:800;font-size:18px;vertical-align:bottom}
+.orc tr.total td:last-child{font-size:clamp(52px,6vw,74px);line-height:.9;letter-spacing:-.02em;color:var(--roxo)}
+.orc tr[hidden]{display:none}
+.plano .preco{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;font-family:'Baloo 2';font-weight:800;line-height:.9}
+.plano .preco b{font-size:clamp(52px,6vw,74px);letter-spacing:-.02em}
+.plano .preco span{font-size:18px;padding-bottom:8px}
+.plano .forma{font:700 13px var(--mono);margin:10px 0 18px;color:var(--suave)}
+.inclui{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:9px}
+.inclui li{position:relative;padding-left:28px;font-size:16.5px;line-height:1.4}
+.inclui li::before{content:"[✓]";position:absolute;left:0;top:1px;font:700 12px var(--mono);color:var(--roxo)}
+.plano .acao{margin-top:auto}
+.plano .acao .btn{width:100%}
+.plano .acao small{display:block;text-align:center;font-size:14px;color:var(--suave);margin-top:12px}
+.fechado-aviso{background:#fff;border:2px dashed var(--tinta);border-radius:8px;padding:12px 16px;font-weight:700;margin:0 0 26px}
+.garantias{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:54px}
+.garantias div{border-top:3px solid var(--tinta);padding-top:14px}
+.garantias b{display:block;font-family:'Baloo 2';font-size:21px;line-height:1.15;margin-bottom:6px}
+.garantias div > span{font-size:15.5px;color:var(--suave);display:block;line-height:1.5}
+.garantias a{font-weight:700}
+.dentro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:56px}
+.dentro .lista{background:var(--papel);border:2px solid var(--tinta);border-radius:10px;padding:26px 28px;box-shadow:5px 5px 0 var(--tinta)}
+.dentro h3{font-size:28px;margin-bottom:16px}
+.dentro dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:baseline}
+.dentro dt{font-family:'Baloo 2';font-weight:800;font-size:30px;line-height:1;text-align:right;min-width:56px;color:var(--roxo);font-variant-numeric:tabular-nums}
+.dentro dd{margin:0;font-size:16px;color:var(--suave);line-height:1.45}
+.dentro dd b{color:var(--tinta)}
+.gravacao{background:var(--roxo-noite);color:#fff;border:2px solid var(--tinta);border-radius:10px;padding:26px 28px;box-shadow:5px 5px 0 var(--roxo)}
+.gravacao h3{color:#fff}
+.gravacao p{color:#cfc5f5;font-size:16px}
+.gravacao p b{color:#fff}
+.vpx{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:16px 0 18px;max-width:400px}
+.vpx i{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.vpx i.on{background:var(--led);box-shadow:0 0 8px var(--led)}
+.gravacao .prof{display:flex;gap:14px;align-items:center;border-top:1.5px dashed rgba(255,255,255,.2);padding-top:16px}
+.gravacao .prof img{width:64px;height:64px;border-radius:10px;background:#fff;flex:none}
+.gravacao .prof span{font-size:15px;color:#cfc5f5;line-height:1.45}
+@media(max-width:960px){.planos,.dentro{grid-template-columns:1fr}.garantias{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#planos{padding:90px 0}.os-corpo{padding:20px 18px}.garantias{grid-template-columns:1fr}.dentro .lista,.gravacao{padding:22px 20px}.orc{font-size:13.5px}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-trilha="maker" data-origem="landing-maker">
+<div class="carregando" id="carregando" aria-hidden="true"><div class="px4"><i></i><i></i><i></i><i></i></div></div>
+<canvas id="cena" aria-hidden="true"></canvas>
+
+<nav class="topo" id="nav" aria-label="Principal"><div class="wrap">
+  <a class="logo" href="#"><img src="../img/avatar/5-capa.webp" alt="">Pixelim<small>MAKER</small></a>
+  <div class="links">
+    <a href="#modulos">Módulos</a><a href="#lab">Laboratório</a><a href="#pais">Para os pais</a><a href="#planos">Preços</a>
+    <a class="portal" href="../trilhas/index.html"><span class="longo">Outras idades</span><span class="curto">Idades</span></a>
+    <a class="btn pequeno" data-funil data-se-aberto href="#planos">Começar grátis</a><a class="btn pequeno" data-se-fechado href="#espera">Lista de espera</a>
+  </div>
+</div></nav>
+
+<div class="hud" id="hud" aria-hidden="true"><span class="rot">upgrades</span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><b id="hudNome">0/7 · Pixelim v1</b></div>
+
+<main>
+  <!-- 1. abertura -->
+  <header class="hero malha">
+    <span class="registro" style="left:24px;top:84px">PIXELIM-MKR · FOLHA 01/07</span>
+    <span class="registro" style="right:24px;bottom:22px">ESC. 1:1 · REV. 12–14</span>
+    <div class="wrap grade">
+      <div class="texto-hero">
+        <span class="trilha-selo"><i></i>trilha maker <b>·</b> 12 a 14 anos</span>
+        <h1 id="titulo">Saiu dos blocos. <span class="roxo">Agora o código é de verdade.</span></h1>
+        <p class="sub entra">Python, Arduino em C++, site em HTML e CSS, app de celular, segurança digital e inteligência artificial. Nome técnico de verdade, erro acontecendo de verdade, no tom de oficina. A cada módulo, o Pixelim de bancada recebe um upgrade.</p>
+        <div class="acoes entra">
+          <a class="btn" data-funil data-se-aberto href="#planos">Começar agora · aula 1 grátis</a>
+          <a class="btn" data-se-fechado href="#espera">Entrar na lista de espera</a>
+          <a class="btn contorno" data-se-aberto href="#espera">Baixar o kit grátis</a>
+          <a class="btn contorno" data-se-fechado href="#lab"><span class="mono">&gt;_</span> Rodar código agora</a>
+        </div>
+        <p class="hero-nota entra" data-se-aberto>Sem cartão para começar. Trilha completa: <b data-oferta="precoTrilha">R$ 397</b> por aluno.</p>
+        <div class="carimbo entra" aria-label="Ficha técnica da trilha">
+          <div><small>projeto</small><b>Pixelim Maker</b></div>
+          <div><small>módulos</small><b>7</b></div>
+          <div><small>aulas</small><b>56</b></div>
+          <div><small>kits</small><b>0</b></div>
+        </div>
+      </div>
+      <div class="ancora" data-pose="hero" aria-hidden="true">
+        <svg class="cotas" viewBox="0 0 400 600" preserveAspectRatio="none">
+          <line class="mira" x1="200" y1="10" x2="200" y2="590" stroke-dasharray="12 6 2 6"/>
+          <line x1="372" y1="70" x2="372" y2="530"/>
+          <line x1="360" y1="70" x2="384" y2="70"/><line x1="360" y1="530" x2="384" y2="530"/>
+          <path class="seta" d="M372 70 l-5 12 h10z"/><path class="seta" d="M372 530 l-5 -12 h10z"/>
+          <line x1="70" y1="572" x2="330" y2="572"/>
+          <line x1="70" y1="560" x2="70" y2="584"/><line x1="330" y1="560" x2="330" y2="584"/>
+          <path class="seta" d="M70 572 l12 -5 v10z"/><path class="seta" d="M330 572 l-12 -5 v10z"/>
+        </svg>
+        <span class="registro" style="right:-4px;top:47%;transform:rotate(90deg);transform-origin:right center">ALT. 16 VOXELS</span>
+        <span class="registro" style="left:50%;bottom:-4px;transform:translateX(-50%)">LARG. 8 VOXELS</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="faixas" aria-hidden="true">
+    <div class="faixa a"><div class="corre"><span>PYTHON</span><span>C++</span><span>HTML</span><span>CSS</span><span>APP INVENTOR</span><span>CRIPTOGRAFIA</span><span>DADOS</span><span>MACHINE LEARNING</span></div></div>
+    <div class="faixa b"><div class="corre"><span>pixel por pixel</span><span>a gente chega lá</span><span>pixel por pixel</span><span>a gente chega lá</span><span>pixel por pixel</span><span>a gente chega lá</span></div></div>
+  </div>
+
+  <!-- 2. módulos -->
+  <section id="modulos" class="intro-mod malha"><div class="wrap">
+    <div class="cabeca" style="margin-bottom:0">
+      <span class="sobre">// lista de materiais</span>
+      <h2 class="divide">Sete módulos, sete upgrades</h2>
+      <p>Aqui o Pixelim é um robô de bancada: chassi parafusado, olhos de LED e nenhum acessório. Role a página e acompanhe cada upgrade sendo instalado, junto com o que o aluno aprende para merecer a peça.</p>
+    </div>
+    <div class="bom" id="bom">
+      <div class="cab"><span>item</span><span>módulo</span><span>upgrade</span><span>ok</span></div>
+      <a href="#m1"><span>M01</span><span>Python com a tartaruga</span><span>braço-caneta (plotter)</span><span><i class="chk"></i></span></a>
+      <a href="#m2"><span>M02</span><span>Python, lógica e joguinhos</span><span>olhos de terminal &gt;_</span><span><i class="chk"></i></span></a>
+      <a href="#m3"><span>M03</span><span>Arduino no simulador</span><span>placa exposta + servo</span><span><i class="chk"></i></span></a>
+      <a href="#m4"><span>M04</span><span>Meu site pessoal</span><span>visor com tema próprio</span><span><i class="chk"></i></span></a>
+      <a href="#m5"><span>M05</span><span>Apps com App Inventor</span><span>celular no pulso</span><span><i class="chk"></i></span></a>
+      <a href="#m6"><span>M06</span><span>Internet por dentro e segurança</span><span>firewall + cadeado 2FA</span><span><i class="chk"></i></span></a>
+      <a href="#m7"><span>M07</span><span>Dados e inteligência artificial</span><span>núcleo de IA + skin Maker</span><span><i class="chk"></i></span></a>
+    </div>
+  </div></section>
+
+  <section class="mod m1" id="m1" data-i="1" aria-labelledby="t-m1"><div class="wrap">
+    <div class="texto">
+      <span class="etq-arq"><i></i>modulo_01.py</span>
+      <h2 id="t-m1" class="divide">Python com a tartaruga</h2>
+      <p class="desc">O primeiro código digitado, com uma tartaruga que transforma cada linha em desenho. Instalar o editor, rodar a primeira linha, provocar um erro de propósito e aprender a ler a mensagem. Depois vêm laços, variáveis, funções e arte generativa.</p>
+      <div class="palavras"><span>print()</span><span>for</span><span>range</span><span>VARIÁVEL</span><span>def</span><span>random</span></div>
+      <p class="projeto"><b>Projeto: mural generativo</b><br>Uma obra desenhada por código, com três funções próprias, laços aninhados e cores sorteadas. Cada execução sai diferente.</p>
+      <span class="ganho"><i></i>upgrade instalado: <b>braço-caneta</b></span>
+      <div class="visual m1-vis">
+        <div class="painel">
+          <div class="aba"><i></i><i></i><i></i><span>espiral.py</span></div>
+          <pre id="codM1"><span class="l" data-n="1"><span class="kw">import</span> turtle <span class="kw">as</span> t</span><span class="l" data-n="2"> </span><span class="l" data-n="3">t.<span class="fn">pensize</span>(<span class="nu">2</span>)</span><span class="l" data-n="4">t.<span class="fn">color</span>(<span class="st">"purple"</span>)</span><span class="l" data-n="5"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nu">80</span>):</span><span class="l" data-n="6">    t.<span class="fn">forward</span>(i * <span class="nu">3.2</span>)</span><span class="l" data-n="7">    t.<span class="fn">left</span>(<span class="nu">119</span>)</span></pre>
+        </div>
+        <div class="folha-m1"><canvas id="telaM1" width="480" height="480" aria-label="A tartaruga do Python desenhando uma espiral triangular"></canvas><span class="rot">saída do turtle</span></div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m1" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m2" id="m2" data-i="2" aria-labelledby="t-m2"><div class="wrap">
+    <div class="texto">
+      <span class="etq-prompt">módulo 02</span>
+      <h2 id="t-m2" class="divide">Python, lógica e joguinhos</h2>
+      <p class="desc">O programa começa a conversar: entrada do usuário, decisões com if, elif e else, lógica booleana, laços while, listas e funções que devolvem valor. E o Turtle ganha teclado, para virar jogo.</p>
+      <div class="palavras"><span>input()</span><span>if / elif / else</span><span>and or not</span><span>while</span><span>LISTA</span><span>return</span></div>
+      <p class="projeto"><b>Projeto: meu joguinho</b><br>Quiz de texto ou jogo gráfico com as setas, placar e tempo, testado por duas pessoas, com registro do que foi corrigido.</p>
+      <span class="ganho"><i></i>upgrade instalado: <b>olhos de terminal &gt;_</b></span>
+      <div class="visual m2-vis">
+        <div class="painel">
+          <div class="aba"><i></i><i></i><i></i><span>adivinha.py</span></div>
+          <pre><span class="l" data-n="1"><span class="kw">import</span> random</span><span class="l" data-n="2"> </span><span class="l" data-n="3">segredo = random.<span class="fn">randint</span>(<span class="nu">1</span>, <span class="nu">100</span>)</span><span class="l" data-n="4">tentativas = <span class="nu">0</span></span><span class="l" data-n="5">chute = <span class="nu">0</span></span><span class="l" data-n="6"><span class="kw">while</span> chute != segredo:</span><span class="l" data-n="7">    chute = <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"&gt; "</span>))</span><span class="l" data-n="8">    tentativas += <span class="nu">1</span></span><span class="l" data-n="9">    <span class="kw">if</span> chute &lt; segredo:</span><span class="l" data-n="10">        <span class="fn">print</span>(<span class="st">"Mais alto!"</span>)</span><span class="l" data-n="11">    <span class="kw">elif</span> chute &gt; segredo:</span><span class="l" data-n="12">        <span class="fn">print</span>(<span class="st">"Mais baixo!"</span>)</span><span class="l" data-n="13"><span class="fn">print</span>(<span class="st">f"Acertou em </span>{tentativas}<span class="st"> tentativas!"</span>)</span></pre>
+        </div>
+        <div class="term" id="termM2" aria-label="Terminal rodando o jogo de adivinhação"></div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m2" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m3" id="m3" data-i="3" aria-labelledby="t-m3"><div class="wrap">
+    <div class="texto">
+      <span class="etq-chip">MÓDULO 03</span>
+      <h2 id="t-m3" class="divide">Arduino no simulador</h2>
+      <p class="desc">Eletrônica e C++ no Wokwi, direto no navegador: pinos, setup() e loop(), lei de Ohm sem medo, botão com INPUT_PULLUP, monitor serial para caçar bug, sensores analógicos, PWM e servo motor.</p>
+      <div class="palavras"><span>pinMode</span><span>digitalWrite</span><span>RESISTOR</span><span>analogRead</span><span>PWM</span><span>Servo</span></div>
+      <p class="projeto"><b>Projeto: cancela inteligente</b><br>Sensor detecta o carro, o servo levanta a cancela, o semáforo de LEDs avisa e o monitor serial conta cada entrada.</p>
+      <span class="ganho" style="background:#0a2a1f;color:#eafff3;border-color:#d6a23a;box-shadow:4px 4px 0 #8a6a1f"><i></i>upgrade instalado: <b style="color:#ffe08a">placa exposta + servo</b></span>
+      <div class="visual m3-vis" id="m3vis">
+        <div class="bancada-m3">
+          <svg viewBox="0 0 520 250" role="img" aria-label="Arduino ligado a uma protoboard com LED no pino 13 e servo motor no pino 9">
+            <defs>
+              <pattern id="furos" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" rx="1" fill="#cbc5b1"/></pattern>
+              <pattern id="pinos" width="9" height="12" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="4" height="4" fill="#d6a23a"/></pattern>
+              <pattern id="pernas" width="10" height="34" patternUnits="userSpaceOnUse"><rect x="3" y="0" width="4" height="34" fill="#c9ced9"/></pattern>
+            </defs>
+            <!-- fios -->
+            <path d="M176 40 C 220 30, 250 40, 299 66" stroke="#ff8a3d" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M140 172 C 200 210, 250 170, 312 148" stroke="#24263d" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M158 40 C 200 0, 470 0, 480 120 S 470 190, 470 200" stroke="#ffd23d" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- arduino -->
+            <rect x="16" y="28" width="184" height="152" rx="12" fill="#0b7a96" stroke="#7fd6ea" stroke-width="2"/>
+            <rect x="4" y="52" width="36" height="38" rx="4" fill="#c9ced9"/>
+            <rect x="8" y="124" width="30" height="34" rx="4" fill="#24263d"/>
+            <rect x="70" y="34" width="122" height="14" rx="2" fill="#24263d"/><rect x="70" y="34" width="122" height="14" fill="url(#pinos)"/>
+            <rect x="94" y="160" width="98" height="14" rx="2" fill="#24263d"/><rect x="94" y="160" width="98" height="14" fill="url(#pinos)"/>
+            <rect x="84" y="96" width="104" height="34" fill="url(#pernas)" opacity=".9"/>
+            <rect x="80" y="100" width="112" height="26" rx="3" fill="#15172b"/>
+            <rect x="58" y="60" width="10" height="7" rx="1.5" class="led-l"/>
+            <text x="52" y="84" class="lbl">L</text>
+            <text x="96" y="118" class="lbl">ATmega328P</text>
+            <text x="150" y="66" class="lbl">UNO</text>
+            <text x="166" y="27" class="lbl">13</text><text x="146" y="27" class="lbl">9</text>
+            <!-- protoboard -->
+            <rect x="250" y="20" width="262" height="146" rx="10" fill="#f3f1ea" stroke="#d8d4c6" stroke-width="2"/>
+            <line x1="262" y1="30" x2="500" y2="30" stroke="#e5484d" stroke-width="2"/><line x1="262" y1="156" x2="500" y2="156" stroke="#3b6fe0" stroke-width="2"/>
+            <rect x="262" y="38" width="238" height="46" fill="url(#furos)"/>
+            <rect x="262" y="100" width="238" height="48" fill="url(#furos)"/>
+            <rect x="262" y="88" width="238" height="8" fill="#e6e1d2"/>
+            <!-- led -->
+            <circle class="brilho-m3" cx="304" cy="58" r="30" fill="rgba(255,61,90,.3)"/>
+            <line x1="300" y1="66" x2="300" y2="92" stroke="#9aa0b8" stroke-width="3"/><line x1="309" y1="66" x2="309" y2="86" stroke="#9aa0b8" stroke-width="3"/>
+            <path class="led-m3" d="M292 68 V54 a12.5 12.5 0 0 1 25 0 V68 Z" stroke="#7a1f2e" stroke-width="2"/>
+            <!-- resistor -->
+            <line x1="309" y1="86" x2="326" y2="86" stroke="#9aa0b8" stroke-width="3"/><line x1="364" y1="86" x2="376" y2="86" stroke="#9aa0b8" stroke-width="3"/>
+            <rect x="326" y="79" width="38" height="14" rx="6" fill="#d9b48a"/>
+            <rect x="333" y="79" width="4" height="14" fill="#c0392b"/><rect x="341" y="79" width="4" height="14" fill="#c0392b"/><rect x="350" y="79" width="4" height="14" fill="#8e4a1f"/>
+            <text x="330" y="112" class="lbl esc">220 Ω</text>
+            <!-- botão -->
+            <rect x="420" y="106" width="30" height="30" rx="4" fill="#24263d"/><circle cx="435" cy="121" r="8" fill="#5b6191"/>
+            <text x="404" y="100" class="lbl esc">botão</text>
+            <!-- servo -->
+            <rect x="380" y="194" width="122" height="44" rx="6" fill="#2f6fe0" stroke="#173f99" stroke-width="2"/>
+            <rect x="368" y="206" width="14" height="20" rx="3" fill="#2f6fe0"/><rect x="500" y="206" width="14" height="20" rx="3" fill="#2f6fe0"/>
+            <circle cx="435" cy="214" r="12" fill="#e8ecf5"/>
+            <g class="chifre"><rect x="429" y="170" width="12" height="50" rx="6" fill="#fff" stroke="#9aa0b8" stroke-width="1.5"/></g>
+            <circle cx="435" cy="214" r="4" fill="#9aa0b8"/>
+            <text x="450" y="232" class="lbl">SG90</text>
+            <text x="260" y="200" class="lbl">servo · pino 9</text>
+            <text x="260" y="186" class="lbl">LED · pino 13</text>
+          </svg>
+        </div>
+        <div class="m3-linha">
+          <div class="painel">
+            <div class="aba"><i></i><i></i><i></i><span>cancela.ino</span></div>
+            <pre id="codM3"><span class="l" data-n="1"><span class="kw">#include</span> <span class="st">&lt;Servo.h&gt;</span></span><span class="l" data-n="2"><span class="ty">Servo</span> cancela;</span><span class="l" data-n="3"><span class="ty">void</span> <span class="fn">loop</span>() {</span><span class="l" data-n="4">  <span class="fn">digitalWrite</span>(<span class="nu">13</span>, HIGH);</span><span class="l" data-n="5">  cancela.<span class="fn">write</span>(<span class="nu">90</span>);</span><span class="l" data-n="6">  <span class="fn">delay</span>(<span class="nu">1000</span>);</span><span class="l" data-n="7">  <span class="fn">digitalWrite</span>(<span class="nu">13</span>, LOW);</span><span class="l" data-n="8">  cancela.<span class="fn">write</span>(<span class="nu">0</span>);</span><span class="l" data-n="9">  <span class="fn">delay</span>(<span class="nu">1000</span>);</span><span class="l" data-n="10">}</span></pre>
+          </div>
+          <div class="serial"><div class="aba">monitor serial · 9600 baud</div><div class="linhas" id="serialM3"><span>pronto.</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m3" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m4" id="m4" data-i="4" aria-labelledby="t-m4"><div class="wrap">
+    <div class="texto">
+      <span class="etq-tag">&lt;<b>modulo</b>-04&gt;</span>
+      <h2 id="t-m4" class="divide">Meu site pessoal</h2>
+      <p class="desc">HTML e CSS do zero: tags com sentido, imagens com texto alternativo, seletores, box model, flexbox e versão para celular. A partir daqui, as cores do Pixelim são definidas pelo CSS do próprio aluno. Teste: edite as variáveis e olhe o robô.</p>
+      <div class="palavras"><span>&lt;tag&gt;</span><span>alt=""</span><span>SELETOR</span><span>BOX MODEL</span><span>flexbox</span><span>@media</span></div>
+      <p class="projeto"><b>Projeto: meu site pessoal</b><br>Três páginas com os trabalhos do curso, menu e versão para celular. Passa por um checklist de privacidade e só é publicado com autorização do responsável.</p>
+      <span class="ganho"><i></i>upgrade instalado: <b>visor com tema próprio</b></span>
+      <div class="visual">
+        <div class="devtools">
+          <div class="barra"><span class="at">tema.css</span><span>index.html</span><span>Elements</span><em>ao vivo no Pixelim</em></div>
+          <div class="dv-corpo">
+            <div class="editor-css"><textarea id="cssPixelim" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de CSS com as cores do Pixelim" data-lenis-prevent></textarea></div>
+            <div class="pre-site" id="preSite" aria-hidden="true">
+              <span class="url">maker_luna.github.io</span>
+              <div class="menu"><span>início</span><span>projetos</span><span>gosto de</span></div>
+              <h4>oi, eu sou a maker_luna</h4>
+              <p>Aqui ficam meu mural generativo, o joguinho e a cancela do Arduino.</p>
+              <div class="cards"><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="dv-pe" id="temas"><span class="rot">temas</span></div>
+        </div>
+        <p class="css-status ok" id="cssStatus" aria-live="polite">4 variáveis aplicadas ao <b>Pixelim</b>.</p>
+        <div class="caixa-modelo" aria-hidden="true"><div class="bm"><div><div><div>conteúdo</div></div></div></div><span>margin · border · padding · conteúdo: a caixa que todo elemento é</span></div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m4" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m5" id="m5" data-i="5" aria-labelledby="t-m5"><div class="wrap">
+    <div class="texto">
+      <span class="etq-app"><i></i>Módulo 5</span>
+      <h2 id="t-m5" class="divide">Apps com App Inventor</h2>
+      <p class="desc">Um app de verdade para Android e iPhone, montado com blocos no MIT App Inventor: componentes, eventos, várias telas, acelerômetro, voz, minijogo com sprites e dados que não somem quando o app fecha.</p>
+      <div class="palavras"><span>COMPONENTE</span><span>EVENTO</span><span>TELA</span><span>SENSOR</span><span>Canvas</span><span>TinyDB</span></div>
+      <p class="projeto"><b>Projeto: um app que resolve algo</b><br>Entrevista com alguém da família, definição do problema e um app com duas telas, dados salvos e um sensor ou animação.</p>
+      <span class="ganho"><i></i>upgrade instalado: <b>celular no pulso</b></span>
+      <div class="visual m5-vis">
+        <div class="fone">
+          <div class="tela">
+            <div class="top">Cofrinho<small>app da maker_luna</small></div>
+            <div class="saldo"><small>saldo guardado</small><span id="saldoApp">R$ 35</span></div>
+            <div class="bts"><button type="button" id="appMais">+ R$ 5 ganhei</button><button type="button" id="appMenos">− R$ 2 gastei</button></div>
+            <ul id="histApp"><li><span>mesada</span><b class="mais">+20</b></li><li><span>lanche</span><b class="menos">−4</b></li><li><span>ajudei em casa</span><b class="mais">+5</b></li></ul>
+            <div class="db">TinyDB1 · saldo guardado</div>
+          </div>
+        </div>
+        <div class="blocos-ai" aria-label="Blocos do App Inventor que fazem o app funcionar">
+          <span class="b ev">quando <code>BtnGanhei</code>.Clique</span>
+          <span class="b set">ajustar global saldo para <code>saldo + 5</code></span>
+          <span class="b txt">ajustar LblSaldo.Texto para <code>"R$ " + saldo</code></span>
+          <span class="b db">chamar TinyDB1.GuardarValor <code>"saldo"</code></span>
+          <span class="dica">Toque nos botões do celular: o app atualiza aqui e no pulso do Pixelim.</span>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m5" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m6" id="m6" data-i="6" aria-labelledby="t-m6"><div class="wrap">
+    <div class="texto">
+      <span class="etq-cadeado"><i></i>módulo 06</span>
+      <h2 id="t-m6" class="divide">Internet por dentro e segurança</h2>
+      <p class="desc">Como um pacote viaja por roteadores, o que é DNS, como ler uma URL de verdade, criptografia, o que o cadeado do HTTPS garante, senhas, 2FA e backup. E os golpes que enganam até gente esperta, com um plano do que fazer.</p>
+      <div class="palavras"><span>PACOTE / IP</span><span>DNS</span><span>CRIPTOGRAFIA</span><span>2FA</span><span>PHISHING</span><span>LGPD</span></div>
+      <p class="projeto"><b>Projeto: kit de segurança da família</b><br>Um programa em Python que avalia a força de uma senha e gera frases-senha, mais um checklist aplicado em casa: 2FA, backup e permissões.</p>
+      <span class="ganho"><i></i>upgrade instalado: <b>firewall + cadeado 2FA</b></span>
+      <div class="visual">
+        <div class="rede">
+          <svg viewBox="0 0 520 250" role="img" aria-label="Pacotes de dados viajando do seu computador até o servidor, e um pacote de golpe barrado pelo firewall">
+            <path id="rota1" class="fio" d="M74 190 H262 L352 110 H448"/>
+            <path class="fio" d="M262 190 L262 72"/>
+            <path id="rota2" class="fio" d="M448 222 H150" style="stroke:#6b2a3a"/>
+            <g class="no"><rect x="14" y="170" width="68" height="40" rx="8"/><text x="28" y="195">você</text></g>
+            <g class="no fw"><rect x="116" y="172" width="38" height="36" rx="5"/><path d="M120 184 H150 M120 196 H150 M131 176 V184 M142 184 V196 M131 196 V204" stroke="#ffd29c" stroke-width="2"/></g>
+            <text class="tx" x="104" y="232" style="fill:#ffb27a">firewall</text>
+            <g class="no"><rect x="218" y="172" width="88" height="36" rx="8"/><text x="230" y="195">roteador</text></g>
+            <g class="no"><rect x="222" y="40" width="80" height="34" rx="8"/><text x="248" y="62">DNS</text></g>
+            <text class="tx" x="272" y="130" style="fill:#8fa2e6;font-size:10.5px">pixelim.com.br?</text>
+            <g class="no"><rect x="318" y="92" width="90" height="36" rx="8"/><text x="330" y="115">provedor</text></g>
+            <g class="no"><rect x="420" y="90" width="92" height="40" rx="8"/><text x="432" y="115">servidor</text></g>
+            <g class="no ruim"><rect x="420" y="204" width="92" height="36" rx="8"/><text x="430" y="227" style="fill:#ffb3b5">golpe.xyz</text></g>
+            <g><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#7dffa8"/><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#rota1"/></animateMotion></g>
+            <g><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#7dffa8"/><animateMotion dur="3.4s" begin="-1.15s" repeatCount="indefinite"><mpath href="#rota1"/></animateMotion></g>
+            <g><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#4fe3ff"/><animateMotion dur="3.4s" begin="-2.3s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#rota1"/></animateMotion></g>
+            <g><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#ff5a5f"/><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#rota2"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.86;.96;1" dur="2.8s" repeatCount="indefinite"/></g>
+          </svg>
+        </div>
+        <div class="cesar">
+          <label for="cesarIn">mensagem</label>
+          <span class="chave"><label for="cesarK">chave</label><input type="range" id="cesarK" min="1" max="25" value="3"><output id="cesarKv" for="cesarK">3</output></span>
+          <input type="text" id="cesarIn" value="ENCONTRO NA BANCADA AS 5" maxlength="40" autocomplete="off" spellcheck="false" style="grid-column:1/-1">
+          <div class="saida" aria-live="polite"><small>cifra de César, o primeiro programa de criptografia do módulo</small><span id="cesarOut"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m6" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="mod m7" id="m7" data-i="7" aria-labelledby="t-m7"><div class="wrap">
+    <div class="texto">
+      <span class="etq-dado"><span>[07]</span> dados &amp; IA</span>
+      <h2 id="t-m7" class="divide">Dados e inteligência artificial</h2>
+      <p class="desc">Tudo vira número: binário, planilha, CSV lido em Python. Depois a diferença entre um programa com regras e um modelo que aprende com exemplos, um classificador treinado no Teachable Machine, viés nos dados e IA generativa usada para aprender, não para colar.</p>
+      <div class="palavras"><span>BINÁRIO</span><span>CSV</span><span>REGRA × EXEMPLO</span><span>TREINO</span><span>VIÉS</span><span>ÉTICA</span></div>
+      <p class="projeto"><b>Projeto final: Mostra Maker</b><br>Um projeto integrador que junta duas tecnologias da trilha, com ficha de ética e vídeo de até 3 minutos. Fecha com certificado.</p>
+      <span class="ganho"><i></i>upgrade instalado: <b>núcleo de IA + skin Maker</b></span>
+      <div class="visual">
+        <div class="ia-vis">
+          <div class="ia-topo">
+            <span class="rot">exemplo:</span>
+            <button type="button" id="iaCaneca" aria-pressed="true"><i style="background:var(--roxo)"></i>caneca</button>
+            <button type="button" id="iaGarrafa" aria-pressed="false"><i style="background:var(--laranja)"></i>garrafa</button>
+            <button type="button" class="treinar" id="iaTreinar">treinar de novo</button>
+          </div>
+          <canvas id="telaIA" width="520" height="300" aria-label="Gráfico: o modelo aprende a separar canecas de garrafas pela altura e largura. Clique para adicionar exemplos."></canvas>
+          <div class="ia-pe"><span>época <b id="iaEpoca">0</b></span><span>acertos <b id="iaAcerto">–</b></span><span>clique no gráfico para criar exemplos</span></div>
+        </div>
+        <div class="bits" aria-label="A letra P em binário"><span class="letra" id="bitLetra">P</span><span class="byte" id="bitByte"></span><small id="bitTxt">= 80 em binário</small></div>
+        <span class="selo-obj">regra do curso: IA treinada só com objetos, nunca com rostos ou vozes</span>
+      </div>
+    </div>
+    <div class="ancora" data-pose="m7" aria-hidden="true"></div>
+  </div></section>
+
+  <!-- 3. laboratório -->
+  <section id="lab" aria-labelledby="t-lab"><div class="wrap">
+    <div class="cabeca">
+      <span class="sobre" style="color:var(--sol)">// laboratório</span>
+      <h2 id="t-lab" class="divide" style="color:#fff">Bancada: programe o braço-caneta</h2>
+      <p>Um editor de verdade, com a tartaruga do Python em português. Escreva comandos, aperte Rodar e veja cada linha virar traço. O Pixelim de bancada copia o desenho no papel dele.</p>
+    </div>
+    <div class="lab-grade">
+      <div class="ide">
+        <div class="aba"><span class="nome">meu_desenho.py</span><span>python · turtle</span><kbd>Ctrl + Enter roda</kbd></div>
+        <div class="codigo">
+          <div class="num" aria-hidden="true"><div id="numLinhas">1</div></div>
+          <div class="marca" id="marcaLinha"></div>
+          <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código do desenho" data-lenis-prevent></textarea>
+        </div>
+        <div class="ferramentas">
+          <button type="button" class="bt-rodar" id="btRodar">Rodar</button>
+          <button type="button" class="bt-lab" id="btTurbo" aria-pressed="false">turbo</button>
+          <button type="button" class="bt-lab" id="btLimparLab">limpar folha</button>
+        </div>
+        <div class="console" id="consoleLab" aria-live="polite"><span class="dica">&gt;&gt;&gt; aperte Rodar ou Ctrl + Enter</span></div>
+      </div>
+      <div class="bancada-lab">
+        <div class="folha"><span class="fita e"></span><span class="fita d"></span><canvas id="papelLab" width="720" height="720" aria-label="Folha onde a tartaruga desenha"></canvas>
+          <span class="tartaruga" id="tartaruga" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M24 13 L6 4 L10 13 L6 22 Z" fill="#7b4fe0" stroke="#1f2340" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="exemplos" id="exemplos"><span>exemplos</span></div>
+      </div>
+      <div class="ancora" data-pose="lab" aria-hidden="true"></div>
+    </div>
+    <div class="cola">
+      <div class="rot">comandos que a tartaruga entende (clique para inserir)</div>
+      <div class="cmds" id="cola"></div>
+      <p>Também entende o Python de verdade: <code>forward</code>, <code>left</code>, <code>right</code>, <code>for i in range(10):</code>, variáveis e contas. Erros aparecem como no Python, com a linha e uma dica.</p>
+    </div>
+    <p class="dica-lab">No curso, o aluno escreve isso no Thonny, um editor de Python gratuito, sem criar conta. O módulo de tartaruga é o mesmo que vem com qualquer Python.</p>
+  </div></section>
+
+  <!-- 4. pais -->
+  <section id="pais"><div class="wrap pais-grade">
+    <div class="lado">
+      <div class="cabeca" style="margin-bottom:0">
+        <span class="sobre">// para os pais</span>
+        <h2 class="divide">Autonomia, com rede de proteção</h2>
+        <p>Nesta idade o adolescente quer fazer sozinho, e deve. A trilha foi desenhada para que ele use ferramentas reais sem entregar os próprios dados a nenhuma delas.</p>
+      </div>
+      <div class="selo-lgpd"><img src="../img/expressoes/feliz.webp" alt="" loading="lazy"><div><b>A conta é sua, não do adolescente</b><span>Perfil dentro da conta do responsável · LGPD art. 14 e ECA Digital (Lei 15.211/2025)</span></div></div>
+    </div>
+    <div class="fichas">
+      <div data-n="REGRA 01" style="--c:var(--roxo)"><b>Sem conta própria em serviços de terceiros</b><span>Python e o editor ficam instalados no computador. O Wokwi simula sem login e o App Inventor entra sem conta, com um código de retorno. Quando algum serviço pede conta, ela é sua.</span></div>
+      <div data-n="REGRA 02" style="--c:#1a73e8"><b>Apelido em tudo que é publicado</b><span>Site, app e projetos sem nome completo, escola, cidade, telefone ou foto do rosto. O site pessoal passa por um checklist de privacidade.</span></div>
+      <div data-n="REGRA 03" style="--c:#c88b14"><b>IA só com objetos</b><span>O classificador do Módulo 7 é treinado no navegador com canecas, garrafas e afins, nunca com rostos ou vozes. Chatbots não são exigidos: a aula usa exemplos gravados.</span></div>
+      <div data-n="REGRA 04" style="--c:#2f8f56"><b>Publicar é decisão sua</b><span>O site só vai ao ar com a sua autorização e pela sua conta, porque serviços como o GitHub Pages pedem 13 anos ou mais.</span></div>
+      <div data-n="REGRA 05" style="--c:#b4501a"><b>Idade mínima respeitada</b><span>Seguimos a idade de cada serviço e nunca orientamos ninguém a informar idade falsa. A plataforma não repassa dados do aluno a nenhum serviço.</span></div>
+      <div data-n="REGRA 06" style="--c:var(--tinta)"><b>Guia do responsável em toda aula</b><span>Uma página com o que ele aprendeu e como conversar sobre isso. No Módulo 6, o kit de segurança é aplicado em família: 2FA, backup e permissões.</span></div>
+    </div>
+  </div></section>
+
+  <!-- 5. ferramentas -->
+  <section id="ferramentas"><div class="wrap">
+    <div class="cabeca"><span class="sobre" style="color:var(--sol)">// especificação</span><h2 class="divide" style="color:#fff">O que precisa ter em casa</h2><p>Um computador de verdade e vontade de errar até dar certo. Arduino e circuitos rodam no simulador.</p></div>
+    <div class="numeros">
+      <div class="numero"><small>módulos</small><b data-conta="7">7</b><span>de Python a IA</span></div>
+      <div class="numero"><small>aulas</small><b data-conta="56">56</b><span>com prática guiada e ficha</span></div>
+      <div class="numero"><small>min por vídeo</small><b>15–20</b><span>mais desafio e ficha</span></div>
+      <div class="numero"><small>kits</small><b>0</b><span>placas ou peças para comprar</span></div>
+    </div>
+    <div class="caixas">
+      <div class="caixa"><h3>Equipamento <small>hardware</small></h3><ul>
+        <li><b>Computador onde se possa instalar programas</b><small>PC ou notebook com Windows, macOS ou Linux, para o Thonny e o editor de código. 4 GB de RAM bastam.</small><span class="tag obr">obrigatório</span></li>
+        <li><b>Chromebook</b><small>Funciona para Wokwi, App Inventor, Teachable Machine e HTML/CSS. Para Python, precisa ativar o Linux do Chromebook.</small><span class="tag res">com ressalvas</span></li>
+        <li><b>Tablet</b><small>Serve para assistir às aulas, não para fazer os projetos.</small><span class="tag opc">só assistir</span></li>
+        <li><b>Celular Android ou iPhone</b><small>Para testar o app do Módulo 5. Sem celular, o emulador do App Inventor resolve.</small><span class="tag opc">opcional</span></li>
+        <li><b>Webcam</b><small>Só no Módulo 7. Dá para treinar a IA com imagens do computador.</small><span class="tag opc">opcional</span></li>
+      </ul></div>
+      <div class="caixa"><h3>Ferramentas gratuitas <small>software</small></h3><ul>
+        <li><b>Python + Thonny</b><small>Instalados no computador. Os arquivos ficam na pasta do curso.</small><span class="tag nao">sem conta</span></li>
+        <li><b>Wokwi</b><small>Simula o Arduino sem login. O código e o diagrama vão para a pasta do curso.</small><span class="tag nao">sem conta</span></li>
+        <li><b>Editor de código</b><small>VS Code ou o próprio Thonny. O site abre direto do arquivo no navegador.</small><span class="tag nao">sem conta</span></li>
+        <li><b>MIT App Inventor</b><small>Entra sem conta, com código de retorno, e o projeto é exportado em .aia a cada aula.</small><span class="tag nao">sem conta</span></li>
+        <li><b>Teachable Machine</b><small>Treina no próprio navegador, só com objetos.</small><span class="tag nao">sem conta</span></li>
+        <li><b>Hospedagem do site</b><small>Publicar é opcional, pela conta do responsável.</small><span class="tag sim">do adulto</span></li>
+      </ul></div>
+    </div>
+  </div></section>
+
+  <!-- 6. planos e preços -->
+  <section id="planos" aria-labelledby="t-planos"><div class="wrap">
+    <div class="cabeca">
+      <span class="sobre">// orçamento</span>
+      <h2 class="divide" id="t-planos">Planos e preços</h2>
+      <p>Preço por aluno, com 12 meses de acesso. A aula 1 de cada módulo abre antes de qualquer pagamento: dá para rodar a primeira linha de Python antes de decidir.</p>
+    </div>
+    <p class="fechado-aviso" data-se-fechado>As vendas da Trilha Maker estão pausadas. Os preços abaixo são os da próxima abertura: entre na lista de espera e avisamos por e-mail.</p>
+    <div class="planos">
+      <article class="plano trilha">
+        <div class="os-cab"><span>OS-MKR · trilha completa</span><span><span data-oferta="modulos">7</span> módulos · <span data-oferta="aulas">56</span> aulas</span></div>
+        <div class="os-corpo">
+          <h3>Trilha completa</h3>
+          <p class="para">Os sete upgrades do Pixelim de bancada, do braço-caneta ao núcleo de IA.</p>
+          <table class="orc" aria-label="Comparação com os módulos avulsos">
+            <tr><td><span data-oferta="modulos">7</span> módulos avulsos</td><td data-oferta="somaModulos">R$ 679</td></tr>
+            <tr data-se-economia><td>desconto da trilha</td><td>− <span data-oferta="economia">R$ 282</span></td></tr>
+            <tr class="total"><td>total por aluno</td><td data-oferta="precoTrilha">R$ 397</td></tr>
+          </table>
+          <p class="forma">Pix ou cartão em até <span data-oferta="maxParcelas">12</span>×</p>
+          <ul class="inclui">
+            <li><span data-oferta="aulas">56</span> aulas com ficha de exercícios e guia do responsável em PDF</li>
+            <li>Códigos de referência de cada módulo para baixar e comparar</li>
+            <li><span data-oferta="projetos">7</span> projetos revisados pelo professor e o certificado Maker</li>
+            <li><span data-oferta="mesesAcesso">12</span> meses de acesso</li>
+          </ul>
+          <div class="acao">
+            <a class="btn" data-funil data-se-aberto href="#espera">Começar pela aula 1 grátis</a>
+            <a class="btn" data-se-fechado href="#espera">Avise-me quando abrir</a>
+            <small data-se-aberto>Você cria a conta, o aluno testa e você libera a trilha depois, na plataforma.</small>
+          </div>
+        </div>
+      </article>
+      <article class="plano">
+        <div class="os-cab"><span>OS-MKR · módulo avulso</span><span>8 aulas</span></div>
+        <div class="os-corpo">
+          <h3>Módulo avulso</h3>
+          <p class="para">Um upgrade por vez: Python, Arduino, site, app, segurança ou IA.</p>
+          <div class="preco"><b data-oferta="precoModulo">R$ 97</b><span>por aluno</span></div>
+          <p class="forma">Pix ou cartão em até <span data-oferta="maxParcelas">12</span>×</p>
+          <ul class="inclui">
+            <li>As 8 aulas de um módulo, com ficha e guia do responsável</li>
+            <li>O projeto do módulo, revisado pelo professor</li>
+            <li><span data-oferta="mesesAcesso">12</span> meses de acesso</li>
+          </ul>
+          <div class="acao">
+            <a class="btn contorno" data-funil data-se-aberto href="#espera">Começar pela aula 1 grátis</a>
+            <a class="btn contorno" data-se-fechado href="#espera">Avise-me quando abrir</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="garantias">
+      <div><b><span data-oferta="garantiaDias">7</span> dias para desistir</b><span>Devolvemos 100% do valor, sem precisar explicar o motivo (CDC, art. 49). <a data-plat="/reembolso" href="http://localhost:5241/reembolso">Política de reembolso</a></span></div>
+      <div><b>Compra por aluno</b><span>Cada compra libera um perfil. Irmãos na mesma conta precisam cada um da própria compra.</span></div>
+      <div><b>Certificado com projeto</b><span>Sai quando o aluno conclui as aulas e o professor aprova o projeto de cada módulo.</span></div>
+      <div><b>A conta é do responsável</b><span>O adolescente usa um perfil com apelido. Pagamento por Pix, cartão ou boleto, num processador seguro: não guardamos dados do cartão.</span></div>
+    </div>
+
+    <div class="dentro">
+      <div class="lista">
+        <h3>O que já está pronto</h3>
+        <dl>
+          <dt data-oferta="aulas">56</dt><dd><b>aulas com página completa</b>: conceito, passo a passo, código de referência, quiz e desafio</dd>
+          <dt>112</dt><dd><b>PDFs</b>: a ficha de exercícios e o guia do responsável, em toda aula</dd>
+          <dt data-oferta="projetos">7</dt><dd><b>projetos</b>, um por módulo, entregues pela plataforma e revisados pelo professor</dd>
+          <dt>0</dt><dd><b>kits para comprar</b>: Arduino e sensores no simulador Wokwi, no navegador</dd>
+        </dl>
+      </div>
+      <div class="gravacao">
+        <h3>Vídeos em gravação</h3>
+        <p><b><span data-oferta="aulasComVideo">0</span> de <span data-oferta="aulas">56</span> aulas</b> já têm vídeo. As demais são liberadas conforme gravamos, sem custo extra para quem comprou. A página, a ficha, o guia e o código de cada aula já estão disponíveis.</p>
+        <div class="vpx" data-video-px data-total="56" data-on="0" role="img"></div>
+        <div class="prof"><img src="../img/expressoes/feliz.webp" alt="" loading="lazy"><span>As aulas são gravadas pelo professor Gabriel com o Pixelim, e é ele quem revisa os projetos enviados.</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 7. perguntas -->
+  <section id="faq" class="malha"><div class="wrap faq-grade">
+    <div class="lado">
+      <img src="../img/expressoes/curioso.webp" alt="Pixelim curioso" loading="lazy">
+      <div class="balao"><b>&gt;_</b> maker que é maker abre o capô para ver como funciona.</div>
+    </div>
+    <div>
+      <div class="cabeca"><span class="sobre">// perguntas frequentes</span><h2 class="divide">Antes de abrir a caixa de ferramentas</h2></div>
+      <details><summary>Precisa ter feito a Trilha Inventor?</summary><p>Não. O Módulo 1 parte do zero em programação digitada: instalar o editor, rodar a primeira linha e ler uma mensagem de erro. Quem fez a Inventor reconhece laço, variável e evento e só aprende a escrever em texto. Arduino e App Inventor também começam do início.</p></details>
+      <details><summary>Meu filho nunca programou. Ele acompanha?</summary><p>Sim. As aulas mostram o erro acontecendo de verdade e como consertar, com prática guiada, desafio e ficha de exercícios. O ritmo é dele: dá para pausar, repetir e voltar.</p></details>
+      <details><summary>Precisa comprar Arduino, sensor ou kit?</summary><p>Não. O Arduino roda no simulador Wokwi, no navegador, com LED, botão, sensores e servo. Quem quiser montar com peças reais pode, mas é opcional.</p></details>
+      <details><summary>Funciona no Chromebook?</summary><p>Em parte. Wokwi, App Inventor, Teachable Machine e HTML/CSS funcionam. Para o Python, o Chromebook precisa do Linux ativado. O recomendado é um PC ou notebook onde se possa instalar programas.</p></details>
+      <details><summary>Quanto tempo leva?</summary><p>São 56 aulas com vídeos de 15 a 20 minutos. Com duas aulas por semana, o ritmo recomendado, cerca de 7 meses. Com uma por semana, cerca de 14 meses.</p></details>
+      <details><summary>Vai precisar criar conta em algum site?</summary><p>Não. Nenhuma atividade obrigatória exige conta própria do adolescente em serviço de terceiros. Quando houver conta, ela é do responsável ou supervisionada por ele, respeitando a idade mínima de cada serviço.</p></details>
+      <details><summary>E a inteligência artificial? Ele vai usar chatbot?</summary><p>Não é exigido. O Módulo 7 ensina como um modelo aprende, treina um classificador de objetos no navegador e mostra, com exemplos gravados, como um chatbot funciona, quando ele inventa coisas e a diferença entre usar IA para aprender e usar IA para colar.</p></details>
+      <details><summary>Como eu compro?</summary><p>Clique em "Começar agora", crie a conta do responsável e o perfil do aluno. A aula 1 de cada módulo abre na hora, sem cartão. Para liberar o resto, escolha a trilha completa ou um módulo na loja da plataforma e pague com Pix, boleto ou cartão em até 12×.</p></details>
+      <details><summary>Para qual idade é?</summary><p>Para adolescentes de 12 a 14 anos. Mais novos têm a Trilha Inventor; a partir de 15 anos, a Dev, com ritmo mais acelerado. <a href="../trilhas/index.html">Ache a trilha pela idade</a>.</p></details>
+      <details><summary>Posso comprar para dois filhos?</summary><p>Pode, na mesma conta. A compra é por aluno: cada perfil precisa da própria compra, e irmãos não compartilham o acesso. A aula 1 de cada módulo é grátis para todos os perfis.</p></details>
+      <details><summary>E se não gostar?</summary><p>Você tem 7 dias corridos, contados da confirmação do pagamento, para desistir e receber 100% do valor, mesmo que o aluno já tenha feito aulas. Basta pedir por e-mail; os detalhes estão na <a data-plat="/reembolso" href="http://localhost:5241/reembolso">política de reembolso</a>.</p></details>
+      <details><summary>As aulas já têm vídeo?</summary><p>Os vídeos estão em gravação e entram na plataforma aos poucos, sem custo extra para quem comprou (o número atualizado está em "Planos e preços"). Cada aula já tem a página com o conceito, o passo a passo, o código de referência, o quiz, a ficha e o guia do responsável.</p></details>
+    </div>
+  </div></section>
+
+  <!-- 7. lista de espera -->
+  <section id="espera"><div class="wrap">
+    <div class="cta">
+      <h2 class="divide">Comece pelo kit grátis</h2>
+      <p data-se-aberto>Atividades desplugadas de lógica e código para fazer em família, direto no seu e-mail. E, na plataforma, a aula 1 de cada módulo também é grátis.</p>
+      <p data-se-fechado>As vendas da Trilha Maker estão pausadas. Entre na lista e avisamos quando abrirem. De presente, você recebe o kit desplugado grátis, com atividades de lógica e código para fazer em família desde já.</p>
+      <div class="cartao-form">
+        <div id="formBloco">
+          <div class="rot">kit grátis · trilha maker</div>
+          <form class="espera" id="formEspera">
+            <input name="nome" placeholder="Seu nome" required autocomplete="name" aria-label="Seu nome">
+            <input name="email" type="email" placeholder="Seu e-mail" required autocomplete="email" aria-label="Seu e-mail">
+            <select name="idade" required aria-label="Idade do aluno">
+              <option value="">Idade do aluno</option><option>até 5 anos</option><option>6–8 anos</option><option>9–11 anos</option><option selected>12–14 anos</option><option>15+</option>
+            </select>
+            <button class="btn sol" type="submit">Receber o kit</button>
+          </form>
+          <p class="lgpd">Usamos seu e-mail só para falar do Pixelim. Dá para sair da lista quando quiser.</p>
+        </div>
+        <div class="ok" id="ok">
+          <h3>Pronto, o kit está liberado!</h3>
+          <p style="color:var(--suave)" data-se-aberto>Mandamos uma cópia para o seu e-mail. Quando quiser, a aula 1 de cada módulo espera vocês na plataforma.</p>
+          <p style="color:var(--suave)" data-se-fechado>Você está na lista da Maker: avisamos quando as vendas abrirem.</p>
+          <a class="btn sol" id="kitLink" href="#">Baixar o kit grátis</a>
+          <p style="color:var(--suave);margin:16px 0 0;font-size:16px" data-se-aberto><a data-funil href="#planos" style="font-weight:800">Abrir a aula 1 grátis</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="ancora" data-pose="fim" aria-hidden="true"></div>
+  </div></section>
+
+  <footer><div class="wrap">
+    <div class="grande">Pixel por pixel,<br><span>a gente chega lá.</span></div>
+    <div class="linha"><a class="logo" href="#"><img src="../img/avatar/5-capa.webp" alt="">Pixelim</a><a class="volta" href="../trilhas/index.html">← Todas as trilhas e idades</a><span class="mono">Trilha Maker · 12 a 14 anos · © 2026</span></div>
+      <p data-fornecedor hidden style="flex-basis:100%;margin:22px 0 0;font-size:13px;line-height:1.5;opacity:.85;overflow-wrap:anywhere"></p><!-- identificação do fornecedor: site/config.js -->
+  </div></footer>
+</main>
+
+<script src="../config.js"></script>
+<script src="../vendas.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+
+<script>
+/* ---------- formulário da lista de espera (mesmo envio das outras landings) ---------- */
+// A rota /api/lista-espera aceita { nome, email, idade, origem }. A trilha vai em "origem".
+const API_PIXELIM = window.PIXELIM.api; // endereço em site/config.js
+document.getElementById('formEspera').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch(API_PIXELIM + '/api/lista-espera', { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), origem:'landing-maker' }) });
+    if (!r.ok) throw new Error(r.status);
+    document.getElementById('formBloco').style.display = 'none';
+    document.getElementById('ok').style.display = 'block';
+    document.getElementById('kitLink').href = API_PIXELIM + '/kit-desplugado-gratis.pdf';
+    window.dispatchEvent(new Event('pixelim-festa'));
+  } catch {
+    btn.disabled = false; btn.textContent = 'Receber o kit';
+    alert('Não foi possível salvar agora. Confira sua conexão e tente de novo.');
+  }
+});
+
+const REDUZIR_MOV = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* roda uma função só enquanto o elemento estiver na tela */
+function quandoVisivel(el, liga, desliga) {
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? liga() : desliga && desliga()), { rootMargin: '80px' }).observe(el);
+}
+
+/* =====================================================================
+   TARTARUGA: um mini-interpretador de Python turtle (em português e em inglês)
+   ===================================================================== */
+const TARTARUGA = (() => {
+  const CMD = { frente:'fd', forward:'fd', fd:'fd', tras:'bk', 'trás':'bk', back:'bk', backward:'bk', bk:'bk',
+    direita:'rt', right:'rt', rt:'rt', esquerda:'lt', left:'lt', lt:'lt',
+    cor:'cor', color:'cor', pencolor:'cor', espessura:'esp', width:'esp', pensize:'esp',
+    levanta:'pu', penup:'pu', pu:'pu', up:'pu', abaixa:'pd', pendown:'pd', pd:'pd', down:'pd',
+    vai_para:'goto', goto:'goto', setpos:'goto', setposition:'goto', circulo:'circ', 'círculo':'circ', circle:'circ',
+    casa:'home', home:'home', direcao:'seth', 'direção':'seth', setheading:'seth', seth:'seth',
+    preencher:'bf', begin_fill:'bf', fim_preencher:'ef', end_fill:'ef', cor_preenchimento:'fc', fillcolor:'fc',
+    escreva:'print', print:'print' };
+  const IGNORA = new Set(['speed','velocidade','hideturtle','ht','showturtle','st','done','mainloop','exitonclick','shape','tracer','update','title','setup','bgcolor','Screen','Turtle']);
+  const CORES = { preto:'#1f2340', branco:'#ffffff', vermelho:'#e5484d', laranja:'#ff7a1a', amarelo:'#f0b400', verde:'#1fa95c', ciano:'#12a9cc', azul:'#3b6fe0', roxo:'#7b4fe0', rosa:'#ff3fa8', cinza:'#8a90b8', marrom:'#9a5b2e' };
+  const PALETA = ['#7b4fe0', '#12a9cc', '#ff3fa8', '#f0b400', '#1fa95c', '#ff7a1a', '#3b6fe0'];
+  const randint = (a, b) => { a = Math.ceil(a); b = Math.floor(b); return a + Math.floor(Math.random() * (b - a + 1)); };
+  const FUNC = { aleatorio: randint, 'aleatório': randint, randint, random: () => Math.random(), cor_aleatoria: () => PALETA[(Math.random() * PALETA.length) | 0],
+    int: x => Math.trunc(x), float: x => +x, abs: Math.abs, min: Math.min, max: Math.max, round: Math.round, sqrt: Math.sqrt, raiz: Math.sqrt };
+  const CONHECIDOS = [...Object.keys(CMD), ...Object.keys(FUNC), 'repita'];
+  const testeCor = document.createElement('canvas').getContext('2d');
+
+  class ErroPy extends Error { constructor(linha, tipo, msg) { super(msg); this.linha = linha; this.tipo = tipo; } }
+  const erro = (l, t, m) => new ErroPy(l, t, m);
+  function distancia(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  function sugestao(nome, extra = []) {
+    let melhor = null, md = 3;
+    for (const c of [...CONHECIDOS, ...extra]) { const d = distancia(nome.toLowerCase(), c); if (d < md) { md = d; melhor = c; } }
+    return melhor ? ` Você quis dizer "${melhor}"?` : '';
+  }
+
+  /* --- expressões --- */
+  function tokens(src, linha) {
+    const re = /\s*(?:(\d+(?:\.\d*)?|\.\d+)|("[^"]*"|'[^']*')|([A-Za-z_À-ÿ][\wÀ-ÿ]*(?:\.[A-Za-z_]\w*)*)|(\*\*|\/\/|[-+*/%(),]))/y;
+    const out = [];
+    while (re.lastIndex < src.length) {
+      const ini = re.lastIndex, m = re.exec(src);
+      if (!m) { const resto = src.slice(ini).trim(); if (!resto) break; throw erro(linha, 'SyntaxError', `não entendi o "${resto[0]}" aqui.`); }
+      if (m[1] !== undefined) out.push({ t: 'n', v: parseFloat(m[1]) });
+      else if (m[2] !== undefined) out.push({ t: 's', v: m[2].slice(1, -1) });
+      else if (m[3] !== undefined) out.push({ t: 'id', v: m[3] });
+      else out.push({ t: 'op', v: m[4] });
+    }
+    return out;
+  }
+  function expressao(src, linha) {
+    const tk = tokens(src, linha); let p = 0;
+    const PREC = { '+': 1, '-': 1, '*': 2, '/': 2, '//': 2, '%': 2, '**': 4 };
+    const espia = () => tk[p], prox = () => tk[p++];
+    function prim() {
+      const t = prox();
+      if (!t) throw erro(linha, 'SyntaxError', 'faltou um valor no fim da linha.');
+      if (t.t === 'n') return { k: 'n', v: t.v };
+      if (t.t === 's') return { k: 's', v: t.v };
+      if (t.t === 'op' && t.v === '(') { const e = exp(0); const f = prox(); if (!f || f.v !== ')') throw erro(linha, 'SyntaxError', 'faltou fechar o parêntese ")".'); return e; }
+      if (t.t === 'op' && t.v === '-') return { k: 'u', a: exp(3) };
+      if (t.t === 'op' && t.v === '+') return exp(3);
+      if (t.t === 'id') {
+        const nome = t.v.split('.').pop();
+        if (espia() && espia().v === '(') {
+          prox(); const args = [];
+          if (espia() && espia().v === ')') prox();
+          else for (;;) {
+            args.push(exp(0)); const s = prox();
+            if (!s) throw erro(linha, 'SyntaxError', 'faltou fechar o parêntese ")".');
+            if (s.v === ')') break;
+            if (s.v !== ',') throw erro(linha, 'SyntaxError', `esperava "," ou ")" e veio "${s.v}".`);
+          }
+          return { k: 'c', nome, args };
+        }
+        return { k: 'v', nome };
+      }
+      throw erro(linha, 'SyntaxError', `não esperava "${t.v}" aqui.`);
+    }
+    function exp(min) {
+      let a = prim();
+      for (;;) {
+        const t = espia(); if (!t || t.t !== 'op' || !(t.v in PREC)) break;
+        const pr = PREC[t.v]; if (pr < min) break; prox();
+        a = { k: 'b', op: t.v, a, b: exp(t.v === '**' ? pr : pr + 1) };
+      }
+      return a;
+    }
+    const e = exp(0);
+    if (p < tk.length) throw erro(linha, 'SyntaxError', `sobrou "${tk[p].v}" no fim. Faltou uma vírgula ou um operador?`);
+    return e;
+  }
+
+  /* --- linhas e blocos (indentação como no Python) --- */
+  function semComentario(s) { let q = null; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '#') return s.slice(0, i); } return s; }
+  function compilar(codigo) {
+    const itens = [];
+    codigo.replace(/\t/g, '    ').split('\n').forEach((bruta, i) => {
+      const txt = semComentario(bruta).replace(/\s+$/, '');
+      if (!txt.trim()) return;
+      if (/^\s*(import|from)\s/.test(txt)) return;
+      itens.push({ ind: txt.match(/^ */)[0].length, txt: txt.trim(), linha: i + 1 });
+    });
+    if (itens.length && itens[0].ind > 0) throw erro(itens[0].linha, 'IndentationError', 'essa linha tem espaço sobrando no começo.');
+    function linhaParaNo(it) {
+      const { txt, linha } = it; let m;
+      if ((m = txt.match(/^repita\s+(.+?)(?:\s+vezes)?\s*:$/))) return { k: 'rep', n: expressao(m[1], linha), linha, corpo: [] };
+      if ((m = txt.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\s*\((.*)\)\s*:$/))) {
+        const args = m[2].trim() ? dividir(m[2]).map(a => expressao(a, linha)) : [];
+        if (!args.length || args.length > 3) throw erro(linha, 'TypeError', 'range() precisa de 1 a 3 números, ex.: range(10).');
+        return { k: 'for', v: m[1], args, linha, corpo: [] };
+      }
+      if (/^repita\b/.test(txt)) throw erro(linha, 'SyntaxError', 'faltou o número e os dois-pontos, ex.: "repita 4:".');
+      if (/^for\b/.test(txt)) throw erro(linha, 'SyntaxError', 'aqui o for funciona assim: "for i in range(10):".');
+      const pal = txt.match(/^(if|elif|else|while|def|se|enquanto|class|return)\b/);
+      if (pal) { const real = { se: 'if', enquanto: 'while' }[pal[1]] || pal[1];
+        throw erro(linha, 'Aviso', `"${real}" é Python de verdade, mas esta bancada só tem repita, for, variáveis e comandos. No curso você usa ${real} no Thonny.`); }
+      if (txt.endsWith(':')) throw erro(linha, 'SyntaxError', 'essa linha termina com ":" mas não é um repita nem um for.');
+      if ((m = txt.match(/^([A-Za-z_À-ÿ][\wÀ-ÿ]*)\s*(=|\+=|-=|\*=|\/=)\s*(.+)$/)) && !m[3].startsWith('=')) {
+        if (m[1] === 't' || m[1] === 'tela') return { k: 'nada', linha };
+        return { k: 'set', nome: m[1], op: m[2], e: expressao(m[3], linha), linha };
+      }
+      const e = expressao(txt, linha);
+      if (e.k !== 'c') {
+        if (e.k === 'v') throw erro(linha, 'SyntaxError', `"${e.nome}" sozinho não faz nada. Faltaram os parênteses, tipo ${e.nome}()?` + (CMD[e.nome] ? '' : sugestao(e.nome)));
+        throw erro(linha, 'SyntaxError', 'essa linha não é um comando.');
+      }
+      return { k: 'cmd', nome: e.args ? e.nome : e.nome, args: e.args, linha };
+    }
+    function bloco(i, ind) {
+      const out = [];
+      while (i < itens.length) {
+        const it = itens[i];
+        if (it.ind < ind) break;
+        if (it.ind > ind) throw erro(it.linha, 'IndentationError', 'espaço a mais no começo da linha. Só use recuo dentro de repita ou for.');
+        const no = linhaParaNo(it); i++;
+        if (no.corpo) {
+          if (i >= itens.length || itens[i].ind <= ind) throw erro(it.linha, 'IndentationError', 'depois dos dois-pontos, as linhas de dentro precisam de 4 espaços no começo.');
+          const r = bloco(i, itens[i].ind); no.corpo = r.out; i = r.i;
+        }
+        out.push(no);
+      }
+      return { out, i };
+    }
+    return bloco(0, 0).out;
+  }
+  function dividir(s) { const out = []; let nv = 0, q = null, ini = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === q) q = null; continue; } if (c === '"' || c === "'") q = c; else if (c === '(') nv++; else if (c === ')') nv--; else if (c === ',' && !nv) { out.push(s.slice(ini, i)); ini = i + 1; } } out.push(s.slice(ini)); return out; }
+
+  /* --- execução: gera a lista de traços --- */
+  function executar(prog, opcoes = {}) {
+    const ops = [], env = {}, saida = [];
+    const s = { x: 0, y: 0, h: 0, pen: true, cor: opcoes.cor || '#7b4fe0', esp: 3, fc: null, fill: null };
+    const LIM = 40000;
+    const push = op => { ops.push(op); if (ops.length > LIM) throw erro(op.linha, 'RuntimeError', 'o desenho passou de 40 mil passos. Algum laço ficou grande demais?'); };
+    const num = (v, linha, nome) => { if (typeof v !== 'number' || !isFinite(v)) throw erro(linha, 'TypeError', `${nome}() precisa de um número, e recebeu ${JSON.stringify(v)}.`); return v; };
+    function corValida(c, linha) {
+      if (typeof c !== 'string') throw erro(linha, 'TypeError', 'a cor vai entre aspas, ex.: cor("roxo").');
+      const k = c.trim().toLowerCase(); if (CORES[k]) return CORES[k];
+      testeCor.fillStyle = '#010203'; testeCor.fillStyle = k;
+      if (testeCor.fillStyle === '#010203' && k !== '#010203') throw erro(linha, 'ValueError', `não conheço a cor "${c}". Tente roxo, ciano, rosa, amarelo, verde, laranja, azul ou vermelho.`);
+      return testeCor.fillStyle;
+    }
+    function mover(nx, ny, linha) { push({ t: 'L', x1: s.x, y1: s.y, x2: nx, y2: ny, pen: s.pen, cor: s.cor, esp: s.esp, h: s.h, linha }); s.x = nx; s.y = ny; if (s.fill) s.fill.push([nx, ny]); }
+    function andar(d, linha) { const r = s.h * Math.PI / 180; mover(s.x + Math.cos(r) * d, s.y + Math.sin(r) * d, linha); }
+    function girar(a, linha) { s.h = ((s.h + a) % 360 + 360) % 360; push({ t: 'R', h: s.h, x: s.x, y: s.y, linha }); }
+    function valor(e, linha) {
+      switch (e.k) {
+        case 'n': case 's': return e.v;
+        case 'v': if (!(e.nome in env)) throw erro(linha, 'NameError', `"${e.nome}" ainda não existe.` + sugestao(e.nome, Object.keys(env))); return env[e.nome];
+        case 'u': return -num(valor(e.a, linha), linha, '-');
+        case 'b': {
+          const a = valor(e.a, linha), b = valor(e.b, linha);
+          if (e.op === '+' && (typeof a === 'string' || typeof b === 'string')) return String(a) + String(b);
+          if (typeof a !== 'number' || typeof b !== 'number') throw erro(linha, 'TypeError', `não dá para usar "${e.op}" entre texto e número.`);
+          if ((e.op === '/' || e.op === '//' || e.op === '%') && b === 0) throw erro(linha, 'ZeroDivisionError', 'divisão por zero.');
+          switch (e.op) { case '+': return a + b; case '-': return a - b; case '*': return a * b; case '/': return a / b; case '//': return Math.floor(a / b); case '%': return ((a % b) + b) % b; case '**': return a ** b; }
+        }
+        case 'c': {
+          if (FUNC[e.nome]) return FUNC[e.nome](...e.args.map(a => valor(a, linha)));
+          if (CMD[e.nome] || IGNORA.has(e.nome)) throw erro(linha, 'TypeError', `${e.nome}() é um comando, não um valor.`);
+          throw erro(linha, 'NameError', `não conheço a função "${e.nome}".` + sugestao(e.nome));
+        }
+      }
+    }
+    function comando(no) {
+      const { nome, linha } = no, c = CMD[nome];
+      if (!c) {
+        if (IGNORA.has(nome)) return;
+        if (FUNC[nome]) { valor({ k: 'c', nome, args: no.args }, linha); return; }
+        throw erro(linha, 'NameError', `não conheço o comando "${nome}".` + sugestao(nome));
+      }
+      const a = no.args.map(x => valor(x, linha));
+      const precisa = n => { if (a.length < n) throw erro(linha, 'TypeError', `${nome}() precisa de ${n === 1 ? 'um número' : n + ' números'} entre os parênteses, ex.: ${nome}(${n === 1 ? '100' : '50, 50'}).`); };
+      switch (c) {
+        case 'fd': precisa(1); andar(num(a[0], linha, nome), linha); break;
+        case 'bk': precisa(1); andar(-num(a[0], linha, nome), linha); break;
+        case 'rt': precisa(1); girar(-num(a[0], linha, nome), linha); break;
+        case 'lt': precisa(1); girar(num(a[0], linha, nome), linha); break;
+        case 'seth': precisa(1); girar(num(a[0], linha, nome) - s.h, linha); break;
+        case 'esp': precisa(1); s.esp = Math.max(.5, Math.min(40, num(a[0], linha, nome))); break;
+        case 'pu': s.pen = false; break;
+        case 'pd': s.pen = true; break;
+        case 'cor':
+          if (a.length >= 3 && a.every(v => typeof v === 'number')) { const k = a.slice(0, 3).some(v => v > 1) ? 1 : 255; s.cor = `rgb(${a.slice(0, 3).map(v => Math.round(v * k)).join(',')})`; }
+          else { if (!a.length) throw erro(linha, 'TypeError', 'diga a cor entre aspas, ex.: cor("roxo").'); s.cor = corValida(a[0], linha); if (a[1] !== undefined) s.fc = corValida(a[1], linha); }
+          break;
+        case 'fc': if (!a.length) throw erro(linha, 'TypeError', 'diga a cor, ex.: cor_preenchimento("amarelo").'); s.fc = corValida(a[0], linha); break;
+        case 'goto': precisa(2); mover(num(a[0], linha, nome), num(a[1], linha, nome), linha); break;
+        case 'home': mover(0, 0, linha); girar(-s.h, linha); break;
+        case 'circ': {
+          precisa(1); const r = num(a[0], linha, nome), ext = a[1] !== undefined ? num(a[1], linha, nome) : 360;
+          const passos = Math.max(8, Math.min(90, Math.round(Math.abs(r) * Math.abs(ext) / 360 / 2.2)));
+          const lado = 2 * Math.PI * Math.abs(r) * Math.abs(ext) / 360 / passos, giro = ext / passos * Math.sign(r || 1);
+          for (let i = 0; i < passos; i++) { andar(lado, linha); girar(giro, linha); }
+          break;
+        }
+        case 'bf': s.fill = [[s.x, s.y]]; break;
+        case 'ef': if (s.fill && s.fill.length > 2) push({ t: 'P', pts: s.fill, cor: s.fc || s.cor, borda: s.cor, esp: s.esp, linha }); s.fill = null; break;
+        case 'print': saida.push(a.map(v => typeof v === 'number' ? +v.toFixed(4) : v).join(' ')); push({ t: 'T', linha }); break;
+      }
+    }
+    function rodar(lista) {
+      for (const no of lista) {
+        if (no.k === 'cmd') comando(no);
+        else if (no.k === 'set') {
+          const v = valor(no.e, no.linha);
+          if (no.op === '=') env[no.nome] = v;
+          else { if (!(no.nome in env)) throw erro(no.linha, 'NameError', `"${no.nome}" ainda não existe.`); const o = env[no.nome]; env[no.nome] = no.op === '+=' ? (typeof o === 'string' ? o + v : o + num(v, no.linha, '+=')) : no.op === '-=' ? o - v : no.op === '*=' ? o * v : o / v; }
+        } else if (no.k === 'rep') {
+          const n = num(valor(no.n, no.linha), no.linha, 'repita');
+          if (n > 10000) throw erro(no.linha, 'RuntimeError', 'repita mais de 10 mil vezes é demais para esta bancada.');
+          for (let i = 0; i < n; i++) rodar(no.corpo);
+        } else if (no.k === 'for') {
+          const a = no.args.map(x => num(valor(x, no.linha), no.linha, 'range'));
+          const [ini, fim, passo] = a.length === 1 ? [0, a[0], 1] : [a[0], a[1], a[2] ?? 1];
+          if (!passo) throw erro(no.linha, 'ValueError', 'o passo do range() não pode ser zero.');
+          if (Math.abs((fim - ini) / passo) > 10000) throw erro(no.linha, 'RuntimeError', 'esse range() é grande demais para esta bancada.');
+          for (let i = ini; passo > 0 ? i < fim : i > fim; i += passo) { env[no.v] = i; rodar(no.corpo); }
+        }
+      }
+    }
+    rodar(prog);
+    return { ops, saida };
+  }
+
+  /* --- papel e animação --- */
+  function Papel(canvas, { fundo = '#fbfaf5', grade = '#ebe7d8', eixo = '#ddd7c3' } = {}) {
+    const g = canvas.getContext('2d'), S = canvas.width / 600;
+    function limpar() {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = fundo; g.fillRect(0, 0, canvas.width, canvas.height);
+      g.setTransform(S, 0, 0, S, 300 * S, 300 * S);
+      g.lineWidth = 1; g.strokeStyle = grade; g.beginPath();
+      for (let v = -300; v <= 300; v += 30) { g.moveTo(v, -300); g.lineTo(v, 300); g.moveTo(-300, v); g.lineTo(300, v); }
+      g.stroke(); g.strokeStyle = eixo; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -300); g.lineTo(0, 300); g.moveTo(-300, 0); g.lineTo(300, 0); g.stroke();
+      g.lineCap = 'round'; g.lineJoin = 'round';
+    }
+    function seg(x1, y1, x2, y2, cor, esp) { g.strokeStyle = cor; g.lineWidth = esp; g.beginPath(); g.moveTo(x1, -y1); g.lineTo(x2, -y2); g.stroke(); }
+    function poli(op) { g.fillStyle = op.cor; g.beginPath(); op.pts.forEach(([x, y], i) => i ? g.lineTo(x, -y) : g.moveTo(x, -y)); g.closePath(); g.fill(); g.strokeStyle = op.borda; g.lineWidth = op.esp; g.stroke(); }
+    limpar();
+    return { limpar, seg, poli };
+  }
+  function Animador(papel, { passo: aoPasso, linha: aoLinha, fim: aoFim } = {}) {
+    let raf = 0;
+    const parar = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+    function desenharTudo(ops) { for (const op of ops) { if (op.t === 'L' && op.pen) papel.seg(op.x1, op.y1, op.x2, op.y2, op.cor, op.esp); else if (op.t === 'P') papel.poli(op); } }
+    function rodar(ops, segundos) {
+      parar(); papel.limpar();
+      let total = 0; for (const op of ops) if (op.t === 'L') total += Math.hypot(op.x2 - op.x1, op.y2 - op.y1);
+      const giros = ops.length;
+      if (segundos <= 0 || REDUZIR_MOV) { desenharTudo(ops); const u = ops[ops.length - 1]; aoPasso && u && aoPasso(u.x2 ?? u.x ?? 0, u.y2 ?? u.y ?? 0, u.h ?? 0, 1); aoFim && aoFim(); return; }
+      const vel = Math.max(4, total / (segundos * 60)), custoGiro = Math.max(.4, total / Math.max(1, giros) * .12);
+      let i = 0, feito = 0, x = 0, y = 0, h = 0, ultimaLinha = -1;
+      const quadro = () => {
+        let orc = vel;
+        while (orc > 0 && i < ops.length) {
+          const op = ops[i];
+          if (op.t === 'L') {
+            const dx = op.x2 - op.x1, dy = op.y2 - op.y1, L = Math.hypot(dx, dy);
+            const d = Math.min(L - feito, orc), a = L ? feito / L : 0, b = L ? (feito + d) / L : 1;
+            if (op.pen && L > 0) papel.seg(op.x1 + dx * a, op.y1 + dy * a, op.x1 + dx * b, op.y1 + dy * b, op.cor, op.esp);
+            feito += d; orc -= Math.max(d, .5); x = op.x1 + dx * b; y = op.y1 + dy * b; h = op.h;
+            if (feito >= L - 1e-9) { i++; feito = 0; }
+          } else { if (op.t === 'R') { x = op.x; y = op.y; h = op.h; orc -= custoGiro; } else if (op.t === 'P') { papel.poli(op); orc -= 1; } else orc -= .5; i++; }
+        }
+        const lin = (ops[Math.min(i, ops.length - 1)] || {}).linha;
+        if (lin !== ultimaLinha) { ultimaLinha = lin; aoLinha && aoLinha(lin); }
+        aoPasso && aoPasso(x, y, h, i / ops.length);
+        if (i < ops.length) raf = requestAnimationFrame(quadro); else { raf = 0; aoFim && aoFim(); }
+      };
+      raf = requestAnimationFrame(quadro);
+    }
+    return { rodar, parar, ativo: () => !!raf };
+  }
+  return { compilar, executar, Papel, Animador, ErroPy, CMD };
+})();
+
+/* ---------- M1: a tartaruga desenha a espiral do código ao lado, em loop ---------- */
+(() => {
+  const cv = document.getElementById('telaM1'), pre = document.getElementById('codM1');
+  const linhas = [...pre.querySelectorAll('.l')];
+  const codigo = 'import turtle as t\n\nt.pensize(2)\nt.color("purple")\nfor i in range(80):\n    t.forward(i * 3.2)\n    t.left(119)';
+  const { ops } = TARTARUGA.executar(TARTARUGA.compilar(codigo));
+  // enquadra o desenho na folha (o código continua o mesmo, só a câmera aproxima)
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  ops.forEach(o => { if (o.t === 'L') { x0 = Math.min(x0, o.x1, o.x2); x1 = Math.max(x1, o.x1, o.x2); y0 = Math.min(y0, o.y1, o.y2); y1 = Math.max(y1, o.y1, o.y2); } });
+  const k = 500 / Math.max(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  ops.forEach(o => { if (o.t === 'L') { o.x1 = (o.x1 - cx) * k; o.x2 = (o.x2 - cx) * k; o.y1 = (o.y1 - cy) * k; o.y2 = (o.y2 - cy) * k; o.esp = 2.4; } });
+  const papel = TARTARUGA.Papel(cv, { fundo: '#fbfaf5', grade: '#efeadb', eixo: '#e4dec9' });
+  let atual = null, espera = 0, ligado = false;
+  const anim = TARTARUGA.Animador(papel, {
+    linha: n => { if (atual) atual.classList.remove('at'); atual = linhas[n - 1] || null; if (atual) atual.classList.add('at'); },
+    fim: () => { if (atual) atual.classList.remove('at'); atual = null; if (ligado) espera = setTimeout(() => anim.rodar(ops, 5), 2200); }
+  });
+  quandoVisivel(cv, () => { if (ligado) return; ligado = true; if (!anim.ativo()) anim.rodar(ops, REDUZIR_MOV ? 0 : 5); },
+    () => { ligado = false; clearTimeout(espera); anim.parar(); if (atual) atual.classList.remove('at'); atual = null; });
+})();
+
+/* ---------- M2: terminal rodando o jogo de adivinhação ---------- */
+(() => {
+  const term = document.getElementById('termM2');
+  const roteiro = [['cmd', 'python adivinha.py'], ['out', 'Pensei num número de 1 a 100.'], ['inp', '50'], ['out', 'Mais alto!'], ['inp', '75'], ['out', 'Mais baixo!'], ['inp', '62'], ['out', 'Mais alto!'], ['inp', '68'], ['ok', 'Acertou em 4 tentativas!']];
+  let t = 0, i = 0, c = 0, ligado = false, linhaEl = null;
+  const cursor = document.createElement('span'); cursor.className = 'cursor';
+  function passo() {
+    if (!ligado) return;
+    if (i >= roteiro.length) { t = setTimeout(() => { term.textContent = ''; i = 0; c = 0; passo(); }, 3000); return; }
+    const [tipo, txt] = roteiro[i];
+    if (c === 0) { linhaEl = document.createElement('span'); linhaEl.className = 'ln ' + tipo; term.appendChild(linhaEl); }
+    if (tipo === 'cmd' || tipo === 'inp') {
+      const prefixo = tipo === 'inp' ? '> ' : '';
+      c++; linhaEl.textContent = prefixo + txt.slice(0, c); linhaEl.appendChild(cursor);
+      if (c < txt.length) { t = setTimeout(passo, 70 + Math.random() * 60); return; }
+      t = setTimeout(() => { cursor.remove(); i++; c = 0; passo(); }, 420); return;
+    }
+    linhaEl.textContent = txt; i++; c = 0; t = setTimeout(passo, 520);
+  }
+  if (REDUZIR_MOV) { roteiro.forEach(([tipo, txt]) => { const s = document.createElement('span'); s.className = 'ln ' + tipo; s.textContent = (tipo === 'inp' ? '> ' : '') + txt; term.appendChild(s); }); return; }
+  quandoVisivel(term, () => { if (ligado) return; ligado = true; passo(); }, () => { ligado = false; clearTimeout(t); });
+})();
+
+/* ---------- M3: o loop() do Arduino pisca o LED, mexe o servo e escreve no serial ---------- */
+(() => {
+  const vis = document.getElementById('m3vis'), serial = document.getElementById('serialM3');
+  const linhas = [...document.querySelectorAll('#codM3 .l')];
+  let alto = false, carro = 0, int = 0, linhaAt = null;
+  const marca = ns => { linhas.forEach((l, k) => l.classList.toggle('at', ns.includes(k + 1))); };
+  function tique() {
+    alto = !alto; vis.classList.toggle('ligado', alto);
+    marca(alto ? [4, 5] : [7, 8]);
+    if (alto) { carro++; const s = document.createElement('span'); s.textContent = `carro ${String(carro).padStart(2, '0')} · cancela 90° · LED 13 HIGH`; serial.appendChild(s); while (serial.children.length > 6) serial.firstChild.remove(); }
+  }
+  quandoVisivel(vis, () => { if (!int) { tique(); int = setInterval(tique, 1000); } }, () => { clearInterval(int); int = 0; });
+})();
+
+/* ---------- M4: CSS ao vivo que pinta o Pixelim 3D ---------- */
+const TEMA_PADRAO = { chassi: '#6b7299', visor: '#14162b', led: '#4fe3ff', detalhe: '#ff4fb8' };
+(() => {
+  const ta = document.getElementById('cssPixelim'), pre = document.getElementById('preSite'), st = document.getElementById('cssStatus');
+  const TEMAS = {
+    'padrão': TEMA_PADRAO,
+    neon: { chassi: '#2a2350', visor: '#05010f', led: '#39ff88', detalhe: '#ff2bd6' },
+    oficina: { chassi: '#e0913a', visor: '#1b1d2e', led: '#ffd23d', detalhe: '#2f6fe0' },
+    'mar': { chassi: '#2f8fae', visor: '#062633', led: '#9ff3ff', detalhe: '#ffc83d' },
+    papel: { chassi: '#e6e1d2', visor: '#fbfaf5', led: '#7b4fe0', detalhe: '#ff5a5f' },
+  };
+  const texto = t => `/* tema do Pixelim */\n:root {\n  --chassi: ${t.chassi};\n  --visor: ${t.visor};\n  --led: ${t.led};\n  --detalhe: ${t.detalhe};\n}\n`;
+  const norm = document.createElement('canvas').getContext('2d');
+  function aplicar() {
+    const achados = {}, ruins = [];
+    for (const m of ta.value.matchAll(/--(chassi|visor|led|detalhe)\s*:\s*([^;}\n]+)/g)) {
+      const v = m[2].trim();
+      if (CSS.supports('color', v)) { norm.fillStyle = '#000'; norm.fillStyle = v; achados[m[1]] = norm.fillStyle; } else ruins.push(`--${m[1]}: ${v}`);
+    }
+    const tema = { ...TEMA_PADRAO, ...achados };
+    for (const k in tema) pre.style.setProperty('--' + k, tema[k]);
+    if (ruins.length) { st.className = 'css-status erro'; st.textContent = `Opa, um bug! "${ruins[0]}" não é uma cor que o CSS conhece.`; }
+    else { const n = Object.keys(achados).length; st.className = 'css-status ok'; st.innerHTML = `${n} ${n === 1 ? 'variável aplicada' : 'variáveis aplicadas'} ao <b>Pixelim</b>${n < 4 ? ' (as outras ficam no padrão)' : ''}.`; }
+    window.PIXELIM_TEMA = tema;
+    window.dispatchEvent(new CustomEvent('pixelim-tema', { detail: tema }));
+  }
+  ta.value = texto(TEMA_PADRAO);
+  ta.addEventListener('input', aplicar);
+  ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const p = ta.selectionStart; ta.setRangeText('  ', p, ta.selectionEnd, 'end'); aplicar(); } });
+  const caixa = document.getElementById('temas');
+  for (const nome in TEMAS) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<i style="background:${TEMAS[nome].chassi}"></i>${nome}`;
+    b.addEventListener('click', () => { ta.value = texto(TEMAS[nome]); aplicar(); });
+    caixa.appendChild(b);
+  }
+  aplicar();
+})();
+
+/* ---------- M5: o app Cofrinho ---------- */
+(() => {
+  let saldo = 35;
+  const el = document.getElementById('saldoApp'), hist = document.getElementById('histApp');
+  function mexer(v, nome) {
+    saldo = Math.max(0, saldo + v); el.textContent = 'R$ ' + saldo;
+    const li = document.createElement('li'); li.innerHTML = `<span>${nome}</span><b class="${v > 0 ? 'mais' : 'menos'}">${v > 0 ? '+' : '−'}${Math.abs(v)}</b>`;
+    hist.prepend(li); while (hist.children.length > 4) hist.lastChild.remove();
+    if (window.gsap && !REDUZIR_MOV) gsap.fromTo(el, { scale: 1.15 }, { scale: 1, duration: .3, ease: 'back.out(3)' });
+    window.dispatchEvent(new CustomEvent('pixelim-app', { detail: saldo }));
+  }
+  document.getElementById('appMais').addEventListener('click', () => mexer(5, 'ganhei'));
+  document.getElementById('appMenos').addEventListener('click', () => mexer(-2, 'gastei'));
+})();
+
+/* ---------- M6: cifra de César ---------- */
+(() => {
+  const ent = document.getElementById('cesarIn'), k = document.getElementById('cesarK'), kv = document.getElementById('cesarKv'), sai = document.getElementById('cesarOut');
+  const tira = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  function cifrar() {
+    const n = +k.value; kv.textContent = n;
+    sai.textContent = tira(ent.value).replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 65 + n) % 26 + 65)) || '…';
+  }
+  ent.addEventListener('input', cifrar); k.addEventListener('input', cifrar); cifrar();
+})();
+
+/* ---------- M7: um classificador que aprende com exemplos ---------- */
+(() => {
+  const cv = document.getElementById('telaIA'), g = cv.getContext('2d');
+  const W = 520, H = 300, PR = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * PR; cv.height = H * PR; g.scale(PR, PR);
+  const R = { x0: 50, y0: 20, x1: 505, y1: 262 };                 // área do gráfico
+  const LARG = [4, 14], ALT = [4, 32];                              // largura e altura em cm
+  const px = l => R.x0 + (l - LARG[0]) / (LARG[1] - LARG[0]) * (R.x1 - R.x0);
+  const py = a => R.y1 - (a - ALT[0]) / (ALT[1] - ALT[0]) * (R.y1 - R.y0);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const dados = [];
+  for (let i = 0; i < 9; i++) dados.push({ l: rnd(7.5, 11.5), a: rnd(7, 13), c: 0 });   // canecas: baixas e largas
+  for (let i = 0; i < 9; i++) dados.push({ l: rnd(5.5, 9), a: rnd(19, 29), c: 1 });     // garrafas: altas
+  let w = [0, 0, 0], epoca = 0, timer = 0, ligado = false, classe = 0;
+  const nl = l => (l - 9) / 5, na = a => (a - 18) / 14;
+  const prever = d => (w[0] * nl(d.l) + w[1] * na(d.a) + w[2]) > 0 ? 1 : 0;
+  const acertos = () => dados.filter(d => prever(d) === d.c).length / dados.length;
+  function desenhar() {
+    g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    // regiões coloridas pelo modelo (o "mapa" do que ele acha)
+    if (epoca) { const passo = 13; for (let x = R.x0; x < R.x1; x += passo) for (let y = R.y0; y < R.y1; y += passo) {
+      const l = LARG[0] + (x + passo / 2 - R.x0) / (R.x1 - R.x0) * (LARG[1] - LARG[0]), a = ALT[0] + (R.y1 - y - passo / 2) / (R.y1 - R.y0) * (ALT[1] - ALT[0]);
+      g.fillStyle = prever({ l, a }) ? 'rgba(255,138,61,.10)' : 'rgba(123,79,224,.09)'; g.fillRect(x, y, passo, passo); } }
+    g.strokeStyle = '#e9e5d6'; g.lineWidth = 1; g.beginPath();
+    for (let l = 4; l <= 14; l += 2) { g.moveTo(px(l), R.y0); g.lineTo(px(l), R.y1); }
+    for (let a = 4; a <= 32; a += 4) { g.moveTo(R.x0, py(a)); g.lineTo(R.x1, py(a)); }
+    g.stroke(); g.strokeStyle = '#1f2340'; g.lineWidth = 2; g.beginPath(); g.moveTo(R.x0, R.y0); g.lineTo(R.x0, R.y1); g.lineTo(R.x1, R.y1); g.stroke();
+    g.fillStyle = '#565b80'; g.font = '600 11px ui-monospace, Consolas, monospace';
+    g.textAlign = 'center'; for (let l = 4; l <= 14; l += 2) g.fillText(l, px(l), R.y1 + 15); g.fillText('largura (cm)', (R.x0 + R.x1) / 2, H - 4);
+    g.textAlign = 'right'; for (let a = 8; a <= 32; a += 8) g.fillText(a, R.x0 - 7, py(a) + 4);
+    g.save(); g.translate(13, (R.y0 + R.y1) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('altura (cm)', 0, 0); g.restore();
+    // fronteira de decisão
+    if (epoca && Math.abs(w[1]) > 1e-6) {
+      const aDe = l => (-(w[0] * nl(l) + w[2]) / w[1]) * 14 + 18;
+      g.save(); g.beginPath(); g.rect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0); g.clip();
+      g.strokeStyle = '#1f2340'; g.lineWidth = 2.5; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(px(LARG[0]), py(aDe(LARG[0]))); g.lineTo(px(LARG[1]), py(aDe(LARG[1]))); g.stroke(); g.restore();
+    }
+    for (const d of dados) {
+      const x = px(d.l), y = py(d.a), certo = !epoca || prever(d) === d.c;
+      g.fillStyle = d.c ? '#ff8a3d' : '#7b4fe0'; g.strokeStyle = '#1f2340'; g.lineWidth = 2;
+      g.beginPath(); if (d.c) g.rect(x - 7, y - 7, 14, 14); else g.arc(x, y, 7.5, 0, Math.PI * 2); g.fill(); g.stroke();
+      if (!certo) { g.strokeStyle = '#ff3d5a'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.stroke(); }
+    }
+    g.textAlign = 'left'; g.font = '700 12px ui-monospace, Consolas, monospace';
+    g.fillStyle = '#7b4fe0'; g.fillText('● caneca', R.x0 + 12, R.y0 + 14); g.fillStyle = '#d8691d'; g.fillText('■ garrafa', R.x0 + 92, R.y0 + 14);
+    document.getElementById('iaEpoca').textContent = epoca;
+    document.getElementById('iaAcerto').textContent = epoca ? Math.round(acertos() * 100) + '%' : '–';
+  }
+  function treinarEpoca() {
+    epoca++;
+    for (const d of dados) { const e = d.c - prever(d); if (e) { w[0] += .35 * e * nl(d.l); w[1] += .35 * e * na(d.a); w[2] += .35 * e; } }
+    desenhar();
+    if (ligado && acertos() < 1 && epoca < 40) timer = setTimeout(treinarEpoca, 260);
+  }
+  function recomecar() { clearTimeout(timer); w = [rnd(-1, 1), rnd(-.3, .3), rnd(-1, 1)]; epoca = 0; desenhar(); if (ligado) timer = setTimeout(treinarEpoca, 500); }
+  const bC = document.getElementById('iaCaneca'), bG = document.getElementById('iaGarrafa');
+  const escolhe = c => { classe = c; bC.setAttribute('aria-pressed', c === 0); bG.setAttribute('aria-pressed', c === 1); };
+  bC.addEventListener('click', () => escolhe(0)); bG.addEventListener('click', () => escolhe(1));
+  document.getElementById('iaTreinar').addEventListener('click', recomecar);
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) return;
+    dados.push({ l: LARG[0] + (x - R.x0) / (R.x1 - R.x0) * (LARG[1] - LARG[0]), a: ALT[0] + (R.y1 - y) / (R.y1 - R.y0) * (ALT[1] - ALT[0]), c: classe });
+    clearTimeout(timer); desenhar(); if (ligado) timer = setTimeout(treinarEpoca, 200);
+  });
+  desenhar();
+  quandoVisivel(cv, () => { if (ligado) return; ligado = true; recomecar(); }, () => { ligado = false; clearTimeout(timer); });
+  // letra em binário
+  const byte = document.getElementById('bitByte'); byte.innerHTML = '<i></i>'.repeat(8);
+  const bits = [...byte.children], letras = 'PIXEL';
+  let k = 0, intB = 0;
+  function letra() { const ch = letras[k++ % letras.length], n = ch.charCodeAt(0), s = n.toString(2).padStart(8, '0');
+    document.getElementById('bitLetra').textContent = ch; document.getElementById('bitTxt').textContent = `= ${n} em binário`;
+    bits.forEach((b, i) => { b.textContent = s[i]; b.classList.toggle('on', s[i] === '1'); }); }
+  letra();
+  quandoVisivel(byte, () => { if (!intB && !REDUZIR_MOV) intB = setInterval(letra, 1600); }, () => { clearInterval(intB); intB = 0; });
+})();
+
+/* =====================================================================
+   LABORATÓRIO: editor + tartaruga + papel do Pixelim
+   ===================================================================== */
+(() => {
+  const ed = document.getElementById('editor'), nums = document.getElementById('numLinhas'), marca = document.getElementById('marcaLinha');
+  const cons = document.getElementById('consoleLab'), folha = document.getElementById('papelLab'), tart = document.getElementById('tartaruga');
+  const EXEMPLOS = {
+    'estrela': '# uma estrela: 5 pontas, giro de 144 graus\nlevanta()\nvai_para(-150, 40)\nabaixa()\ncor("roxo")\nespessura(6)\nrepita 5:\n    frente(300)\n    direita(144)\n',
+    'quadrado': '# quatro lados iguais\nlevanta()\nvai_para(-120, 120)\nabaixa()\nespessura(5)\nrepita 4:\n    frente(240)\n    direita(90)\n',
+    'espiral': '# a variável i cresce a cada volta\ncor("ciano")\nespessura(2)\nfor i in range(110):\n    frente(i * 2.5)\n    direita(91)\n',
+    'flor': '# laço dentro de laço\ncor("rosa")\nespessura(2)\nrepita 12:\n    repita 36:\n        frente(13)\n        direita(10)\n    direita(30)\n',
+    'mural aleatório': '# cada vez que você roda, sai diferente\nespessura(3)\nrepita 9:\n    levanta()\n    vai_para(aleatorio(-230, 200), aleatorio(-200, 230))\n    abaixa()\n    cor(cor_aleatoria())\n    lado = aleatorio(30, 90)\n    repita 5:\n        frente(lado)\n        direita(144)\n',
+    'com bug': '# tem um erro de digitação aqui. Ache e conserte!\nrepita 6:\n    frente(150)\n    direita(60)\n    frenet(10)\n',
+  };
+  const COLA = ['frente(100)', 'tras(50)', 'direita(90)', 'esquerda(90)', 'repita 4:', 'for i in range(10):', 'cor("roxo")', 'espessura(5)', 'levanta()', 'abaixa()', 'vai_para(0, 0)', 'circulo(80)', 'aleatorio(1, 100)'];
+  const papel = TARTARUGA.Papel(folha);
+  window.PIXELIM_PAPEL = folha;
+  window.PIXELIM_TART = { x: 0, y: 0, ativo: false, sujo: true };
+  let LH = 24, PAD = 14, folhaW = 1, turbo = false;
+  let ultimaPos = [0, 0, 0];
+  new ResizeObserver(() => { folhaW = folha.clientWidth; poeTartaruga(...ultimaPos); }).observe(folha);
+  function poeTartaruga(x, y, h) {
+    ultimaPos = [x, y, h];
+    const k = folhaW / 600;
+    tart.style.transform = `translate(${(x + 300) * k}px, ${(300 - y) * k}px) rotate(${-h}deg)`;
+    window.PIXELIM_TART.x = x / 300; window.PIXELIM_TART.y = y / 300; window.PIXELIM_TART.sujo = true;
+  }
+  function numerar() { const n = ed.value.split('\n').length; let s = ''; for (let i = 1; i <= n; i++) s += i + '\n'; nums.textContent = s; }
+  let linhaMarcada = 0;
+  function marcar(n, tipo = '') {
+    linhaMarcada = n; marca.className = 'marca' + (tipo ? ' ' + tipo : '');
+    if (!n) { marca.style.opacity = 0; return; }
+    marca.style.opacity = 1; marca.style.transform = `translateY(${PAD + (n - 1) * LH - ed.scrollTop}px)`;
+  }
+  ed.addEventListener('scroll', () => { nums.style.transform = `translateY(${-ed.scrollTop}px)`; if (linhaMarcada) marcar(linhaMarcada, marca.classList.contains('erro') ? 'erro' : ''); });
+  ed.addEventListener('input', () => { numerar(); if (marca.classList.contains('erro')) marcar(0); });
+  ed.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); rodar(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); ed.setRangeText('    ', ed.selectionStart, ed.selectionEnd, 'end'); numerar(); return; }
+    if (e.key === 'Enter') {
+      const ini = ed.value.lastIndexOf('\n', ed.selectionStart - 1) + 1, linha = ed.value.slice(ini, ed.selectionStart);
+      let rec = linha.match(/^ */)[0]; if (/:\s*$/.test(linha)) rec += '    ';
+      e.preventDefault(); ed.setRangeText('\n' + rec, ed.selectionStart, ed.selectionEnd, 'end'); numerar();
+    }
+  });
+  const anim = TARTARUGA.Animador(papel, {
+    passo: (x, y, h) => { poeTartaruga(x, y, h); },
+    linha: n => marcar(n),
+    fim: () => { marcar(0); window.PIXELIM_TART.ativo = false; window.PIXELIM_TART.sujo = true; }
+  });
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function rodar(silencioso = false) {
+    let r;
+    try { r = TARTARUGA.executar(TARTARUGA.compilar(ed.value)); }
+    catch (err) {
+      if (!(err instanceof TARTARUGA.ErroPy)) throw err;
+      anim.parar(); window.PIXELIM_TART.ativo = false;
+      const aviso = err.tipo === 'Aviso';
+      cons.innerHTML = `<span class="${aviso ? 'dica' : 'erro'}">${aviso ? 'Ei' : 'Opa, um bug! Bora consertar?'}</span>\n<span class="${aviso ? 'dica' : 'erro'}">  linha ${err.linha}${aviso ? '' : ' · ' + err.tipo}: ${esc(err.message)}</span>`;
+      cons.style.whiteSpace = 'pre-wrap';
+      marcar(err.linha, 'erro');
+      const k = err.linha - 1; const topo = k * LH; if (topo < ed.scrollTop || topo > ed.scrollTop + ed.clientHeight - LH * 2) ed.scrollTop = Math.max(0, topo - LH * 2);
+      return;
+    }
+    const nTracos = r.ops.filter(o => o.t === 'L').length;
+    cons.style.whiteSpace = 'pre-wrap';
+    cons.innerHTML = (r.saida.length ? r.saida.slice(-4).map(s => `<span class="sai">${esc(String(s))}</span>`).join('\n') + '\n' : '') +
+      `<span class="ok">✓ Pixel-tástico! ${nTracos} ${nTracos === 1 ? 'traço' : 'traços'} desenhados.</span>`;
+    window.PIXELIM_TART.ativo = !silencioso;
+    anim.rodar(r.ops, silencioso ? 0 : turbo ? .8 : Math.min(5, 1.2 + nTracos * .05));
+    if (!silencioso) window.dispatchEvent(new Event('pixelim-desenho'));
+  }
+  document.getElementById('btRodar').addEventListener('click', () => rodar());
+  document.getElementById('btTurbo').addEventListener('click', e => { turbo = !turbo; e.currentTarget.setAttribute('aria-pressed', turbo); });
+  document.getElementById('btLimparLab').addEventListener('click', () => { anim.parar(); papel.limpar(); poeTartaruga(0, 0, 0); window.PIXELIM_TART.ativo = false; marcar(0); cons.innerHTML = '<span class="dica">&gt;&gt;&gt; folha limpa. Escreva e aperte Rodar.</span>'; });
+  const caixaEx = document.getElementById('exemplos');
+  for (const nome in EXEMPLOS) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = nome;
+    b.addEventListener('click', () => { ed.value = EXEMPLOS[nome]; ed.scrollTop = 0; numerar(); marcar(0); rodar(); });
+    caixaEx.appendChild(b);
+  }
+  const cola = document.getElementById('cola');
+  COLA.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+    b.addEventListener('click', () => { const ini = ed.value.lastIndexOf('\n', ed.selectionStart - 1) + 1, rec = ed.value.slice(ini, ed.selectionStart).match(/^ */)[0];
+      const fim = ed.value.indexOf('\n', ed.selectionStart), linhaVazia = !ed.value.slice(ini, fim < 0 ? undefined : fim).trim();
+      ed.focus(); ed.setRangeText((linhaVazia ? '' : '\n' + rec) + c, linhaVazia ? ed.selectionStart : (fim < 0 ? ed.value.length : fim), linhaVazia ? ed.selectionEnd : (fim < 0 ? ed.value.length : fim), 'end'); numerar(); });
+    cola.appendChild(b); });
+  ed.value = EXEMPLOS.estrela; numerar();
+  rodar(true);
+  cons.innerHTML = '<span class="dica">&gt;&gt;&gt; aperte Rodar ou Ctrl + Enter. Depois mude um número e rode de novo.</span>';
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const REDUZIR = matchMedia('(prefers-reduced-motion: reduce)').matches;
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- rolagem suave ---------- */
+let lenis = null;
+if (!REDUZIR && window.Lenis) {
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const alvo = a.getAttribute('href'); if (alvo.length < 2) return;
+    e.preventDefault(); lenis.scrollTo(alvo, { offset: 0 });
+  }));
+}
+
+/* ================= O PIXELIM ROBÔ DE BANCADA ================= */
+const canvas = document.getElementById('cena');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+let PR_MAX = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(PR_MAX);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const cena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
+const CAM_Z = 46;
+camera.position.set(0, 6, CAM_Z);
+camera.lookAt(0, 0, 0);
+cena.add(new THREE.HemisphereLight(0xffffff, 0xc4c8e6, 1.25));
+const luzSol = new THREE.DirectionalLight(0xffffff, 2.4); luzSol.position.set(12, 18, 18); cena.add(luzSol);
+const contra = new THREE.DirectionalLight(0xb59bff, 1.0); contra.position.set(-14, 6, -8); cena.add(contra);
+const tras = new THREE.DirectionalLight(0xffffff, 1.0); tras.position.set(0, 8, -20); cena.add(tras);
+
+const raiz = new THREE.Group(); cena.add(raiz);
+const corpo = new THREE.Group(); raiz.add(corpo);
+
+// parte 0 = robô de bancada v1; partes 1..7 = upgrades dos módulos
+const PARTES = 8;
+const progresso = new Float32Array(PARTES);
+const voxels = [], objetos = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function origemVoo(alvo, longe = 1) {
+  const d = new THREE.Vector3(rnd(-1, 1), rnd(-.6, 1), rnd(-.4, 1)).normalize();
+  return alvo.clone().add(d.multiplyScalar(rnd(12, 26) * longe));
+}
+function objeto(malha, parte, longe = 1, pai = corpo) {
+  const alvo = malha.position.clone();
+  objetos.push({ malha, alvo, de: origemVoo(alvo, longe), atraso: Math.random() * .6, parte, escala: malha.scale.clone(), giro: rnd(-3, 3), rotY: malha.rotation.y });
+  pai.add(malha);
+  return malha;
+}
+const RB = (x, y, z, s = 2, r = .1) => new RoundedBoxGeometry(x, y, z, s, r);
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .45, ...extra });
+
+/* --- materiais do tema (o CSS do Módulo 4 muda essas cores) --- */
+const TEMA = { ...(window.PIXELIM_TEMA || { chassi: '#6b7299', visor: '#14162b', led: '#4fe3ff', detalhe: '#ff4fb8' }) };
+const matChassi = mat(TEMA.chassi, { metalness: .35, roughness: .42 });
+const matJunta = mat('#3d4266', { metalness: .4, roughness: .4 });
+const matMetal = mat('#dfe2ee', { metalness: .85, roughness: .28 });
+const matDetalhe = mat(TEMA.detalhe, { roughness: .35, emissive: TEMA.detalhe, emissiveIntensity: .25 });
+const matLed = new THREE.MeshBasicMaterial({ color: TEMA.led, toneMapped: false });
+const matVisor = mat(TEMA.visor, { roughness: .2, metalness: .2 });
+const matEsteira = mat('#24263d', { roughness: .75 });
+const matPreto = mat('#15172b', { roughness: .3 });
+
+/* --- chassi de voxels: caixa oca 8×7×6 com faixa de sinalização na base --- */
+const W = 8, H = 7, D = 6;
+const LUM = [-.05, -.02, 0, .03];
+for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) {
+  if (x > 0 && x < W - 1 && y > 0 && y < H - 1 && z > 0 && z < D - 1) continue;
+  const px = x - (W - 1) / 2, py = y - (H - 1) / 2, pz = z - (D - 1) / 2;
+  const alvo = new THREE.Vector3(px, py, pz);
+  const bordas = (x === 0 || x === W - 1) + (y === 0 || y === H - 1) + (z === 0 || z === D - 1);
+  let tipo = 'chassi', lum = LUM[(Math.random() * LUM.length) | 0], fixa = null;
+  if (y === 0) { tipo = 'fixa'; fixa = new THREE.Color(((x + z) & 1) ? '#ffc83d' : '#2a2d45'); }
+  else if (y === H - 1) lum += .06;
+  if (bordas >= 2 && y > 0) lum -= .07;
+  voxels.push({ alvo, de: origemVoo(alvo), atraso: Math.random(), parte: 0, tipo, lum, fixa, tam: 1, giro: rnd(-3, 3) });
+}
+const inst = new THREE.InstancedMesh(new RoundedBoxGeometry(.95, .95, .95, 2, .1), new THREE.MeshStandardMaterial({ roughness: .4, metalness: .25 }), voxels.length);
+inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+const corTmp = new THREE.Color();
+function pintarChassi() {
+  const base = new THREE.Color(TEMA.chassi);
+  voxels.forEach((v, i) => inst.setColorAt(i, v.tipo === 'fixa' ? v.fixa : corTmp.copy(base).offsetHSL(0, 0, v.lum)));
+  inst.instanceColor.needsUpdate = true;
+}
+pintarChassi();
+corpo.add(inst);
+
+/* --- visor com tela (canvas): olhos de LED na v1, terminal no Módulo 2 --- */
+const visorCv = document.createElement('canvas'); visorCv.width = 320; visorCv.height = 188;
+const visorTex = new THREE.CanvasTexture(visorCv); visorTex.colorSpace = THREE.SRGBColorSpace;
+const placaVisor = new THREE.Mesh(RB(6.5, 4.1, .4, 2, .3), matVisor); placaVisor.position.set(0, 1.05, 3.02); objeto(placaVisor, 0, .6);
+const telaVisor = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 3.47), new THREE.MeshBasicMaterial({ map: visorTex, toneMapped: false })); telaVisor.position.set(0, 1.05, 3.23); objeto(telaVisor, 0, .6);
+const olhosLed = [];
+for (const sx of [-1, 1]) { const o = new THREE.Mesh(RB(1.05, 1.05, .3, 2, .22), matLed); o.position.set(sx * 1.4, 1.25, 3.33); olhosLed.push(objeto(o, 0, .6)); objetos[objetos.length - 1].olho = true; }
+const LINHAS_COD = ['for i in range(36):', '    t.forward(140)', '    t.left(170)', 'while chute != segredo:', '    chute = int(input())', 'if chute < segredo:', '    print("Mais alto!")', 'digitalWrite(13, HIGH);', 'cancela.write(90);', ':root { --led: ciano }', 'modelo.treinar(dados)'];
+let modoTerminal = false, rolagemCod = 0, cursorLigado = true;
+function desenharVisor() {
+  const g = visorCv.getContext('2d'), w = visorCv.width, h = visorCv.height;
+  g.fillStyle = TEMA.visor; g.fillRect(0, 0, w, h);
+  if (!modoTerminal) { visorTex.needsUpdate = true; return; }
+  g.fillStyle = TEMA.led; g.textBaseline = 'alphabetic';
+  g.font = 'bold 64px ui-monospace, Consolas, monospace';
+  for (const cx of [62, 194]) { g.fillText('>', cx, 98); if (cursorLigado) g.fillRect(cx + 40, 86, 30, 9); }
+  g.globalAlpha = .55; g.font = '600 15px ui-monospace, Consolas, monospace';
+  for (let k = 0; k < 3; k++) g.fillText(LINHAS_COD[(rolagemCod + k) % LINHAS_COD.length], 18, 136 + k * 18);
+  g.globalAlpha = 1;
+  visorTex.needsUpdate = true;
+}
+desenharVisor();
+
+/* --- grade de ventilação (sai quando a placa do M3 entra) e parafusos --- */
+const grelha = new THREE.Group(); grelha.position.set(0, -1.75, 3.0);
+for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(RB(3.6, .26, .2, 1, .08), matJunta); b.position.y = .45 - i * .5; grelha.add(b); }
+objeto(grelha, 0, .6);
+const geoParafuso = new THREE.CylinderGeometry(.2, .2, .16, 14), geoFenda = new THREE.BoxGeometry(.3, .06, .05);
+function parafuso(x, y, z, eixo) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const c = new THREE.Mesh(geoParafuso, matMetal), f = new THREE.Mesh(geoFenda, matPreto);
+  if (eixo === 'z') { c.rotation.x = Math.PI / 2; f.position.z = .09; f.rotation.z = rnd(0, 3); }
+  else { c.rotation.z = Math.PI / 2; f.position.x = .09 * Math.sign(x); f.rotation.x = rnd(0, 3); f.rotation.y = Math.PI / 2; }
+  g.add(c, f); return g;
+}
+{
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) for (const y of [2.55, -2.25]) g.add(parafuso(sx * 3.45, y, 3.0, 'z'));
+  for (const sx of [-1, 1]) for (const z of [-2.1, 2.1]) for (const y of [2.55, -2.25]) g.add(parafuso(sx * 3.98, y, z, 'x'));
+  objeto(g, 0, .5);
+}
+/* --- antena --- */
+{
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.38, .5, .5, 16), matJunta); base.position.set(0, 3.72, 0); objeto(base, 0, .6);
+  const haste = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, 1.9, 10), matMetal); haste.position.set(0, 4.9, 0); objeto(haste, 0, .6);
+}
+const ponta = new THREE.Mesh(RB(1, 1, 1, 2, .2), matDetalhe); ponta.position.set(0, 6.15, 0); objeto(ponta, 0);
+const luzAntena = new THREE.PointLight(TEMA.detalhe, 10, 12); ponta.add(luzAntena);
+/* --- braços: o esquerdo vira servo no M3 e ganha o celular no M5 --- */
+const bracos = [];
+for (const sx of [-1, 1]) {
+  const g = new THREE.Group(); g.position.set(sx * 4.5, 1.7, 0);
+  const ombro = new THREE.Mesh(new THREE.CylinderGeometry(.72, .72, .9, 18), matJunta); ombro.rotation.z = Math.PI / 2; g.add(ombro);
+  const sup = new THREE.Mesh(RB(.95, 2.4, .95, 2, .18), matChassi); sup.position.y = -1.45; g.add(sup);
+  const cot = new THREE.Mesh(new THREE.CylinderGeometry(.48, .48, 1.05, 14), matJunta); cot.rotation.z = Math.PI / 2; cot.position.y = -2.75; g.add(cot);
+  const ant = new THREE.Mesh(RB(.85, 1.5, .85, 2, .16), matChassi); ant.position.y = -3.55; g.add(ant);
+  for (const dz of [-.24, .24]) { const d = new THREE.Mesh(RB(.3, .75, .24, 1, .08), matMetal); d.position.set(0, -4.6, dz); g.add(d); }
+  bracos.push(objeto(g, 0, .8));
+}
+const [bracoE, bracoD] = bracos;
+/* --- esteiras --- */
+const rodas = [];
+for (const sx of [-1, 1]) {
+  const g = new THREE.Group(); g.position.set(sx * 2.25, -4.35, 0);
+  g.add(new THREE.Mesh(RB(2.1, 1.55, 6.4, 2, .62), matEsteira));
+  for (const z of [-2.1, 0, 2.1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 2.2, 6), matLed); c.rotation.z = Math.PI / 2; c.position.z = z; g.add(c); rodas.push(c); }
+  objeto(g, 0);
+}
+
+/* --- M1: braço-caneta (plotter) e a prancheta com o papel do laboratório --- */
+const papelTex = window.PIXELIM_PAPEL ? new THREE.CanvasTexture(window.PIXELIM_PAPEL) : null;
+if (papelTex) papelTex.colorSpace = THREE.SRGBColorSpace;
+const PRANCHETA = { pos: new THREE.Vector3(1.4, -5.15, 6.4), rotX: -Math.PI / 2 + .62 };
+const prancheta = new THREE.Group(); prancheta.position.copy(PRANCHETA.pos); prancheta.rotation.x = PRANCHETA.rotX;
+{
+  const tabua = new THREE.Mesh(RB(7, 7, .3, 2, .2), mat('#3d4266', { roughness: .6 })); tabua.position.z = -.18; prancheta.add(tabua);
+  const folhaM = new THREE.Mesh(new THREE.PlaneGeometry(6.3, 6.3), papelTex ? new THREE.MeshBasicMaterial({ map: papelTex, toneMapped: false }) : mat('#fbfaf5'));
+  folhaM.position.z = .0; prancheta.add(folhaM);
+  const prendedor = new THREE.Mesh(RB(2.2, .55, .45, 1, .12), matMetal); prendedor.position.set(0, 3.25, .12); prancheta.add(prendedor);
+  objeto(prancheta, 1, .8);
+}
+const matrizPapel = new THREE.Matrix4().compose(PRANCHETA.pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(PRANCHETA.rotX, 0, 0)), new THREE.Vector3(1, 1, 1));
+const normalPapel = new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(PRANCHETA.rotX, 0, 0)));
+const caneta = new THREE.Group();
+const MAO_D = new THREE.Vector3(4.5, -2.75, .3);
+const haste = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 1, 10), matMetal);
+const corpoCaneta = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 1.5, 14), matDetalhe);
+const bico = new THREE.Mesh(new THREE.ConeGeometry(.3, .55, 14), matPreto);
+const pinca = new THREE.Mesh(RB(.8, .8, .8, 2, .2), matJunta); pinca.position.copy(MAO_D);
+caneta.add(haste, corpoCaneta, bico, pinca);
+objeto(caneta, 1, .5);
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), CIMA = new THREE.Vector3(0, 1, 0);
+function barra(m, de, ate) { _a.subVectors(ate, de); const L = _a.length(); m.position.copy(de).addScaledVector(_a, .5); m.quaternion.setFromUnitVectors(CIMA, _a.normalize()); m.scale.set(1, L, 1); }
+const pontaCaneta = new THREE.Vector3(), pontaAlvo = new THREE.Vector3();
+function posicionarCaneta(u, v) {
+  pontaAlvo.set(u * 2.9, v * 2.9, .04).applyMatrix4(matrizPapel);
+  pontaCaneta.lerp(pontaAlvo, .35);
+  const topoCaneta = _b.copy(pontaCaneta).addScaledVector(normalPapel, 1.9);
+  barra(haste, MAO_D, topoCaneta);
+  _c.copy(pontaCaneta).addScaledVector(normalPapel, 1.15); corpoCaneta.position.copy(_c); corpoCaneta.quaternion.setFromUnitVectors(CIMA, normalPapel);
+  _c.copy(pontaCaneta).addScaledVector(normalPapel, .27); bico.position.copy(_c); bico.quaternion.setFromUnitVectors(CIMA, _a.copy(normalPapel).negate());
+}
+pontaCaneta.set(0, 0, 0).applyMatrix4(matrizPapel); posicionarCaneta(0, 0);
+
+/* --- M3: placa exposta no peito + servo no ombro esquerdo --- */
+const ledPlaca = new THREE.MeshBasicMaterial({ color: '#ff3d5a', toneMapped: false });
+{
+  const g = new THREE.Group(); g.position.set(0, -1.75, 3.08);
+  g.add(new THREE.Mesh(RB(4.9, 1.65, .2, 1, .08), mat('#1f9a55', { roughness: .6 })));
+  const chip = new THREE.Mesh(RB(1.5, .8, .22, 1, .05), matPreto); chip.position.set(-.85, 0, .14); g.add(chip);
+  const ouro = mat('#d6a23a', { metalness: .8, roughness: .3 });
+  const geoPino = new THREE.BoxGeometry(.16, .22, .1);
+  for (let i = 0; i < 7; i++) for (const sy of [-1, 1]) { const p = new THREE.Mesh(geoPino, ouro); p.position.set(-1.65 + i * .27, sy * .5, .14); g.add(p); }
+  for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(.18, .18, .5), matPreto); p.position.set(.55 + i * .3, -.42, .2); g.add(p); }
+  const led = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 8), ledPlaca); led.position.set(1.9, .45, .16); g.add(led);
+  const usb = new THREE.Mesh(RB(.7, .5, .3, 1, .04), matMetal); usb.position.set(2.05, -.05, .14); g.add(usb);
+  objeto(g, 3, .7);
+}
+const chifreServo = new THREE.Mesh(RB(.28, .2, 1.6, 1, .08), mat('#ffffff'));
+{
+  const g = new THREE.Group(); g.position.set(-4.5, 2.95, 0);
+  g.add(new THREE.Mesh(RB(1.15, 1.25, 1.75, 2, .14), mat('#2f6fe0', { roughness: .5 })));
+  const eixo = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .25, 12), matMetal); eixo.position.set(0, .72, .3); g.add(eixo);
+  chifreServo.position.set(0, .86, .3); g.add(chifreServo);
+  objeto(g, 3, .7);
+}
+/* --- M4: moldura do visor e painéis laterais na cor de detalhe --- */
+{
+  const g = new THREE.Group(); g.position.set(0, 1.05, 3.12);
+  for (const [w, h, x, y] of [[6.95, .32, 0, 2.2], [6.95, .32, 0, -2.2], [.32, 4.72, -3.32, 0], [.32, 4.72, 3.32, 0]]) { const b = new THREE.Mesh(RB(w, h, .34, 1, .1), matDetalhe); b.position.set(x, y, 0); g.add(b); }
+  objeto(g, 4, .5);
+  for (const sx of [-1, 1]) { const p = new THREE.Mesh(RB(.16, .7, 5.2, 1, .06), matDetalhe); p.position.set(sx * 4.03, 2.2, 0); objeto(p, 4, .6); }
+}
+/* --- M5: celular preso no pulso esquerdo --- */
+const foneCv = document.createElement('canvas'); foneCv.width = 128; foneCv.height = 208;
+const foneTex = new THREE.CanvasTexture(foneCv); foneTex.colorSpace = THREE.SRGBColorSpace;
+function desenharFone(saldo) {
+  const g = foneCv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 208);
+  g.fillStyle = '#7b4fe0'; g.fillRect(0, 0, 128, 48);
+  g.fillStyle = '#fff'; g.font = 'bold 17px sans-serif'; g.fillText('Cofrinho', 12, 34);
+  g.fillStyle = '#565b80'; g.font = 'bold 11px sans-serif'; g.fillText('saldo', 12, 72);
+  g.fillStyle = '#1f2340'; g.font = 'bold 32px sans-serif'; g.fillText('R$ ' + saldo, 12, 106);
+  g.fillStyle = '#3ecf7a'; g.fillRect(12, 124, 104, 28); g.fillStyle = '#ff5a5f'; g.fillRect(12, 160, 104, 28);
+  g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.fillText('+ ganhei', 34, 143); g.fillText('− gastei', 36, 179);
+  foneTex.needsUpdate = true;
+}
+desenharFone(35);
+addEventListener('pixelim-app', e => desenharFone(e.detail));
+{
+  const g = new THREE.Group(); g.position.set(-.62, -3.5, 0);
+  g.add(new THREE.Mesh(RB(.26, 2.05, 1.25, 2, .1), matPreto));
+  const tela = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.72), new THREE.MeshBasicMaterial({ map: foneTex, toneMapped: false })); tela.rotation.y = -Math.PI / 2; tela.position.x = -.14; g.add(tela);
+  const pulseira = new THREE.Mesh(RB(1.0, .42, 1.0, 1, .1), matEsteira); pulseira.position.set(.55, 0, 0); g.add(pulseira);
+  objeto(g, 5, .6, bracoE);
+}
+/* --- M6: firewall de tijolos em forma de escudo + cadeado, nas costas --- */
+{
+  const g = new THREE.Group(); g.position.set(0, .7, -3.35);
+  const forma = ['1111111', '1111111', '1111111', '0111110', '0011100', '0001000'];
+  const n = forma.join('').split('').filter(c => c === '1').length;
+  const tij = new THREE.InstancedMesh(RB(.86, .86, .45, 1, .08), mat('#ffffff', { roughness: .55 }), n);
+  const t = new THREE.Object3D(), cores = ['#ff8a3d', '#e8622c', '#ffb25e', '#d9481f']; let k = 0;
+  forma.forEach((linha, j) => [...linha].forEach((c, i) => { if (c !== '1') return;
+    t.position.set((i - 3) * .92 + (j & 1 ? .0 : 0), 2.3 - j * .92, 0); t.updateMatrix(); tij.setMatrixAt(k, t.matrix); tij.setColorAt(k, new THREE.Color(cores[(i * 3 + j * 5) % 4])); k++; }));
+  g.add(tij);
+  const ouro = mat('#ffc83d', { metalness: .6, roughness: .3 });
+  const cad = new THREE.Mesh(RB(1.7, 1.35, .5, 2, .15), ouro); cad.position.set(0, .2, -.45); g.add(cad);
+  const arco = new THREE.Mesh(new THREE.TorusGeometry(.55, .15, 8, 20, Math.PI), matMetal); arco.position.set(0, .85, -.45); g.add(arco);
+  const furo = new THREE.Mesh(RB(.32, .5, .2, 1, .06), matPreto); furo.position.set(0, .1, -.72); g.add(furo);
+  objeto(g, 6, .8);
+}
+/* --- M7: núcleo de IA flutuando, câmera-sensor e a skin Maker --- */
+const nucleo = new THREE.Group(); nucleo.position.set(0, 8.6, 0);
+const matNucleo = new THREE.MeshStandardMaterial({ color: '#9b7bff', emissive: '#6a3fe0', emissiveIntensity: 1.3, roughness: .25, flatShading: true });
+const cristal = new THREE.Mesh(new THREE.IcosahedronGeometry(.95, 0), matNucleo); nucleo.add(cristal);
+const anel1 = new THREE.Mesh(new THREE.TorusGeometry(1.6, .07, 8, 48), matLed); anel1.rotation.x = Math.PI / 2; nucleo.add(anel1);
+const anel2 = new THREE.Mesh(new THREE.TorusGeometry(1.35, .06, 8, 40), new THREE.MeshBasicMaterial({ color: '#b79bff', toneMapped: false })); anel2.rotation.set(.9, .4, 0); nucleo.add(anel2);
+const luzNucleo = new THREE.PointLight('#9b7bff', 0, 14); nucleo.add(luzNucleo);
+objeto(nucleo, 7, .7);
+{
+  const g = new THREE.Group(); g.position.set(-2.3, 4.05, 1.2);
+  g.add(new THREE.Mesh(RB(1.55, 1.0, 1.3, 2, .14), matJunta));
+  const lente = new THREE.Mesh(new THREE.CylinderGeometry(.4, .45, .5, 18), matPreto); lente.rotation.x = Math.PI / 2; lente.position.z = .82; g.add(lente);
+  const vidro = new THREE.Mesh(new THREE.CircleGeometry(.28, 18), new THREE.MeshBasicMaterial({ color: '#4fe3ff', toneMapped: false })); vidro.position.z = 1.08; g.add(vidro);
+  const rec = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff3d5a', toneMapped: false })); rec.position.set(.55, .3, .66); g.add(rec);
+  objeto(g, 7, .6);
+  const roxo = mat('#7b4fe0', { roughness: .35 });
+  const listra = new THREE.Mesh(RB(1.25, .14, 6.3, 1, .05), roxo); listra.position.set(1.5, 3.52, 0); objeto(listra, 7, .5);
+  for (const sx of [-1, 1]) { const l = new THREE.Mesh(RB(.14, .55, 6.3, 1, .05), roxo); l.position.set(sx * 4.04, -2.55, 0); objeto(l, 7, .5); }
+  const selo = new THREE.Group(); selo.position.set(2.95, -1.75, 3.2);
+  const ouro = mat('#f4b740', { metalness: .7, roughness: .25, emissive: '#7a4a00', emissiveIntensity: .25 });
+  const disco = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .2, 24), ouro); disco.rotation.x = Math.PI / 2; selo.add(disco);
+  for (let i = 0; i < 8; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.24, .24, .2), ouro); const a = i / 8 * Math.PI * 2; d.position.set(Math.cos(a) * .56, Math.sin(a) * .56, 0); d.rotation.z = a; selo.add(d); }
+  const miolo = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .26, 16), roxo); miolo.rotation.x = Math.PI / 2; miolo.position.z = .04; selo.add(miolo);
+  objeto(selo, 7, .6);
+}
+
+/* --- o tema do CSS chega aqui --- */
+function aplicarTema(t) {
+  Object.assign(TEMA, t);
+  matChassi.color.set(TEMA.chassi); matDetalhe.color.set(TEMA.detalhe); matDetalhe.emissive.set(TEMA.detalhe);
+  matLed.color.set(TEMA.led); matVisor.color.set(TEMA.visor); luzAntena.color.set(TEMA.detalhe);
+  pintarChassi(); desenharVisor();
+}
+addEventListener('pixelim-tema', e => aplicarTema(e.detail));
+
+const sombraTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(31,35,64,.35)'); gr.addColorStop(1, 'rgba(31,35,64,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const sombra = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshBasicMaterial({ map: sombraTex, transparent: true, depthWrite: false }));
+sombra.rotation.x = -Math.PI / 2; sombra.position.set(.6, -5.25, 1.5); raiz.add(sombra);
+
+/* --- peças orbitando: parafusos e chips --- */
+const NO = 10;
+const orbita = new THREE.InstancedMesh(RB(1, 1, 1, 2, .14), new THREE.MeshStandardMaterial({ roughness: .4, metalness: .4 }), NO);
+const pecas = [];
+const CORES_P = ['#8a90b8', '#7b4fe0', '#ffc83d', '#4fe3ff', '#3d4266', '#ff8a3d'];
+for (let i = 0; i < NO; i++) { pecas.push({ a: i / NO * Math.PI * 2, r: rnd(8.5, 10), y: rnd(-5, 8), s: rnd(.3, .6), v: rnd(.12, .3) }); orbita.setColorAt(i, new THREE.Color(CORES_P[i % CORES_P.length])); }
+raiz.add(orbita);
+const tmpO = new THREE.Object3D();
+
+/* --- comemorações --- */
+const faiscas = [], aneis = [];
+const geoFaisca = new THREE.BoxGeometry(.4, .4, .4);
+function explodir(cor, centro, n = 24) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(geoFaisca, new THREE.MeshBasicMaterial({ color: cor, transparent: true }));
+    m.position.copy(centro); corpo.add(m);
+    faiscas.push({ m, v: new THREE.Vector3(rnd(-1, 1), rnd(-.2, 1.2), rnd(-.5, 1)).multiplyScalar(rnd(8, 16)), vida: 1 });
+  }
+}
+function anel(cor, centro) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(1, .14, 8, 48), new THREE.MeshBasicMaterial({ color: cor, transparent: true }));
+  m.position.copy(centro); corpo.add(m); aneis.push({ m, vida: 1 });
+}
+const anima = { salto: 0, giro: 0 };
+const CENTRO_PARTE = [new THREE.Vector3(), new THREE.Vector3(1.4, -4.5, 6.4), new THREE.Vector3(0, 1.1, 3.4), new THREE.Vector3(0, -1.75, 3.3), new THREE.Vector3(0, 1.1, 3.4), new THREE.Vector3(-5.2, -1.8, 0), new THREE.Vector3(0, .7, -3.8), new THREE.Vector3(0, 8.6, 0)];
+const COR_PARTE = ['#8a90b8', '#ff4fb8', '#4fe3ff', '#3ecf7a', '#ffc83d', '#18b8d9', '#ff8a3d', '#b79bff'];
+function comemorar(p) {
+  if (REDUZIR) return;
+  explodir(COR_PARTE[p], CENTRO_PARTE[p]); anel(COR_PARTE[p], new THREE.Vector3(0, 0, 1));
+  gsap.fromTo(anima, { salto: 0 }, { salto: 1, duration: .3, ease: 'power2.out', yoyo: true, repeat: 1 });
+}
+addEventListener('pixelim-festa', () => { explodir('#ffc83d', new THREE.Vector3(0, 2, 2), 60); explodir('#7b4fe0', new THREE.Vector3(0, 2, 2), 40); gsap.fromTo(anima, { giro: 0 }, { giro: Math.PI * 4, duration: 1.4, ease: 'power3.inOut' }); });
+addEventListener('pixelim-desenho', () => { if (progresso[1] > .5 && !REDUZIR) gsap.fromTo(anima, { salto: 0 }, { salto: .6, duration: .25, ease: 'power2.out', yoyo: true, repeat: 1 }); });
+
+const easeBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const tmp = new THREE.Object3D();
+function tItem(parte, atraso) {
+  const t = progresso[parte];
+  if (REDUZIR) return t > .5 ? 1 : 0;
+  return clamp01((t - atraso * .45) / .55);
+}
+const completa = new Array(PARTES).fill(false);
+const ultimoProg = new Float32Array(PARTES).fill(-1);
+function atualizarPecas() {
+  // só recalcula as peças cujo progresso mudou (economiza CPU parado)
+  let mudouVox = progresso[0] !== ultimoProg[0];
+  if (mudouVox) {
+    for (let i = 0; i < voxels.length; i++) {
+      const v = voxels[i], t = tItem(v.parte, v.atraso);
+      const k = easeBack(t), s = t <= 0 ? 0.0001 : Math.min(1, t * 1.6) * v.tam;
+      tmp.position.lerpVectors(v.de, v.alvo, k);
+      tmp.rotation.set((1 - t) * v.giro, (1 - t) * v.giro * .7, 0);
+      tmp.scale.setScalar(s); tmp.updateMatrix(); inst.setMatrixAt(i, tmp.matrix);
+    }
+    inst.instanceMatrix.needsUpdate = true;
+  }
+  // a placa do M3 cobre a grade; o terminal do M2 substitui os olhos de LED
+  const mudouOlhos = progresso[2] !== ultimoProg[2], mudouGrade = progresso[3] !== ultimoProg[3];
+  for (const o of objetos) {
+    const extra = o.malha === grelha ? mudouGrade : o.olho ? mudouOlhos : false;
+    if (progresso[o.parte] === ultimoProg[o.parte] && !extra) continue;
+    const t = tItem(o.parte, o.atraso), k = easeBack(t);
+    let s = t <= 0 ? .0001 : Math.min(1, t * 1.6);
+    if (o.olho) s *= Math.max(.0001, 1 - clamp01(progresso[2] * 1.8));
+    if (o.malha === grelha) s *= Math.max(.0001, 1 - clamp01(progresso[3] * 1.8));
+    o.malha.position.lerpVectors(o.de, o.alvo, k);
+    o.malha.rotation.y = o.rotY + (1 - t) * o.giro;
+    o.malha.scale.copy(o.escala).multiplyScalar(s);
+  }
+  const term = progresso[2] > .5;
+  if (term !== modoTerminal) { modoTerminal = term; desenharVisor(); }
+  for (let p = 0; p < PARTES; p++) ultimoProg[p] = progresso[p];
+  for (let p = 1; p < PARTES; p++) {
+    const feito = progresso[p] >= .98;
+    if (feito && !completa[p]) comemorar(p);
+    completa[p] = feito;
+  }
+}
+
+/* --- enquadramento --- */
+let altVis = 1, largVis = 1, celular = false;
+function ajustar() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  altVis = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  largVis = altVis * camera.aspect;
+  celular = innerWidth <= 900;
+}
+addEventListener('resize', ajustar); ajustar();
+
+/* --- estado controlado pela rolagem --- */
+const estado = { intro: 0, m: new Array(PARTES).fill(0) };
+gsap.to(estado, { intro: 1, duration: REDUZIR ? 0 : 2.4, ease: 'power2.out', delay: .35 });
+for (let p = 1; p < PARTES; p++) {
+  ScrollTrigger.create({ trigger: '#m' + p, start: 'top 72%', end: 'top 18%', scrub: REDUZIR ? true : .8,
+    onUpdate: s => { estado.m[p] = s.progress; }, onLeave: () => { estado.m[p] = 1; }, onLeaveBack: () => { estado.m[p] = 0; } });
+}
+
+/* --- âncoras: o Pixelim vai para o espaço reservado mais visível --- */
+const ancoras = [...document.querySelectorAll('.ancora')];
+const GIRO = { hero: -.5, m1: -.62, m2: -.14, m3: .62, m4: -.22, m5: 1.05, m6: 2.75, m7: -.32, lab: -.42, fim: -.45 };
+const NOMES = ['Pixelim v1', 'Braço-caneta', 'Olhos de terminal', 'Placa + servo', 'Visor com tema', 'Celular no pulso', 'Firewall + 2FA', 'Núcleo de IA + skin'];
+const hud = document.getElementById('hud'), slots = [...hud.querySelectorAll('.slot')], hudNome = document.getElementById('hudNome');
+const chks = [...document.querySelectorAll('#bom .chk')];
+let atual = null, mostra = 0, girar = -.5, primeiro = true;
+function escolherAncora() {
+  const Hj = innerHeight; let melhor = null, mv = 0;
+  for (const a of ancoras) {
+    const r = a.getBoundingClientRect();
+    const v = Math.max(0, Math.min(r.bottom, Hj) - Math.max(r.top, 0));
+    a._r = r; a._v = v; if (v > mv) { mv = v; melhor = a; }
+  }
+  let trocou = false;
+  if (!atual) { atual = melhor; trocou = true; }
+  else if (melhor && melhor !== atual && (atual._v < 1 || melhor._v > atual._v + 60)) { atual = melhor; trocou = true; }
+  return trocou;
+}
+
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+
+let proxPiscada = 2, proxVisor = .3, proxLed = .5, quadroN = 0, orbitaVis = 1;
+const relogio = new THREE.Clock();
+function quadro() {
+  requestAnimationFrame(quadro);
+  const dt = Math.min(relogio.getDelta(), .05), t = relogio.elapsedTime;
+  const trocou = escolherAncora();
+  const Hj = innerHeight;
+  let alvoMostra = 0, xAlvo = raiz.position.x, yAlvo = raiz.position.y, esc = .8;
+  if (atual && atual._v > 0) {
+    const r = atual._r;
+    const topo = Math.max(r.top, 0), base = Math.min(r.bottom, Hj);
+    const cx = r.left + r.width / 2, cy = celular ? r.top + r.height / 2 : (topo + base) / 2;
+    const frac = atual._v / Math.max(1, Math.min(r.height, Hj));
+    alvoMostra = clamp01((frac - .12) / .45);
+    xAlvo = (cx / innerWidth - .5) * largVis;
+    const visH = Math.min(r.height, Hj) / Hj * altVis;
+    esc = Math.min(celular ? .62 : .92, visH / 22, (r.width / innerWidth * largVis) / 13);
+    yAlvo = (.5 - cy / Hj) * altVis - .9 * esc;
+  }
+  mostra += (alvoMostra - mostra) * (REDUZIR ? 1 : .18);
+  progresso[0] = estado.intro;
+  for (let p = 1; p < PARTES; p++) progresso[p] = estado.m[p];
+  atualizarPecas();
+
+  if (primeiro || (trocou && celular)) { raiz.position.x = xAlvo; raiz.position.y = yAlvo; primeiro = false; }
+  else { const k = celular ? 1 : .12; raiz.position.x += (xAlvo - raiz.position.x) * k; raiz.position.y += (yAlvo - raiz.position.y) * k; }
+  raiz.scale.setScalar(Math.max(.0001, esc * (celular ? 1 : .55 + .45 * mostra)));
+
+  const pose = atual ? atual.dataset.pose : 'hero';
+  const visivel = mostra > .01;
+  if (visivel) {
+    const alvoGiro = GIRO[pose] ?? -.5;
+    girar += (alvoGiro - girar) * .05;
+    mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06;
+    corpo.rotation.y = girar + Math.sin(t * .5) * .1 + mouse.sx * .28 + anima.giro;
+    corpo.rotation.x = .04 + mouse.sy * .08;
+    const balanco = REDUZIR ? 0 : Math.sin(t * 1.8) * .12 + anima.salto * 2.6;
+    corpo.position.y = balanco;
+    sombra.material.opacity = Math.max(.25, 1 - balanco * .3);
+
+    // braço-caneta: segue a tartaruga do laboratório; parado, rabisca devagar
+    if (progresso[1] > .02) {
+      const T = window.PIXELIM_TART || {};
+      if (T.ativo) posicionarCaneta(T.x, T.y);
+      else posicionarCaneta(Math.sin(t * .9) * .45, Math.sin(t * 1.4) * .35);
+      if (papelTex && T.sujo && (quadroN & 3) === 0) { papelTex.needsUpdate = true; T.sujo = false; }
+    }
+    // servo do M3 mexe o braço esquerdo
+    const servo = progresso[3];
+    const ang = servo * (.55 + Math.sin(t * 1.7) * .5);
+    bracoE.rotation.x = -ang; chifreServo.rotation.y = ang * 1.6;
+    bracoD.rotation.x = progresso[1] * -.12;
+    proxLed -= dt; if (proxLed < 0) { proxLed = .5; ledPlaca.color.set(ledPlaca.color.r > .5 ? '#3a0f18' : '#ff3d5a'); }
+    // visor de terminal: cursor e código rolando
+    if (modoTerminal) { proxVisor -= dt; if (proxVisor < 0) { proxVisor = .45; cursorLigado = !cursorLigado; if (cursorLigado) rolagemCod++; desenharVisor(); } }
+    rodas.forEach(r => r.rotation.x += dt * 2.5);
+    cristal.rotation.y += dt * 1.1; cristal.rotation.x += dt * .5; anel1.rotation.z += dt * .8; anel2.rotation.z -= dt * 1.2;
+    nucleo.position.y = 8.6 + Math.sin(t * 2) * .2;
+    luzNucleo.intensity = progresso[7] * (10 + Math.sin(t * 3) * 4);
+    luzAntena.intensity = 8 + Math.sin(t * 3) * 3;
+    proxPiscada -= dt;
+    if (proxPiscada < 0) { proxPiscada = rnd(2.5, 5); if (!REDUZIR && progresso[2] < .5) olhosLed.forEach(o => gsap.to(o.scale, { y: .1, duration: .07, yoyo: true, repeat: 1 })); }
+
+    orbitaVis += ((pose === 'lab' ? 0 : 1) - orbitaVis) * .08;
+    for (let i = 0; i < NO; i++) {
+      const p = pecas[i]; if (!REDUZIR) p.a += p.v * dt;
+      tmpO.position.set(Math.cos(p.a) * p.r, p.y + Math.sin(t + i) * .4, Math.sin(p.a) * p.r * .6 - 2);
+      tmpO.rotation.set(t * .7 + i, t * .5 + i, 0); tmpO.scale.setScalar(p.s * mostra * orbitaVis + .0001); tmpO.updateMatrix(); orbita.setMatrixAt(i, tmpO.matrix);
+    }
+    orbita.instanceMatrix.needsUpdate = true;
+  }
+
+  for (let i = faiscas.length - 1; i >= 0; i--) {
+    const f = faiscas[i]; f.vida -= dt * 1.3; f.v.y -= dt * 22;
+    f.m.position.addScaledVector(f.v, dt); f.m.material.opacity = Math.max(0, f.vida); f.m.rotation.x += dt * 5;
+    if (f.vida <= 0) { corpo.remove(f.m); f.m.material.dispose(); faiscas.splice(i, 1); }
+  }
+  for (let i = aneis.length - 1; i >= 0; i--) {
+    const a = aneis[i]; a.vida -= dt * 1.4; a.m.scale.setScalar(1 + (1 - a.vida) * 13); a.m.material.opacity = Math.max(0, a.vida);
+    if (a.vida <= 0) { corpo.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); aneis.splice(i, 1); }
+  }
+
+  // placar fixo e lista de materiais: só mexe no DOM quando algo muda
+  const noModulo = pose && pose[0] === 'm' && atual._v > Hj * .3;
+  if (noModulo !== hudVer) { hudVer = noModulo; hud.classList.toggle('ver', noModulo); }
+  let n = 0, mask = 0; for (let p = 1; p < PARTES; p++) { if (progresso[p] > .95) { n = p; mask |= 1 << p; } }
+  if (mask !== hudMask) {
+    hudMask = mask;
+    for (let p = 1; p < PARTES; p++) { const on = !!(mask & 1 << p); slots[p - 1].classList.toggle('on', on); chks[p - 1].classList.toggle('on', on); }
+    hudNome.textContent = `${n}/7 · ${NOMES[n]}`;
+  }
+
+  const op = visivel ? '1' : '0';
+  if (op !== canvasOp) { canvasOp = op; canvas.style.opacity = op; }
+  if (visivel) renderer.render(cena, camera);
+  quadroN++;
+
+  // qualidade automática: se o computador estiver sofrendo, baixa a resolução do 3D
+  amostras.push(dt); if (amostras.length > 90) amostras.shift();
+  if (amostras.length === 90 && t - ultimaQueda > 3) {
+    const media = amostras.reduce((a, b) => a + b, 0) / 90;
+    if (media > 1 / 40 && PR_MAX > .75) { PR_MAX = Math.max(.75, PR_MAX - .25); renderer.setPixelRatio(PR_MAX); ajustar(); ultimaQueda = t; amostras.length = 0; }
+  }
+}
+let hudVer = null, hudMask = -1, canvasOp = '', amostras = [], ultimaQueda = 0;
+// pré-aquece os shaders (faíscas e anéis usam material transparente): evita um engasgo na primeira comemoração
+{ const aquece = new THREE.Mesh(geoFaisca, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0 })); aquece.scale.setScalar(.0001); corpo.add(aquece); }
+renderer.compile(cena, camera);
+requestAnimationFrame(quadro);
+document.getElementById('carregando').style.opacity = 0;
+setTimeout(() => document.getElementById('carregando').remove(), 600);
+
+/* ================= ANIMAÇÕES DE ROLAGEM ================= */
+const nav = document.getElementById('nav');
+let ultimoY = 0, navCheio = null, navEsc = null;
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => {
+  const y = s.scroll();
+  const cheio = y > 80; if (cheio !== navCheio) { navCheio = cheio; nav.classList.toggle('cheio', cheio); }
+  let esc = navEsc; if (y > 400 && y > ultimoY + 2) esc = true; else if (y < ultimoY - 2 || y < 400) esc = false;
+  if (esc !== navEsc) { navEsc = esc; nav.classList.toggle('escondido', esc); }
+  ultimoY = y;
+} });
+
+if (!REDUZIR) {
+  const h1 = document.getElementById('titulo');
+  [...h1.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const s = document.createElement('span'); s.innerHTML = n.textContent.trim().split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' ') + ' '; h1.replaceChild(s, n); }
+    else n.innerHTML = n.textContent.split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' ');
+  });
+  gsap.from('#titulo .palavra-solta', { y: 90, rotate: 6, opacity: 0, duration: .9, stagger: .08, ease: 'back.out(1.6)', delay: .2 });
+  gsap.from('.hero .entra', { y: 30, opacity: 0, duration: .8, stagger: .12, delay: .75, ease: 'power3.out' });
+  gsap.from('.cotas line:not(.mira)', { strokeDasharray: 500, strokeDashoffset: 500, duration: 1.4, ease: 'power2.out', delay: .6 });
+
+  document.querySelectorAll('h2.divide').forEach(h => {
+    h.innerHTML = h.textContent.split(' ').map(w => `<span class="palavra-solta">${w}</span>`).join(' ');
+    gsap.from(h.querySelectorAll('.palavra-solta'), { y: 60, opacity: 0, rotate: 4, duration: .7, stagger: .05, ease: 'back.out(1.6)', scrollTrigger: { trigger: h, start: 'top 85%' } });
+  });
+
+  const faixas = [...document.querySelectorAll('.faixa .corre')];
+  faixas.forEach(c => c.innerHTML += c.innerHTML);
+  const loops = faixas.map((c, i) => i
+    ? gsap.fromTo(c, { xPercent: -50 }, { xPercent: 0, duration: 30, ease: 'none', repeat: -1 })
+    : gsap.fromTo(c, { xPercent: 0 }, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 }));
+  ScrollTrigger.create({ trigger: '.faixas', start: 'top bottom', end: 'bottom top', onUpdate: s => {
+    const v = Math.min(6, 1 + Math.abs(s.getVelocity()) / 400);
+    loops.forEach(l => gsap.to(l, { timeScale: v, duration: .2, overwrite: true, onComplete: () => gsap.to(l, { timeScale: 1, duration: 1 }) }));
+  } });
+  gsap.from('.bom a', { x: -40, opacity: 0, stagger: .06, duration: .5, ease: 'power3.out', scrollTrigger: { trigger: '.bom', start: 'top 85%' } });
+
+  const entra = (sel, de, gat) => gsap.from(sel, { ...de, duration: .8, ease: 'back.out(1.5)', scrollTrigger: { trigger: gat || sel, start: 'top 94%' } });
+  document.querySelectorAll('.mod').forEach(m => {
+    gsap.from(m.querySelectorAll('.etq-arq,.etq-prompt,.etq-chip,.etq-tag,.etq-app,.etq-cadeado,.etq-dado'), { y: -20, opacity: 0, duration: .5, ease: 'power3.out', scrollTrigger: { trigger: m, start: 'top 65%' } });
+    gsap.from(m.querySelectorAll('.palavras span'), { y: 16, opacity: 0, stagger: .04, duration: .35, scrollTrigger: { trigger: m.querySelector('.palavras'), start: 'top 88%' } });
+    gsap.from(m.querySelector('.ganho'), { x: -30, opacity: 0, duration: .5, ease: 'power3.out', scrollTrigger: { trigger: m.querySelector('.ganho'), start: 'top 90%' } });
+  });
+  entra('.m1-vis .painel', { x: -60, opacity: 0 }, '.m1-vis');
+  entra('.folha-m1', { y: 60, rotate: 5, opacity: 0 }, '.m1-vis');
+  entra('.m2-vis .painel', { y: 50, opacity: 0 }, '.m2-vis');
+  entra('.term', { y: 50, opacity: 0, delay: .1 }, '.m2-vis');
+  entra('.bancada-m3', { y: 60, opacity: 0 });
+  entra('.m3-linha > *', { y: 40, opacity: 0, stagger: .1 }, '.m3-linha');
+  entra('.devtools', { y: 70, rotate: -2, opacity: 0 });
+  entra('.fone', { y: 80, rotate: -6, opacity: 0 });
+  entra('.blocos-ai .b', { x: -50, opacity: 0, stagger: .1 }, '.blocos-ai');
+  entra('.rede', { scale: .9, opacity: 0 });
+  entra('.cesar', { y: 40, opacity: 0 });
+  entra('.ia-vis', { y: 70, rotate: 2, opacity: 0 });
+
+  gsap.from('.ide', { y: 80, opacity: 0, duration: .9, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.lab-grade', start: 'top 80%' } });
+  gsap.from('.folha', { y: 80, rotate: 8, opacity: 0, duration: .9, delay: .12, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.lab-grade', start: 'top 80%' } });
+
+  gsap.from('.fichas > div', { y: 50, opacity: 0, stagger: .07, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: '.fichas', start: 'top 82%' } });
+  gsap.from('.numero', { y: 60, opacity: 0, stagger: .1, duration: .7, ease: 'back.out(1.5)', scrollTrigger: { trigger: '.numeros', start: 'top 85%' } });
+  gsap.from('.caixa li', { x: -30, opacity: 0, stagger: .04, duration: .4, scrollTrigger: { trigger: '.caixas', start: 'top 80%' } });
+  gsap.from('#faq details', { y: 40, opacity: 0, stagger: .07, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: '#faq details', start: 'top 88%' } });
+  gsap.from('.faq-grade .lado', { x: -60, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: '#faq', start: 'top 70%' } });
+  gsap.from('.cartao-form', { y: 60, opacity: 0, duration: .9, ease: 'back.out(1.5)', scrollTrigger: { trigger: '#espera', start: 'top 60%' } });
+  gsap.from('footer .grande', { y: 80, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: 'footer', start: 'top 85%' } });
+
+  document.querySelectorAll('[data-conta]').forEach(el => {
+    const fim = +el.dataset.conta, obj = { v: 0 };
+    gsap.to(obj, { v: fim, duration: 1.6, ease: 'power2.out', onUpdate: () => el.textContent = Math.round(obj.v), scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+}
+addEventListener('load', () => ScrollTrigger.refresh());
+</script>
+</body>
+</html>
