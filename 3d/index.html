@@ -102,6 +102,7 @@ nav.topo .links a:not(.btn):hover{color:var(--tinta)}
 .trilho-px b{margin-left:12px;font-family:'Baloo 2';font-size:18px}
 .palco.noite .trilho-px b{color:#fff}
 .palco.noite .trilho-px span:not(.on):not(.agora){background:rgba(255,255,255,.15)}
+@media(max-width:860px) and (orientation:portrait){.hero{align-items:flex-start;padding-top:max(250px,33vh)}.hero h1{font-size:clamp(40px,11vw,64px)}.hero .sub{font-size:18px;margin:16px 0 24px}}
 @media(max-width:860px){
   .palco{align-items:flex-end;padding-bottom:100px}
   .paineis{width:100%;height:290px}
@@ -885,8 +886,8 @@ function quadro() {
   } else {
     const noHistoria = clamp01(e * 2);
     xAlvo = retrato ? 0 : largVis * (.29 - .06 * noHistoria);
-    yAlvo = (retrato ? altVis * .17 : -.6) + estado.saida * altVis * .7;
-    esc = (retrato ? .62 : 1) * (1 - .14 * progresso[3]) * (1 - estado.saida * .25);
+    yAlvo = (retrato ? altVis * .27 : -.6) + estado.saida * altVis * .7;
+    esc = (retrato ? .5 : 1) * (1 - .14 * progresso[3]) * (1 - estado.saida * .25);
   }
   raiz.position.x += (xAlvo - raiz.position.x) * (naFinal ? .2 : .08);
   raiz.position.y = naFinal ? raiz.position.y + (yAlvo - raiz.position.y) * .25 : yAlvo;

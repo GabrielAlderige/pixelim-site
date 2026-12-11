@@ -49,6 +49,9 @@
   function ligar(raiz) {
     (raiz || document).querySelectorAll('[data-funil]').forEach(function (a) {
       a.href = funil(a.getAttribute('data-funil'), a.getAttribute('data-origem'));
+      if (PRE && a.children.length === 0) a.textContent = a.textContent // sem plataforma, o que existe é o kit
+        .replace('Começar pela aula 1 grátis', 'Começar pelo kit grátis').replace('aula 1 grátis', 'kit grátis')
+        .replace('Abra a aula 1 grátis na plataforma', 'Baixe o kit grátis');
     });
     // links para páginas da plataforma (ex.: data-plat="/reembolso")
     (raiz || document).querySelectorAll('[data-plat]').forEach(function (a) {
