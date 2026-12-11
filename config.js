@@ -13,7 +13,7 @@
 // estiver no ar, preencha os dois endereços abaixo e publique de novo.
 // formulario: URL /exec do Apps Script da planilha (ferramentas/lista-espera-planilha.gs). Vazio = sem formulário,
 // o kit baixa direto. Preenchido = a lista de espera grava nome, e-mail e idade na planilha e então libera o kit.
-var PRODUCAO = { plataforma: '', api: '', formulario: '' };
+var PRODUCAO = { plataforma: '', api: '', formulario: 'https://script.google.com/macros/s/AKfycbxTxOZK34y-UGK-cfontwBHTFpUz8_iTERUMR5p2CQCjPQ5dI5mXW8F8-3W4dyXTKBk8w/exec' };
 var LOCAL = location.protocol === 'file:' || /^(localhost|127\.|192\.168\.)/.test(location.hostname);
 window.PIXELIM = Object.assign({
   plataforma: LOCAL ? 'http://localhost:5241' : PRODUCAO.plataforma,
