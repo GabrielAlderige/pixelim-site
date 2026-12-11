@@ -11,10 +11,13 @@
 // PRODUCAO vazio = MODO PRÉ-LANÇAMENTO: sem plataforma no ar, os botões levam à lista de espera,
 // o kit grátis baixa direto daqui e nada é enviado para servidor nenhum. Quando app.pixelim.com.br
 // estiver no ar, preencha os dois endereços abaixo e publique de novo.
-var PRODUCAO = { plataforma: '', api: '' };
+// formulario: URL /exec do Apps Script da planilha (ferramentas/lista-espera-planilha.gs). Vazio = sem formulário,
+// o kit baixa direto. Preenchido = a lista de espera grava nome, e-mail e idade na planilha e então libera o kit.
+var PRODUCAO = { plataforma: '', api: '', formulario: '' };
 var LOCAL = location.protocol === 'file:' || /^(localhost|127\.|192\.168\.)/.test(location.hostname);
 window.PIXELIM = Object.assign({
   plataforma: LOCAL ? 'http://localhost:5241' : PRODUCAO.plataforma,
+  formulario: PRODUCAO.formulario,
   api: LOCAL ? 'http://localhost:5240' : PRODUCAO.api,
   fornecedor: { nome: '', documento: '', endereco: '', email: '' },
 }, window.PIXELIM || {});
@@ -44,36 +47,81 @@ window.PIXELIM = Object.assign({
 })();
 
 
-/* Modo pré-lançamento (plataforma vazia): a lista de espera vira "baixe o kit + siga no Instagram". */
+/* Modo pré-lançamento (plataforma vazia): a lista de espera vai para a planilha (se houver) e libera o kit. */
 (function () {
   if (window.PIXELIM.plataforma) return;
   window.PIXELIM.preLancamento = true;
+  var FORM = String(window.PIXELIM.formulario || '').trim();
   var eu = document.currentScript && document.currentScript.src;
   var KIT = eu ? new URL('kit-desplugado-gratis.pdf', eu).href : '/kit-desplugado-gratis.pdf';
   var INSTA = 'https://www.instagram.com/somospixelim/';
+
+  function partes() {
+    return {
+      form: document.getElementById('formBloco'), f: document.getElementById('formEspera'),
+      ok: document.getElementById('ok') || document.getElementById('okEnvio'), kit: document.getElementById('kitLink'),
+    };
+  }
+  function mostrarKit(naLista) {
+    var x = partes();
+    x.form.style.display = 'none';
+    x.ok.style.display = 'block';
+    var h = x.ok.querySelector('h3'); if (h) h.textContent = naLista ? 'Pronto, você está na lista!' : 'O kit grátis é seu!';
+    window.dispatchEvent(new Event('pixelim-festa'));
+  }
   function ajustar() {
-    var form = document.getElementById('formBloco');
-    var ok = document.getElementById('ok') || document.getElementById('okEnvio');
-    var kit = document.getElementById('kitLink');
-    if (!form || !ok || !kit) return;
-    form.style.display = 'none';
-    ok.style.display = 'block';
-    kit.href = KIT; kit.setAttribute('download', 'Pixelim-Kit-Desplugado-Gratis.pdf');
-    var h = ok.querySelector('h3'); if (h) h.textContent = 'O kit grátis é seu!';
+    var x = partes();
+    if (!x.form || !x.ok || !x.kit) return;
+    x.kit.href = KIT; x.kit.setAttribute('download', 'Pixelim-Kit-Desplugado-Gratis.pdf');
     // o texto da seção promete e-mail e plataforma, que ainda não existem
     var sec = document.getElementById('espera');
     if (sec) sec.querySelectorAll('p').forEach(function (el) {
-      if (ok.contains(el) || form.contains(el)) return;
+      if (x.ok.contains(el) || x.form.contains(el)) return;
       var t = el.textContent;
       var n = t.replace(/,? direto no (seu e-mail|e-mail do responsável)/, '')
-               .replace(/ E, na plataforma, a aula 1 de cada módulo também é grátis\./, ' Baixe agora, sem cadastro.');
+               .replace(/ E, na plataforma, a aula 1 de cada módulo também é grátis\./, FORM ? ' Deixe seu contato e baixe na hora.' : ' Baixe agora, sem cadastro.');
       if (n !== t) el.textContent = n;
     });
-    ok.querySelectorAll('[data-se-aberto]').forEach(function (p) { p.remove(); });
+    x.ok.querySelectorAll('[data-se-aberto]').forEach(function (p) { p.remove(); });
     var p = document.createElement('p');
     p.style.cssText = 'margin:16px 0 0;font-size:16px;opacity:.85';
-    p.innerHTML = 'As matrículas abrem em breve. Siga o <a href="' + INSTA + '" target="_blank" rel="noopener" style="font-weight:800;color:inherit">@somospixelim</a> para saber primeiro.';
-    ok.appendChild(p);
+    p.innerHTML = (FORM ? 'Avisamos por e-mail quando as matrículas abrirem. ' : 'As matrículas abrem em breve. ') +
+      'Siga o <a href="' + INSTA + '" target="_blank" rel="noopener" style="font-weight:800;color:inherit">@somospixelim</a>' + (FORM ? ' para não perder nada.' : ' para saber primeiro.');
+    x.ok.appendChild(p);
+
+    if (!FORM || !x.f) { mostrarKit(false); return; }
+    x.f.querySelectorAll('button').forEach(function (b) { if (/Receber/.test(b.textContent)) b.textContent = 'Entrar na lista e baixar o kit'; });
+    // armadilha para robôs: campo invisível que gente de verdade não preenche
+    var isca = document.createElement('input');
+    isca.name = 'site'; isca.tabIndex = -1; isca.autocomplete = 'off'; isca.setAttribute('aria-hidden', 'true');
+    isca.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+    x.f.appendChild(isca);
+    // captura antes do envio da própria página (que iria para a API da plataforma)
+    // no document, na fase de captura: roda antes de qualquer ouvinte do próprio formulário, em todo navegador
+    document.addEventListener('submit', function (e) {
+      if (e.target !== x.f) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      var btn = x.f.querySelector('button[type=submit],button'), txt = btn && btn.textContent;
+      if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+      var d = Object.fromEntries(new FormData(x.f));
+      d.origem = (document.body && document.body.getAttribute('data-origem')) || location.pathname;
+      try { Object.assign(d, JSON.parse(sessionStorage.getItem('px-utm') || '{}')); } catch (er) { /* sem storage */ }
+      // text/plain: o Apps Script aceita sem pré-checagem de CORS
+      fetch(FORM, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (r && r.ok === false && r.erro === 'email') throw new Error('email');
+          mostrarKit(true);
+        })
+        .catch(function (er) {
+          if (er && er.message === 'email') {
+            if (btn) { btn.disabled = false; btn.textContent = txt; }
+            alert('Confira o e-mail digitado.');
+            return;
+          }
+          mostrarKit(true); // a planilha não respondeu: não segura o kit de quem já preencheu
+        });
+    }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ajustar); else ajustar();
 })();
